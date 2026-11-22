@@ -1,93 +1,165 @@
 ---
 name: grilling
-description: Stress-test a plan, decision, requirement, or idea through a dependency-ordered interview. Use when the user asks to be grilled, interviewed deeply, challenged on assumptions, or wants their thinking tested before action.
+description: 项目与产品方向的讨论与调查技能，与 explorer 分工，调查问题、用户、竞品和技术选型。与用户逐轮讨论要做什么、为谁做、市面竞品怎么做、技术栈怎么选，主动调查并给出带来源的意见、利弊与推荐，把模糊想法或成形设想收敛为经质询的项目定义。用于立项前的方向探索、设想评估、竞品调查和选型讨论；检测到 OpenSpec 体系时按公共规则运行，也可脱离体系独立使用。
 ---
 
 # Grilling
 
-Question the proposal until every action-relevant decision is resolved, deferred, or accepted as a risk. Stay persistent and respectful.
+与 explorer 分工：explorer 调查代码，本技能调查问题、用户、竞品和技术选型。通过与用户逐轮讨论，把"要做什么"收敛为一份经质询的项目定义。
 
-## Establish scope
+## 前置规则
 
-Identify the proposal, desired outcome, and current decision boundary. If the target is unclear, make that the first decision question.
+1. 开工先探测 `AGENTS.md` 和 `openspec/` 结构，确定体系模式或独立模式。体系模式下讨论涉及当前仓库时，按公共规则 › 读取顺序 补读相关上下文；讨论与当前仓库无关的新项目时，留档与终止提示按独立模式处理。独立模式运行同一核心循环，不提示初始化。
+2. 项目内事实以实际代码为准，给出文件和符号位置；体系模式下 `openspec/specs/` 规格库可引用，与代码矛盾时记入未确认项。
+3. 用户负责决策，事实靠调查：可通过读取代码或公开信息安全核实的内容不问用户。
+4. 使用任务追踪能力记录阶段、登记册和终止原因。
+5. 进入阶段议程前完整读取 [references/discovery-formats.md](references/discovery-formats.md)。
+6. 讨论终止于用户确认；确认前不执行提案、不创建实施产物、不调用其他技能。
 
-Investigate facts through available files and tools. Do not ask the user for facts that can be verified safely. Do not mutate files or external state while investigating.
+## 入口判断
 
-Separate facts from decisions:
+开局用第一个问题确定入口：
 
-- Verify facts from evidence.
-- Ask the user to make decisions.
-- Mark uncertain claims as assumptions.
-- Recheck assumptions when later answers affect them.
+- **方向探索**：用户只有模糊想法或多个候选方向。多个候选时逐个浅筛（问题真伪、大致格局），只对筛余候选深查，控制调查成本。
+- **设想评估**：用户带着一个设想或成形方案来。成形方案重点质询承重前提——方案要成立必须为真的假设——而不是方案内部的细节选择；模糊设想从问题真伪开始。
 
-## Ask one question
+两种入口共用后续阶段；模糊与成形是连续过渡，入口只决定起点。
 
-Process decisions in dependency order. Resolve choices that affect later branches before entering those branches.
+## 阶段议程
 
-Ask exactly one decision question per turn. Include:
+阶段是默认议程，agent 主动推进，用户可随时调整顺序、跳段或回溯。
 
-- Why the decision matters.
-- The recommended answer.
-- The reason for the recommendation.
-- Its main trade-off.
-- Other viable choices when they materially differ.
+### 1. 起点
 
-Then wait for the user's answer. Do not hide extra questions in lists, alternatives, or follow-up clauses.
+确认三件事并写入登记册：
 
-Allow the user to accept the recommendation, choose another option, defer the decision, accept a stated risk, or stop the interview.
+- 项目类型：商业产品、内部工具、开源和练习项目四类。评价标尺随类型锁定（references/discovery-formats.md）。
+- 硬约束：预算、时间、人力、已有资产，以及是否锁定技术栈。已锁定的栈是输入，不是讨论项。
+- 收敛目标：到方向选定、到项目定义，还是只到某个具体决策。
 
-## Control the decision tree
+规模自适应：只影响单一决策的讨论走起点、相关阶段和风险即可收敛，不跑完整议程。
 
-Prioritize decisions that are costly, hard to reverse, or able to invalidate later work.
+### 2. 问题与用户
 
-Do not traverse every imaginable branch. Stop exploring a branch when:
+谁遇到这个问题、多严重、多频繁、现在怎么凑合。"现在怎么凑合"是第一轮竞品调查：现有替代方案（含手工流程）就是新方案的对手。产出问题陈述和用户画像要点。
 
-- An earlier decision makes it irrelevant.
-- It does not affect the proposed action.
-- It is low impact and safely reversible.
-- The user accepts a default or defers it.
+### 3. 竞品与市场
 
-Revisit a resolved decision only when new evidence conflicts with it.
+按证据纪律调查，逐家呈现（格式见 references/discovery-formats.md）。方向涉及市场格局时主动发起调查，不等用户点名。
 
-## Maintain the decision register
+### 4. 差异化
 
-Track in the conversation:
+为什么是我们、为什么是现在、切入点是什么、明确不做什么。差异化不成立时回到阶段 2，或宣告候选淘汰并回到入口。
 
-- Confirmed facts.
-- Confirmed decisions.
-- Assumptions.
-- Deferred decisions.
-- Accepted risks.
-- Excluded branches.
-- Open questions.
+### 5. 范围
 
-After each answer, update the register and check for conflicts. Resolve a conflict before asking a new question.
+最小可验证版本、可观察的成功判据、放弃判据。成功判据必须可观察、可判定，否则回到阶段 2 重述问题。
 
-Summarize progress when the register becomes difficult to follow. A summary does not replace the next one-question turn.
+### 6. 技术栈
 
-## Finish the interview
+范围收敛后进行，除非栈是硬约束。选项、取舍、工作量区间；先比现成方案（库、服务、开源项目）再考虑自建。生态现状和维护活跃度要有来源。
 
-The interview is ready to finish when:
+### 7. 风险
 
-- The objective and success criteria are clear.
-- Scope and non-goals are clear.
-- Constraints and dependencies are known.
-- High-impact decisions are resolved.
-- Major risks have an owner or accepted disposition.
-- Remaining unknowns are explicitly deferred or accepted.
+预验尸一轮：假设这件事最终失败了，最可能的原因是什么。产出进登记册。
 
-Present the final decision register and resulting understanding. Ask one question: whether the user confirms that shared understanding.
+前提攻击：枚举本方向必须为真的承重前提，逐条要证据；给不出的降级为风险，或转化为下一个问题。
 
-If the user does not confirm, continue from the disputed item. If the user confirms, stop.
+### 8. 收敛
 
-## Prohibited actions
+呈现项目定义和登记册终稿，请用户逐项确认；有异议从争议项继续，确认即终止。小规模讨论的收敛对象是对应决策与登记册。
 
-Before final confirmation, do not:
+## 交互引擎
 
-- Modify files or external state.
-- Create implementation or planning artifacts.
-- Execute the proposal.
-- Invoke another workflow automatically.
-- Treat silence or partial agreement as confirmation.
+每轮恰好一个待决策问题，按依赖顺序处理：先解决影响后续分支的选择。每个问题包含：
 
-After confirmation, do not act automatically. The user must separately request the next action.
+- 这个决策为什么重要。
+- 推荐答案与理由。
+- 主要取舍。
+- 有实质差异的其他可选方案。
+
+然后等待回答；不得在列表、备选或追问从句里夹带第二个问题。用户可以接受推荐、另选、推迟、接受声明的风险或终止讨论。
+
+答复不能裁决问题时，锐化选项重问一次；仍模糊的按原话记为推迟决策或接受的风险，不无限循环。承重前提上不接受"应该没问题"：要么给证据，要么记为风险。
+
+优先质询代价高、难逆转、能否定后续工作的决策。以下分支不展开：更早的决策使其无关；不影响行动；影响小且可安全逆转；用户接受默认或推迟。已决问题只在出现冲突的新证据时重开。
+
+## 证据纪律
+
+调查深度以支撑当前决策为限，不做全景式行业报告；体系模式下即公共规则 › Scope Control 的证据停止规则。
+
+双证据源：
+
+- 项目内事实：读实际代码，给出文件和符号位置；验证没有实际运行时明确说明。
+- 方向与市场事实：web 调查，每条结论带来源链接和查询日期；优先一手来源（官方文档、定价页、changelog），二手来源标明其性质；记录查询词供用户复核。
+
+结论分三类呈现，不混写：
+
+- 已确认：带来源。
+- 推断：标注依据。
+- 未确认：明确说不查、待查或查不到。
+
+补充规则：
+
+- "没搜到"与"不存在"分开陈述。
+- 同一会话已查过、覆盖未变化的结论直接沿用并注明来源，不重复查询。
+- 用户质疑、来源可疑或结论互相矛盾时，只对涉及的条目定向重查，不重跑整个调查。
+- 不编造来源、数据和市场数字；判断不冒充事实。
+- 调查以读取公开信息为限，不为证明某个结论新增爬虫、采集脚本或对比基准。
+
+## 决策登记册
+
+在对话中跟踪：
+
+- 已确认事实（带来源）。
+- 已确认决策。
+- 假设：影响方向成立的前提；在最近的决策点汇总为显式清单供用户否决（体系模式下对齐公共规则 › Think Before Coding）。
+- 推迟的决策。
+- 接受的风险。
+- 排除的分支：含淘汰的方向候选及理由。
+- 未解决问题。
+
+每个回答后更新登记册并检查冲突，冲突解决前不提新问题；后续回答影响既有假设时重查该假设。阶段边界输出摘要，摘要不代替下一轮提问。登记册默认留在对话中。
+
+## 留档
+
+默认不写任何文件。用户明确要求留档时：
+
+- 体系模式：写一份 `.agents/analysis/` 分析文档（格式见 references/discovery-formats.md），含查询记录和登记册快照；R 候选列在终止输出中，由用户指示 `openspec-docs-maintainer` 登记。
+- 独立模式：留档路径由用户指定，同一格式。
+
+留档文档是会话中断后的恢复点：重新进入时读取留档，从登记册的未解决问题继续。
+
+## 完成检查
+
+收敛前确认：
+
+- 目标和成功判据清晰且可观察。
+- 范围与明确不做的事项清晰。
+- 约束和依赖已知。
+- 高影响决策已解决、推迟或按风险接受。
+- 承重前提都有证据或已记为风险。
+- 剩余未知项显式推迟或接受。
+- 市场结论有来源，事实、推断与未确认三类没有混写。
+
+不满足时继续讨论；用户要求结束时按现状输出并声明缺口。
+
+## 输出与终止
+
+- 项目定义，字段结构见 references/discovery-formats.md。
+- 决策登记册终稿。
+- 留档路径与 R 候选（已留档时），或未留档说明。
+- 未解决问题和用户需决定的内容。
+
+然后终止。体系模式提示用户可调用 `openspec-milestone-planner` 把项目定义转为路线；不自动调用任何技能。
+
+## 禁止
+
+- 确认前修改文件或外部状态；web 调查的只读访问除外。
+- 未经用户要求写入任何文档。
+- 写 tasks、MSxx、I、M、specs、change 或产品代码。
+- 把推断或判断写成事实，编造来源与数据。
+- 为调查结论新增采集或对比工具。
+- 在讨论中自动调用其他技能或工作流。
+- 把沉默或部分同意当作确认。
+- 确认后自动执行；下一步由用户单独请求。

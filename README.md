@@ -160,7 +160,7 @@ Evidence 属于 change，不登记 R。普通验证结果写在 Act Response，�
 | Skill | 职责 |
 |---|---|
 | `betteroutput` | 会话回答与 Markdown 文档的输出规范 |
-| `grilling` | 逐项质询计划、决策或想法，确认共同理解后停止 |
+| `grilling` | 项目与产品方向的讨论与调查：方向探索、设想评估、竞品调查与选型，产出经质询的项目定义；体系内外均可运行 |
 | `knowledge-teacher` | 理论推导、代码实践和分层教学 |
 | `tooldocs` | 定位已有工具手册 |
 
