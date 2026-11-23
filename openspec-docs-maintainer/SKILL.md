@@ -99,10 +99,9 @@ description: 维护 OpenSpec 的 SNAPSHOT、任务与 milestone 状态、M/R/I�
 
 Analysis：
 
-1. 从 R 条目定位 `archive/` 路径。
-2. 恢复到 `.agents/analysis/`。
-3. 更新 R 路径和状态。
-4. 检查交叉引用。
+1. 用 R 条目记录的取回命令（`git show <hash>:<原路径>`）读回内容，写回 `.agents/analysis/` 原路径。
+2. 更新 R 路径和状态。
+3. 检查交叉引用。
 
 Runbook 和 Issue 的正文恢复交给 `openspec-experience-recorder`。Maintainer 只接受其限定请求更新 R 路径和状态。
 
