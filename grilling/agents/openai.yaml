@@ -1,4 +1,4 @@
 interface:
   display_name: "Grilling"
-  short_description: "Decide what to build: direction, users, competitors, stack"
-  default_prompt: "Use $grilling to discuss and evaluate what to build, one decision at a time."
+  short_description: "Brainstorm and verify ideas: search, analogies, new angles"
+  default_prompt: "Use $grilling to brainstorm and fact-check this idea with me."
