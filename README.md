@@ -42,11 +42,11 @@
 |---|---|
 | `init` | 初始化规则、项目记忆和状态文档结构 |
 | `assistant` | 只读查询规则、状态、项目记忆和 active changes |
-| `milestone-planner` | 规划工作量适中、可独立验证和排障的 milestone roadmap |
+| `milestone-planner` | 规划工作量适中、可独立验证和排障的里程碑路线 |
 | `plan` | BDD、实现调查、逻辑 Iteration 规划、Cycle 创建和实施反馈 Review |
 | `act` | 执行当前 Cycle、TDD、Review、验证和反馈 |
 | `experience-recorder` | 把已验证实施或运行经验记录为 Runbook、Issue（缺陷台账） |
-| `docs-maintainer` | 维护状态、M/R/I、change 结果同步和正常收尾 |
+| `docs-maintainer` | 维护状态、M/I 条目、外部指针、change 结果同步和正常收尾 |
 | `explorer` | 宏观或微观探索，输出即时回答或分析文档 |
 | `compressor` | 活跃文档原地压缩，不改变状态 |
 | `archivist` | 生命周期判断、无法正常收尾的 change 清理、归档、删除和墓碑 |
@@ -121,7 +121,7 @@ docs-maintainer
   → 收尾在 change 分支提交后，以 merge 合回主分支、删除分支，change 目录随 merge 退出主分支
 ```
 
-技能完成不构成下一阶段授权。Plan 和 Act 交付后停止，只提示下一项能力。Explorer 和 Experience Recorder 不自动调用其他技能，也不增加审计 Gate。
+技能完成不构成下一阶段授权。Plan 和 Act 交付后停止，只提示下一项能力。Explorer 和 Experience Recorder 交付后终止，不调用其他技能。
 
 Assistant 只恢复项目体系文档上下文。当前会话已读取且未变化的信息由后续 Skill 复用；Explorer 调查实际代码，Plan 消化探索结论并补齐缺口，Act 只依据自包含 Plan Context、目标代码和测试实施，不沿引用链重建上游调查。非实质的局部实现差异和 Minor finding 记录后继续；只有会改变行为、接口或错误语义、状态所有权、架构、范围、测试策略或 Acceptance 的问题才阻塞。
 
@@ -129,15 +129,17 @@ Assistant 只恢复项目体系文档上下文。当前会话已读取且未变�
 
 | 类型 | 职责 | 编号或路径 |
 |---|---|---|
-| Project Model | 当前有效的开发约束 | `Mxx` |
-| References | 只保存外部指针 | `Rxx` |
-| Improvements | 用户提供的未来工作方向 | `Ixx` |
-| Milestones | 项目路线、稳定结果和阶段边界 | `MSxx` |
-| Tasks | 已承诺工作 | `Txx` |
+| Project Model | 当前有效的开发约束，一条目一文件 | `.agents/memory/project-model/Mxx-<topic>.md` |
+| References | 只保存目录树之外的外部指针 | `.agents/memory/references.md` |
+| Improvements | 用户提供的未来工作方向，一条目一文件 | `.agents/memory/improvements/Ixx-<topic>.md` |
+| Milestones | 项目路线、稳定结果和阶段边界，一条目一文件 | `.agents/docs/milestones/MSxx-<topic>.md` |
+| Tasks | 路线叙述、依赖图、平衡审计与已承诺工作 | `.agents/docs/tasks.md` |
 | Analysis | 调查、实验和评估正文 | `.agents/analysis/` |
 | Runbooks | 已验证、可重复或高风险的操作 | `.agents/runbooks/` |
 | Issues | 缺陷台账：发现、事件、处置与关闭 | `.agents/issues/` |
 | Evidence | 按需保存某次 Cycle 无法充分摘要的决定性产物 | `.agents/changes/<change>/evidence/` |
+
+条目文件以固定字段行开头，清单用 `ls`，按主题和状态用 `grep`；归档即删除文件，git 历史保全全文。references 只保存目录树和 SNAPSHOT 之外的外部指针，项目内产物不登记 R。
 
 Evidence 属于 change，不登记 R。普通验证结果写在 Act Response，保留能判断结果的部分。只有用户要求、无法低成本复现、一次性环境即将消失、Issue/Blocker 现场或不可摘要的决定性结构才允许持久化；禁止完整日志目录、源码副本和完整测试输出。Evidence 随 change 归档，不创建空占位目录。
 
@@ -160,8 +162,9 @@ Evidence 属于 change，不登记 R。普通验证结果写在 Act Response，�
 | `betteroutput` | 会话回答与 Markdown 文档的输出规范 |
 | `grilling` | 直说想法哪里成立、哪里有问题，查证事实，给出更好的方向和做法；判断明确，不迎合，用户要求时整理成文档 |
 | `knowledge-teacher` | 理论推导、代码实践和分层教学 |
+| `rtsql-docs` | RTsql CLI 的安装、日常操作、故障处理与清理流程 |
 
-当前仓库共 21 个技能。
+当前仓库共 22 个技能。
 
 ## 安装
 
@@ -196,9 +199,9 @@ OpenCode 官方要求技能名在所有发现目录中保持唯一。同一台�
 - 验证结论在其覆盖范围未变化时可以直接沿用。沿用前做只读检查并注明来源；结论矛盾、输出可疑、覆盖不足或用户要求独立复现时重跑。重复运行相同材料不构成审计；验证通过一次即为通过，不自行重复运行以增强可靠性。
 - Skill 复用当前会话中来源明确且未变化的上下文，只补读缺失信息和实际操作对象；不得因 Skill 切换重复恢复项目状态。
 - `AGENTS.md` 只保存公共执行规范，不记录项目现状。
-- 当前项目描述写入 SNAPSHOT，任务状态写入 tasks。
+- 当前项目描述写入 SNAPSHOT，任务状态写入 milestone 条目与 tasks。
 - 可复用的构建、测试和其他命令行操作流程写入 Runbook。
-- milestone roadmap 写入 tasks，使用 `MSxx`，不与 change 数量绑定。
+- 里程碑条目写入 `.agents/docs/milestones/`，一条目一文件，使用 `MSxx`，不与 change 数量绑定；路线叙述与依赖图写 tasks。
 - change 的 `tasks.md` 预先规划全部逻辑 Iteration，Map 不记录执行尝试次数。
 - 每个逻辑 Iteration 使用 `iterations/<III-title>/` 目录；首次执行写入 `000-initial.md`，后继执行写入同目录的 rework 或 replan Cycle。
 - 有限修复沿用当前执行依据和 Cycle；需要新执行依据时使用 `rework-required`，且不修改 Iteration Map；`replan-required` 调整目标、范围、依赖、验证方式或验收边界。

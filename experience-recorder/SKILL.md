@@ -15,7 +15,6 @@ description: 根据已经发生且有证据的实施或运行过程，创建、�
 - 创建、更新和恢复 `.agents/issues/` 中的 Issue。
 - 从 Act Response、Plan Review、Explorer 报告、Evidence、命令输出、日志、时间线或现有产物提取事实。
 - 区分事实、推断和未确认项。
-- 为新建、实质更新或恢复的产物请求 R 登记或索引更新。
 
 Experience Candidates 和 Issue 候选可以出现在 Act Response、Plan Review 和 Explorer 报告中，但候选不构成创建授权，也不证明产物门槛已经满足。用户可以单独调用 Recorder，或预先明确授权 `Act → Recorder` 串联。
 
@@ -25,7 +24,7 @@ Experience Candidates 和 Issue 候选可以出现在 Act Response、Plan Review
 
 - `runbook-create`：把已跑通路径记录为 Runbook。
 - `runbook-update`：用新的执行证据更新已有 Runbook。
-- `issue-create`：为有证据的实质缺陷开 Issue，分配 ISSxx 并登记 R。
+- `issue-create`：为有证据的实质缺陷开 Issue，分配 ISSxx。
 - `issue-update`：补充缺陷描述或事件段，或按用户指令执行 close、reopen。
 - `restore`：按用户明确要求恢复已归档的 Runbook 或 Issue。
 
@@ -34,7 +33,7 @@ Experience Candidates 和 Issue 候选可以出现在 Act Response、Plan Review
 - `reported` 或 `blocked` Cycle。
 - Act Response、Plan Review 和 Explorer 报告中的 Issue 候选，以及 change 内 Evidence。
 - 用户提供的命令、日志、截图、时间线或环境信息。
-- 已有 Runbook、Issue 及其 R 索引。
+- 已有 Runbook 和 Issue（`ls .agents/runbooks/ .agents/issues/`）。
 
 缺少 Act 或 change 不是阻塞条件。缺少支持目标内容的证据时停止，不通过重新实施或主动探索补造事实。
 
@@ -64,10 +63,10 @@ Runbook 必须同时满足：
 
 ## 1. LOAD
 
-1. 按公共规则 › 读取顺序 复用体系上下文；读取格式规则、同主题持久化产物及其 R 索引。
+1. 按公共规则 › 读取顺序 复用体系上下文；读取格式规则和同主题持久化产物。
 2. 涉及 Act 时优先读取 Act Response 和实际存在的 Evidence；只有范围、前置条件或环境无法由这些来源确定时，才补读 Plan Context 的相关部分。
 3. 记录来源 revision、环境、命令、结果和证据路径。
-4. 搜索同主题 Runbook、Issue 和 R，避免重复；同类缺陷并入已有 Issue 追加 occurrence，不新开文件。
+4. 用 `ls` 和 `grep` 搜索同主题 Runbook、Issue，避免重复；同类缺陷并入已有 Issue 追加 occurrence，不新开文件。
 
 ## 2. QUALIFY
 
@@ -83,7 +82,7 @@ Runbook 必须同时满足：
 按格式文件精准创建或更新：
 
 - Runbook：`.agents/runbooks/<topic>.md`
-- Issue：`.agents/issues/ISSxx-<topic>.md`，ISSxx 读取目录最大编号后递增
+- Issue：`.agents/issues/ISSxx-<topic>.md`，ISSxx 读取现有文件名和 git 历史的最大编号后递增，不复用已删除编号
 
 更新 Runbook 时保留仍有效的边界和失败处理，并刷新验证日期、环境与证据。更新 Issue 时追加事件段和状态迁移记录（日期、原因、指针），不改写已发生的历史；close 和 reopen 只按用户指令执行。
 
@@ -93,24 +92,12 @@ Recorder 只记录来源能够支持的内容；外部长日志只引用位置�
 
 只在用户明确要求时执行：
 
-1. 用 R 条目记录的取回命令（`git show <hash>:<原路径>`）读回产物正文。
-2. 检查活动目录没有同名冲突。
-3. 恢复到对应活动目录。
-4. 保留正文和历史状态，记录恢复日期。
-5. 请求 Maintainer 更新 R 路径和状态。
+1. `git log --diff-filter=D --oneline -- <原路径>` 定位删除提交。
+2. `git show <提交>:<原路径>` 读回产物正文。
+3. 检查活动目录没有同名冲突。
+4. 恢复到对应活动目录，保留正文和历史状态，记录恢复日期。
 
-归档由 `archivist` 负责。Recorder 不自行判断或执行归档。
-
-## 5. REGISTER
-
-产物验证后自动调用 `docs-maintainer`。授权范围只包括：
-
-- 去重并创建对应 R。
-- 更新本次产物已有 R 的路径、日期、用途或状态。
-
-不得携带 M、I、tasks、SNAPSHOT、change、同步或归档请求。登记失败时保留已验证产物并报告失败原因。
-
-发现 M 候选时只在结果中列出。用户明确授权后再由 Maintainer 写入，不在 Recorder 中总结到项目记忆。
+归档即删除文件，由 `archivist` 负责；Recorder 不自行判断或执行归档。
 
 ## Gate
 
@@ -122,7 +109,6 @@ Recorder 只记录来源能够支持的内容；外部长日志只引用位置�
 - Runbook 的验证、失败处理和回滚完整。
 - Issue 的缺陷描述、事件段、处置指针和证据完整。
 - 路径与交叉引用有效。
-- 新建、更新或恢复的产物已有 R 结果或失败说明。
 - 未修改产品代码、change、Evidence 或项目记忆。
 
 ## 输出
@@ -130,9 +116,8 @@ Recorder 只记录来源能够支持的内容；外部长日志只引用位置�
 - 模式和来源。
 - 创建、更新或恢复的产物路径。
 - 门槛判断和证据。
-- R 编号或登记失败原因。
 - 未确认项。
-- 未自动登记的 M 候选。
+- 未登记的 M 候选。
 
 ## 禁止
 

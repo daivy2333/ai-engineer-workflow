@@ -7,15 +7,16 @@ description: 只读恢复和查询项目的规则、状态、任务、变更、�
 
 只读建立项目上下文。发现需要写入时，路由到对应 skill，不代替它执行。
 默认输出规范按照betteroutput，若没读取，请读取
+
 ## 读取顺序
 
 上下文恢复时依次读取：
 
 1. `AGENTS.md`
 2. `.agents/docs/SNAPSHOT.md`
-3. `.agents/docs/tasks.md`
+3. `.agents/docs/tasks.md` 与 `.agents/docs/milestones/` 清单
 4. `ls .agents/changes/`（活跃 change）
-5. 与问题相关的 M/R/I、changes、change 内 Evidence 或持久化产物
+5. 与问题相关的 M/I 条目、references、changes、change 内 Evidence 或持久化产物；条目文件用 `ls` 取清单、`grep` 取命中内容
 
 文件不存在时报告缺失，不创建模板。
 
@@ -33,7 +34,7 @@ description: 只读恢复和查询项目的规则、状态、任务、变更、�
 | 实施、验证、填写 Act Response | `act` |
 | Review 实现、反馈当前 Cycle 修复、生成 rework/replan Cycle 或展开下一逻辑 Iteration | `plan` |
 | 创建、更新或恢复 Runbook、Issue | `experience-recorder` |
-| 更新状态、M/R/I，同步指定 change 结果，或正常收尾最终 `Review Result: accepted` 的 change | `docs-maintainer` |
+| 更新状态、项目记忆，同步指定 change 结果，或正常收尾最终 `Review Result: accepted` 的 change | `docs-maintainer` |
 | 宏观或微观探索，回答或生成分析文档 | `explorer` |
 | goal 式指令，要求自动推进工作流 | `autopilot` |
 | 原地压缩表达 | `compressor` |

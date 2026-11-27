@@ -1,6 +1,6 @@
 ---
 name: compressor
-description: 原地压缩活跃文档，在不移动、不归档、不删除有效信息、不改变规则或状态的前提下减少重复表达。用于精简 AGENTS、SNAPSHOT、tasks、M/R/I 和 analysis；不处理 Runbook、Issue 或 change Evidence。
+description: 原地压缩活跃文档，在不移动、不归档、不删除有效信息、不改变规则或状态的前提下减少重复表达。用于精简 AGENTS、SNAPSHOT、tasks、M/I 条目、references 和 analysis；不处理 Runbook、Issue 或 change Evidence。
 ---
 
 # Compressor
@@ -14,7 +14,7 @@ description: 原地压缩活跃文档，在不移动、不归档、不删除有�
 - `explorer`：生成分析文档。
 - `experience-recorder`：生成和更新 Runbook、Issue。
 - `compressor`：原地压缩表达。
-- `archivist`：归档、删除、移动和墓碑。
+- `archivist`：归档、删除和墓碑。
 
 ## Phase 1：SCAN
 
@@ -39,12 +39,12 @@ HIGH 风险项必须获得用户确认。
 
 ## Phase 3：COMPRESS
 
-使用精准替换。优先结构：
+使用精准替换。条目文件的字段行是 `grep` 的检索关键词，压缩时字段名不改。优先结构：
 
 - 模型：分类 / 范围 / 不变量 / 证据 / 状态。
 - 改进：方向 / 依据 / 影响 / 状态。
 - 任务：目标 / 验收 / 阻塞。
-- Milestone：成果 / 工作量 / 稳定结果 / 验证边界 / 诊断边界 / 状态。
+- Milestone：Status / Outcome / Scope / Stable result / Non-goals。
 - 参考：类型 / 位置 / 日期或版本 / 用途 / 状态。
 
 必须保留：
@@ -62,7 +62,7 @@ Runbook 和 Issue 保存已验证操作与缺陷台账，由 `experience-recorde
 ## Phase 4：VERIFY
 
 1. `git diff --check`
-2. 检查编号仍可搜索。
+2. 检查编号和字段行仍可 `grep`。
 3. 对比压缩前后行数。
 4. 审查 diff，确认状态和意图未变。
 

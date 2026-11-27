@@ -1,11 +1,11 @@
 ---
 name: explorer
-description: 深度阅读整个项目、模块、调用链或子系统，按宏观或微观范围生成即时回答或 .agents/analysis/ 分析文档。文档模式完成后自动调用 docs-maintainer 登记对应 R 引用；不修改产品代码。
+description: 深度阅读整个项目、模块、调用链或子系统，按宏观或微观范围生成即时回答或 .agents/analysis/ 分析文档。不修改产品代码，不写项目记忆。
 ---
 
 # Explorer
 
-读取代码和项目文档，生成有依据的分析。不要修改产品代码，也不要自行修改 M/R/I。
+读取代码和项目文档，生成有依据的分析。不要修改产品代码，也不要自行修改 M/I/R。
 
 ## 选择模式
 
@@ -13,8 +13,8 @@ description: 深度阅读整个项目、模块、调用链或子系统，按宏�
 
 - 宏观范围：分析整个项目或多个模块。执行前完整读取 [references/macro-workflow.md](references/macro-workflow.md)。
 - 微观范围：分析一个模块、流程、符号或问题。执行前完整读取 [references/micro-workflow.md](references/micro-workflow.md)。
-- 即时回答：只向用户报告，不创建 `.agents/analysis/` 文档，也不调用 Maintainer。
-- 文档模式：生成分析文档。完整读取 [references/persistence-formats.md](references/persistence-formats.md)，并在文档验证后自动登记 R 引用。
+- 即时回答：只向用户报告，不创建 `.agents/analysis/` 文档。
+- 文档模式：生成分析文档。完整读取 [references/persistence-formats.md](references/persistence-formats.md)。
 
 用户明确指定输出方式时服从用户。未指定时，仅在结果需要跨会话复用、多主题索引或后续计划依赖时使用文档模式。
 
@@ -59,20 +59,6 @@ description: 深度阅读整个项目、模块、调用链或子系统，按宏�
 
 文件名使用小写连字符。
 
-## 持久化登记
-
-文档验证通过后：
-
-1. 为每份新建或实质更新的分析文档生成 R 候选。
-2. 自动调用 `docs-maintainer`。
-3. 授权范围只限于去重并写入 `.agents/memory/references.md`。
-4. 报告 R 编号和分析文档路径。
-5. 登记失败时保留分析文档并报告原因，不扩大写入范围。
-
-发现 M 候选和 Issue 候选时只在结果中列出。除非用户明确授权，不自动登记这些候选、tasks 或 SNAPSHOT。
-
-即时回答模式不生成候选、不调用 Maintainer。
-
 ## Gate
 
 完成前确认：
@@ -81,16 +67,15 @@ description: 深度阅读整个项目、模块、调用链或子系统，按宏�
 - 调用链和依赖链足以支持结论。
 - 输出与用户目标相关。
 - 文档模式下，文件路径和交叉引用有效。
-- 文档模式下，每份分析文档已有 R 登记结果或失败说明。
 - 未修改产品代码。
 
 ## 禁止
 
 - 在目标不清楚时开始深挖。
 - 修改源码。
-- 自行写 M/R/I。
+- 自行写 M/I，或登记 R。
 - 生成无来源结论。
 - 重复已有分析。
 - 把分析文档写入 `.agents/memory/`。
-- 即时回答模式创建分析文档或调用 Maintainer。
-- 借自动 R 登记写入 M、I、tasks、SNAPSHOT 或 change。
+- 即时回答模式创建分析文档。
+- 借文档模式写入 M、I、tasks、SNAPSHOT 或 change。

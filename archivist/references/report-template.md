@@ -2,8 +2,8 @@
 
 ## 分析报告
 
-| 文档 | 条目 | Archive | Delete | Stale | Promote | Merge | Artifact | Keep |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 目录或文档 | 条目 | Archive | Archive-File | Stale | Promote | Merge | Keep |
+|---|---:|---:|---:|---:|---:|---:|---:|
 
 ### HIGH 置信度
 
@@ -27,4 +27,4 @@
 - 墓碑 hash 列表。
 - 一段可直接抄进提交说明的摘要：动作、理由、交叉引用警告。
 - 未执行条目及原因。
-- 恢复方式：`git show <hash>:<路径>` 或 `git log -S '<编号>' -- <路径>`。
+- 恢复方式：条目文件 `git log --diff-filter=D -- <原路径>` 后 `git show <提交>:<路径>`；台账条目 `git show <hash>:<路径>` 或 `git log -S '<编号>' -- <路径>`。

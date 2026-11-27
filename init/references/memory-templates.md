@@ -1,43 +1,76 @@
 # 项目记忆模板
 
-记忆文件使用扁平 markdown 台账。初始化后按项目事实填充，不创建占位条目。
+M、I 和里程碑条目各用一个文件，字段行使文件可被 grep 检索。初始化后按项目事实填充，不创建占位条目。
 
 ## 目录
 
 - Project Model
 - References
 - Improvements
+- Milestones
 - 状态文档
+
+## 条目文件通用规则
+
+- 文件名：`<编号>-<主题>.md`，主题用小写连字符。
+- 编号：读取现有文件名和 git 历史取得最大编号后递增，删除过的编号不复用。
+- 每个文件以字段行开头（`- **字段**：值`），清单用 `ls`，按状态和主题用 `grep '^\- \*\*Status\*\*'`、`grep -l '<主题>'`。
+- 归档即删除文件，git 历史保全全文；恢复用 `git log --diff-filter=D -- <路径>` 定位删除提交后 `git show <提交>:<路径>`。
 
 ## Project Model
 
-路径：`.agents/memory/project-model.md`
+路径：`.agents/memory/project-model/Mxx-<topic>.md`
 
 项目规范：用户发布、约束 agent 在本项目工作方式与倾向的规则（如全量测试分批串行执行），不是产品行为描述。新 M 由用户指令建立或修订，agent 只在结果中列候选。速查索引、路径表等检索元数据属 R，不设 M。
 
 分类：architecture、domain、quality、security、compatibility、runtime。
 
-条目字段：分类、范围、不变量、证据、状态。
+```markdown
+# Mxx <标题>
+
+- **分类**：architecture | domain | quality | security | compatibility | runtime
+- **范围**：<适用的模块或工作方式>
+- **不变量**：<规则正文>
+- **证据**：<来源与落点>
+- **状态**：active | superseded-by <Mxx>
+```
 
 ## References
 
 路径：`.agents/memory/references.md`
 
-只记录检索元数据，不复制目标正文。条目使用 `Rxx`。
+只登记目录树和 SNAPSHOT 之外的外部指针：外部文档、URL、上游依赖和仓库外的产物。项目内已有路径的产物（analysis、Runbook、Issue、change、M/I/MS 条目）不登记 R——用 `ls` 和 `grep` 检索。
 
-类型：analysis、external-doc、dependency、schema、benchmark、runbook、issue、change-archive（归档 change 的检索指针）。
+```markdown
+## Rxx <标题>
 
-条目字段：类型、路径或 URL、版本或日期、用途、状态。
-
-Change Evidence 位于所属 change 内，随 change 归档，不登记 R。
+- **类型**：external-doc | dependency
+- **路径或 URL**：<位置>
+- **版本或日期**：<版本或日期>
+- **用途**：<检索线索，不复制正文>
+- **状态**：active | [ARCHIVED YYYY-MM-DD]
+```
 
 ## Improvements
 
-路径：`.agents/memory/improvements.md`
+路径：`.agents/memory/improvements/Ixx-<topic>.md`
 
-记录用户主动提供的模块级未来方向，agent 不产生 I 候选。条目使用 `Ixx`。
+记录用户主动提供的模块级未来方向，agent 不产生 I 候选。批准实施时纳入 change 或 milestone，并把原条目标记 `promoted`。
 
-条目字段：方向、依据、影响、状态。批准实施时纳入 change 或 milestone，并把原条目标记 `promoted`。
+```markdown
+# Ixx <标题>
+
+- **方向**：<要做什么>
+- **依据**：<为什么>
+- **影响**：<影响面>
+- **状态**：proposed | promoted | declined
+```
+
+## Milestones
+
+路径：`.agents/docs/milestones/MSxx-<topic>.md`
+
+单条目模板与拆分规则见 `milestone-planner` 技能的 `references/milestone-template.md`。`tasks.md` 只保留路线叙述、依赖图、平衡审计和同步规则。
 
 ## 状态文档
 
@@ -55,10 +88,8 @@ SNAPSHOT 只描述项目现在是什么。工作状态、操作流程、约束�
 
 `tasks.md` 记录：
 
-- milestone roadmap，使用 `MSxx`，含成果、稳定结果和依赖。
-- 与 change 的同步规则。
-
-tasks 只承载路线和承诺状态：完成叙事只写在对应 `MSxx` 的 Status；进行中、待办和阻塞由 MSxx Status 与活跃 change 表达，不设独立段或文件级汇总段。
+- 路线叙述、依赖关系图、平衡与拆分审计、与 change 的同步规则。
+- `MSxx` 条目本身在 `.agents/docs/milestones/` 下各自成文。
 
 Milestone 与 change 数量不绑定。路线规划由 `milestone-planner` 负责，运行状态由 `docs-maintainer` 按用户指令同步。
 

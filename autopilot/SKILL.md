@@ -11,7 +11,7 @@ goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指�
 
 1. 按公共规则 › 读取顺序 复用体系上下文；读取顺序与 assistant 相同：`AGENTS.md` → SNAPSHOT → tasks → `.agents/changes/` 目录 → 相关产物。
 2. 自身不写入任何文件，不创建交接产物或执行日志；所有写入由子代理完成。worktree 目录的创建和删除属于派发资源操作，不视为产物写入。对话中的实时汇报和最终汇总不构成写入。
-3. 派发结果只以产物状态字段判定（Plan Context、Act Response、Review Result、Next Cycle/Iteration、R 登记、MSxx、分析文档）；不以子代理自述汇报代替。
+3. 派发结果只以产物状态字段判定（Plan Context、Act Response、Review Result、Next Cycle/Iteration、MSxx 状态、分析文档、Runbook 与 Issue 文件）；不以子代理自述汇报代替。
 4. 只派发白名单技能：explorer、milestone-planner、plan、act、docs-maintainer、experience-recorder、通用执行者。archivist 和 compressor 永不派发。
 5. 使用当前环境的任务追踪能力记录派发批次、结果和终止原因。
 
@@ -19,7 +19,7 @@ goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指�
 
 1. goal 语义不完整、无法映射到工作单元时，向用户询问一次并等待回答；目标澄清不适用自动化。
 2. 把 goal 拆成工作单元，用三处现成依赖声明构建依赖图：tasks 中 `MSxx` 的 Dependencies、change 内 Iteration Plan 的 Depends on、Task Definition 的 Depends on。调度器不发明并行，只消费依赖图。
-3. 把 goal 完成翻译成当次可检查的产物条件（如"目标主题分析文档存在且登记 R、tasks 出现对应 MSxx"）。完成判定因 goal 而异，由当次解析生成，不硬编码；终止时以产物为准。
+3. 把 goal 完成翻译成当次可检查的产物条件（如"目标主题分析文档存在、tasks 与 milestones 出现对应 MSxx"）。完成判定因 goal 而异，由当次解析生成，不硬编码；终止时以产物为准。
 4. goal 含归档、删除、墓碑等生命周期清理时拒绝该部分，提示用户单独调用 archivist。
 5. 执行中登记的实质缺陷按公共规则 › 轻量工作 的最小成本路径处置：简易修复条件满足时走通用执行者，不满足时按该规则派发 plan 并入或新建 change。
 6. 确定并发上限：默认 3，goal 明确要求时可覆盖。
@@ -29,7 +29,6 @@ goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指�
 1. goal 指令构成目标范围内阶段推进的显式授权（公共规则 › 阶段边界）。
 2. 授权随派发注入，不修改各技能正文。子代理视角中，派发指令转达的 goal 指令即为"用户"。
 3. 授权声明固定语义：goal 指令构成本次执行中"用户批准"检查点的批准；批准不降低检查标准，区别于跳过（公共规则 › Gate）；涉及扩大 goal 范围时视为未批准，子代理停止并回报。例外：执行中登记的实质缺陷按最小成本路径修复属于 goal 范围（goal 解析 5）；goal 范围内的方案选择遵循公共规则 › 行为约束 的全局最优解条款。
-4. 子代理无法自动调用其他技能时（explorer、recorder 的限定 R 登记），把请求返回给 autopilot，由 autopilot 派发对应 docs-maintainer 子代理；子代理之间不直接调用。
 
 ## 子代理派发
 
@@ -72,7 +71,6 @@ goal 中的轻量工作项（不改变功能语义，公共规则 › 轻量工�
 | Plan Review 或 Act Response 报告 Issue 候选 | experience-recorder（登记）|
 | 收尾前存在 Runbook 类 Experience Candidates | experience-recorder |
 | Issue 已修复待关（关联 change 已收尾或轻量修复完成）| experience-recorder（close，处置指针 fixed → change 或 fixed → 轻量修复）|
-| 子代理返回 R 登记请求 | docs-maintainer（限定登记）|
 | goal 含轻量工作项 | 通用执行者 |
 
 路由条件只决定派发目标；各阶段的合法性检查由被装载技能自身执行，autopilot 不复述其清单。同一状态命中多行时按依赖顺序处理，受并行规则约束。

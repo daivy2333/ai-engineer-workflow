@@ -1,6 +1,6 @@
 # AGENTS.md 模板
 
-此模板生成项目公共规范。当前项目描述写入 SNAPSHOT，工作状态写入 tasks 或 change。
+此模板生成项目公共规范。当前项目描述写入 SNAPSHOT，工作状态写入 milestone 条目、tasks 或 change。
 
 ## 模板目录
 
@@ -22,20 +22,27 @@
 |---|---|---|
 | 公共规则 | `AGENTS.md` | 人工或 `init` |
 | 当前项目描述 | `.agents/docs/SNAPSHOT.md` | `docs-maintainer` |
-| Milestone roadmap | `.agents/docs/tasks.md` | `milestone-planner` |
-| 全局任务和状态 | `.agents/docs/tasks.md` | `docs-maintainer` |
-| 项目模型 | `.agents/memory/project-model.md` | `docs-maintainer` |
-| 参考 | `.agents/memory/references.md` | `docs-maintainer` |
-| 改进 | `.agents/memory/improvements.md` | `docs-maintainer` |
+| Milestone 条目 | `.agents/docs/milestones/MSxx-<topic>.md` | `milestone-planner` |
+| 路线叙述与依赖图 | `.agents/docs/tasks.md` | `milestone-planner` |
+| 全局任务和状态 | `.agents/docs/tasks.md` 与 milestone 条目的 Status | `docs-maintainer` |
+| 项目模型 | `.agents/memory/project-model/Mxx-<topic>.md` | `docs-maintainer` |
+| 参考（外部指针） | `.agents/memory/references.md` | `docs-maintainer` |
+| 改进 | `.agents/memory/improvements/Ixx-<topic>.md` | `docs-maintainer` |
 | 活跃变更 | `.agents/changes/` | plan、act |
 | Change Evidence | `.agents/changes/<change>/evidence/` | `act` |
 | 分析文档 | `.agents/analysis/` | `explorer` |
 | Runbook | `.agents/runbooks/` | `experience-recorder` |
 | Issue（缺陷台账） | `.agents/issues/` | `experience-recorder` |
 
+## 检索
+
+- 清单用 `ls`：`ls .agents/changes/` 取活跃 change，`ls .agents/docs/milestones/` 取里程碑，`ls .agents/memory/project-model/ .agents/memory/improvements/` 取 M 和 I，`ls .agents/analysis/ .agents/runbooks/ .agents/issues/` 取产物。
+- 按主题和状态用 `grep`：条目文件以字段行开头，例如 `grep -l 'Status: active' .agents/docs/milestones/*.md`、`grep -rl '<关键词>' .agents/memory/`。
+- references 只保存目录树之外的外部指针，不登记项目内产物。
+
 ## 读取顺序
 
-- 新会话：assistant 读取 AGENTS.md → SNAPSHOT → tasks → active changes，并按问题补充相关 M/R/I 和持久化产物。
+- 新会话：assistant 读取 AGENTS.md → SNAPSHOT → tasks 与 milestones → active changes，并按问题补充相关 M/I、references 和持久化产物。
 - 当前会话中来源明确、细节仍可用且读取后未变化的信息直接复用；Skill 切换本身不触发重复读取。
 - 后续 Skill 只补读当前任务缺失的信息和实际操作对象。只有概括而缺少所需细节、来源可能变化或需要新的运行证据时，才重新读取对应权威来源。
 - Assistant 只恢复体系文档上下文，不替代 Explorer 的代码调查、Plan 的实现调查或各 Skill 对实际操作对象的检查。
@@ -57,7 +64,7 @@
 - `plan`：需求、BDD、实现调查、逻辑 Iteration 规划、Cycle 创建和实施 Review。
 - `act`：TDD、实施、任务自检、全量 diff Review、验证、按需 Evidence、经验候选和 Act Response。
 - `experience-recorder`：根据已发生且有证据的过程创建、更新或恢复 Runbook、Issue。
-- `docs-maintainer`：显式维护状态、M/R/I，同步指定 change 结果，收尾最终 Review Result 为 `accepted` 的 change，并处理限定 R 登记。
+- `docs-maintainer`：显式维护状态、M/I 条目和外部指针，同步指定 change 结果，收尾最终 Review Result 为 `accepted` 的 change。
 - `explorer`：宏观或微观探索；输出即时回答或 `.agents/analysis/`。
 - `compressor`：原地压缩，不改变状态。
 - `archivist`：清理无法满足正常收尾条件的 change，并处理其他生命周期清理和归档墓碑。
@@ -66,19 +73,16 @@
 ## 阶段边界
 
 - Skill 完成不构成下一阶段授权。
-- Milestone Planner 写入 roadmap 后终止，不调用 Explorer、Plan、Act 或 Maintainer。
+- Milestone Planner 写入 milestones 与路线叙述后终止，不调用 Explorer、Plan、Act 或 Maintainer。
 - Plan 完成后终止，等待用户审计和 Act 指令。
 - Act 写入反馈和 Experience Candidates 后终止，不创建经验产物、不归档、不维护全局状态。
 - Plan Review 后终止，不自动调用 Act 或 Maintainer。
-- Explorer 即时回答后终止，不调用 Maintainer。
-- Explorer 生成分析文档后，可自动调用 Maintainer 登记对应 R 引用。
-- Recorder 生成、更新或恢复 Runbook、Issue 后，可自动调用 Maintainer 创建或更新对应 R。
-- 上述自动授权只覆盖对应 R，不覆盖 M、I、tasks 或 change。
-- Maintainer 由用户直接调用时刷新 SNAPSHOT；Explorer、Recorder 的限定 R 登记不刷新 SNAPSHOT。
-- Maintainer 直接调用时除 SNAPSHOT 外只修改用户点名内容；限定 R 登记只修改 references。
+- Explorer 交付后终止，不调用其他 Skill。
+- Recorder 交付后终止，不调用其他 Skill。
+- Maintainer 由用户直接调用时刷新 SNAPSHOT；直接调用时除 SNAPSHOT 外只修改用户点名内容。
 - Act 完成不构成 Recorder 授权；只有用户单独请求或预先明确授权串联时才执行 Recorder。
 - Autopilot 接收 goal 指令即构成目标范围内阶段推进的显式授权：授权随派发注入，白名单技能的用户批准检查点在注入范围内视为批准且不降低检查标准，超出 goal 范围视为未批准。
-- Autopilot 自身不写入；子代理间的自动调用（Explorer、Recorder 的限定 R 登记）由 Autopilot 中转派发。
+- Autopilot 自身不写入，只派发子代理；子代理之间不互相调用。
 - 除上述例外，用户明确授权串联时才可继续下一阶段。
 - Explorer 的结论是 Plan 可复用的调查输入。Plan 负责检查适用性、补齐缺口并把必要事实写入当前 Cycle；Act 不沿引用链回读 Explorer Analysis。
 
@@ -103,17 +107,17 @@
 - SNAPSHOT 只描述项目现在是什么：项目身份、组成、支持范围和仓库现场。
 - SNAPSHOT 不保存工作状态、操作流程、约束、原因或历史记录，也不复制其他文档的内容清单（如任务清单、条目摘要）；此类信息只在各自权威文档，SNAPSHOT 最多留链接。
 - 其他文档只引用 SNAPSHOT，不复制当前项目描述。
-- 项目路线、稳定结果和阶段边界写 tasks，编号 `MSxx`；完成叙事只写对应 `MSxx` 的 Status 一处，不设文件级汇总段。
-- 已承诺工作写 tasks 或 change。
-- 项目规范写 project-model，编号 `Mxx`：用户发布、约束 agent 在本项目工作方式与倾向的规则；速查索引、路径表等检索元数据属 R，不设 M。
+- 项目路线、稳定结果和阶段边界写 milestones 的单条目文件，编号 `MSxx`，路线叙述与依赖图写 tasks；完成叙事只写对应 `MSxx` 的 Status 一处，不设文件级汇总段。
+- 已承诺工作写 milestone 条目、tasks 或 change。
+- 项目规范写 project-model 的条目文件，编号 `Mxx`：用户发布、约束 agent 在本项目工作方式与倾向的规则；速查索引、路径表等检索元数据属 R，不设 M。
 - 长期选择及其理由写 change 的 `design.md`，随 change 归档。
-- 指针和检索元数据写 references，编号 `Rxx`。
-- 用户提供且未承诺的方向写 improvements，编号 `Ixx`。
+- 目录树之外的外部指针写 references，编号 `Rxx`。
+- 用户提供且未承诺的方向写 improvements 的条目文件，编号 `Ixx`。
 - 可复用的构建、测试和其他命令行操作流程写入 Runbook。
-- 已验证且可重复或高风险的操作由 Recorder 写入 Runbook，并登记 R。
-- 实施或探索中发现的实质缺陷由 Recorder 登记为 Issue，并登记 R。
+- 已验证且可重复或高风险的操作由 Recorder 写入 Runbook。
+- 实施或探索中发现的实质缺陷由 Recorder 登记为 Issue。
 - 缺陷状态与处置的权威在 issues/，调查正文留在 analysis 和 change 产物，不复制。
-- 详细调查、实验和评估写 analysis，并登记 R。
+- 详细调查、实验和评估写 analysis。
 - Cycle 的持久化日志和数据按 Iteration/Cycle 层级写入 change 内 Evidence。
 
 一项信息只有一个权威位置。其他文档使用编号或路径引用，不复制正文。
@@ -123,10 +127,11 @@ Analysis、Iteration、Cycle、Act Response、Evidence 和 Issue 可以保留采
 ## 记录边界
 
 - Model 只保存用户发布的现行项目规范，不保存选择历史、行为描述或检索索引。
-- tasks 的进行中、待办和阻塞由 MSxx Status 与活跃 change 表达，不设独立状态段；完成叙事只保留在对应 `MSxx` 的 Status。
+- tasks 的进行中、待办和阻塞由 milestone 条目的 Status 与活跃 change 表达，不设独立状态段；完成叙事只保留在对应 `MSxx` 的 Status。
 - 计划外的已验证结论保留在 analysis；可重复操作写 Runbook，缺陷写 Issue。
-- Reference 不复制目标正文。
-- Improvement 只保存用户提供的未承诺方向；批准后纳入 change 或 milestone，标记 `promoted`。
+- Reference 只登记外部指针，不登记项目内产物，不复制目标正文。
+- 条目文件以固定字段行开头，作为 `grep` 的检索关键词；条目归档即删除文件，git 历史保全全文。
+- Improvement 只保存用户提供的未承诺方向；批准后纳入 change 或 milestone，状态改 `promoted`。
 - Milestone Planner 创建和调整 `planned`、`ready` 的 `MSxx`；Maintainer 只同步运行状态和 change 引用。
 - Tasks 不保存未批准想法。
 - 普通测试失败、预期 RED 和 Minor finding 不创建 Issue；Issue 只收录实质缺陷（› Plan 调查）。
@@ -258,7 +263,7 @@ agent 可执行的测试和 Review 不形成边界。验证失败时保留当前
 - 在 change 分支上写入产物的角色，交付时把本次写入提交到该分支；Act 在 Act Response 状态确定后提交本 Cycle 的全部改动。
 - Maintainer 在 change 分支上同步状态并提交收尾改动，`git rm -r .agents/changes/<name>` 提交删除后，以 `--no-ff` merge 合回主分支并删除该分支；收尾授权覆盖 merge 动作。change 目录由此退出主分支，全文保留在 merge 提交的第二父中（`git show <merge>^2:.agents/changes/<name>/<file>`）。
 - 无法正常收尾的 change，Archivist 分支仍在时先把 change 文档取到主分支，再删除该分支；内容留在 git 历史中，代码不进入主分支，提交由用户完成。
-- analysis、Runbook、Issue、M/R/I 以及 tasks 和 SNAPSHOT 均为项目级产物，其独立写入发生在主分支；change 分支上只写 change 自身产物与收尾同步。
+- analysis、Runbook、Issue、M/I 条目以及 tasks、milestones 和 SNAPSHOT 均为项目级产物，其独立写入发生在主分支；change 分支上只写 change 自身产物与收尾同步。
 - 分支操作不使用 rebase、force-push 等历史改写。
 - Plan 在 change `tasks.md` 中把全部任务分配到工作量适中、可独立验证和诊断的 Iteration，只展开当前 Iteration 目录和当前 Cycle。
 - 每个 change 从 `iterations/000-initial/000-initial.md` 开始；每个后续 Iteration 也从本目录的 `000-initial.md` 开始。

@@ -3,110 +3,94 @@
 ## 目录
 
 - 动作定义
-- 通用阈值
-- 分文档规则
+- 分目录规则
 - 条目边界
+
 ## 动作定义
 
-**Archive**
+**Archive（台账条目）**
 
-源条目移除并留墓碑 `<!-- arc: <短hash> -->`，完整内容在被删前所在提交的 git 历史中，用 `git show <hash>:<路径>` 取回。
+源条目移除并留墓碑 `<!-- arc: <短hash> -->`，完整内容在被删前所在提交的 git 历史中，用 `git show <hash>:<路径>` 取回。用于 references 行和 tasks 段落。
 
-适用于被替代、有历史价值或仍需恢复的条目。git 历史已保留全文，无需单独的压缩归档动作。
+**Archive-File（条目文件）**
+
+删除文件即归档。git 历史已保留全文，主分支不再出现该条目；恢复用 `git log --diff-filter=D -- <原路径>` 定位删除提交后 `git show <提交>:<路径>` 取回。用于 M/I/MS 条目文件、analysis、runbook、issue。
+
+归档判据是状态：条目已完成、已失效、被替代或不再被引用即归档，不看存在时长。误录和空占位文件同样删除——git 历史保全一切，删除与归档的物理动作相同。
 
 **Keep**
 
 用于活跃、未解决、当前有效或受保护内容。
 
-**Delete**
-
-只用于无引用、无历史价值的误录、空占位或长期未启动任务。
-
-**Stale-Warn**
+**Stale**
 
 状态无法确认时标记：
 
 ```text
-⚠️ STALE [YYYY-MM-DD] — 建议在 30 天内确认、更新或归档
+⚠️ STALE [YYYY-MM-DD] — 状态无法确认，建议确认、更新或归档
 ```
+
+状态判定依据内容、代码、活跃 change 和交叉引用，不用存在时长推断。
 
 **Promote**
 
 当条目职责改变时迁移到目标类型：
 
-- I 获准实施时，纳入 change 或 milestone，并标记 `promoted`。
+- I 获准实施时，纳入 change 或 milestone，并把原条目状态改为 `promoted`。
 
-提升写入交给 Maintainer。原条目保留目标编号或路径。
+提升写入交给 Maintainer。原条目保留编号或路径。
 
 **Merge**
 
 两个以上条目内容重叠超过 60% 时，保留完整条目和各自独有信息。
 
-**Artifact-Archive**
+## 分目录规则
 
-删除 Analysis、Runbook 或 Issue 文件。保留 R 编号，路径改为 `git show <hash>:<原路径>`，状态标 `[ARCHIVED YYYY-MM-DD]`。
+**milestones**
 
-## 通用阈值
-
-| 条目 | 条件 | 默认动作 |
-|---|---|---|
-| 已完成任务 | 超过 30 天 | Archive |
-| 未启动任务 | 超过 90 天且无引用 | Delete |
-| 待办任务 | 30-90 天无活动 | Stale-Warn |
-| 失效参考 | 已确认不可访问或不再使用 | Archive |
-| 孤立 Analysis | 超过 180 天 | Artifact-Archive |
-| 过时 Runbook | 依赖的系统或命令已失效 | Artifact-Archive |
-| 已关闭 Issue | 关闭指针已记录 | Artifact-Archive |
-
-时间结论需要 Git 历史或文档日期支持，不能只按当前日期推断。
-
-## 分文档规则
-
-**tasks**
-
-- `planned`、`ready` 和 `active` milestone：Keep。
-- 已完成 milestone：按时间和引用判断 Keep 或 Archive。
-- 被替代 milestone：保留替代编号；按引用判断 Keep 或 Archive。
-- 进行中和阻塞项：Keep。
-- 近期完成：Keep。
-- 长期完成：Archive。
-- 长期未启动且无引用：Delete。
-- 未批准想法：迁移到 I 或删除误录。
+- `planned`、`ready`、`active`：Keep。
+- `completed`：归档（状态已确定，完成判据有验证结果）。
+- `superseded`：归档，保留替代编号在 `Superseded by`。
 
 **project-model**
 
 - 当前有效约束：Keep。
-- 已失效且有历史价值：Archive。
-- 与当前代码冲突但无法判定：Stale-Warn。
+- 已失效：归档。
+- 与当前代码冲突但无法判定：Stale。
 
 **references**
 
 - 有效且仍使用：Keep。
 - 失效链接：Archive，并标记 `[DEAD]`。
 - 重复索引：Merge。
-- 目标文件已移动：先更新路径。
-- 目标正文复制进 R：压缩为检索元数据。
+- 目标路径已变化：先更新路径。
+- 登记了项目内产物：改由 `ls`/`grep` 检索，删除该行并留墓碑。
 
 **improvements**
 
 - 未承诺且仍相关：Keep。
-- 已批准：纳入 change 或 milestone，I 标记 `promoted`。
-- change 已归档：Archive。
-- 无证据或无法判断：Stale-Warn。
+- 已批准：纳入 change 或 milestone，状态改 `promoted`。
+- 对应 change 已归档：归档。
+- 无法判断：Stale。
 
 **Runbook**
 
 - 仍可执行且验证有效：Keep。
-- 命令或环境疑似过时：Stale-Warn。
-- 被新版替代：Artifact-Archive，并更新 R。
+- 命令或环境疑似过时：Stale。
+- 被新版替代：归档。
 
 **Issue**
 
 - open：Keep。
-- closed 且关闭指针已记录：Artifact-Archive。
-- closed (scheduled) 的 MSxx 被 superseded：Stale-Warn，提示交 Recorder 重开。
+- closed 且关闭指针已记录：归档。
+- closed (scheduled) 的 MSxx 被 superseded：Stale，提示交 Recorder 重开。
 
 Issue 的 M 或 Runbook 候选由 `experience-recorder` 在创建或更新时列出。Archivist 只检查引用是否存在，不在清理阶段总结缺陷经验，也不改写 Issue 状态或执行 reopen。
+
+**analysis**
+
+- 仍被引用或结论仍有效：Keep。
+- 不再被引用且结论已进入代码、design 或 Runbook：归档。
 
 **SNAPSHOT**
 
@@ -114,18 +98,23 @@ Issue 的 M 或 Runbook 候选由 `experience-recorder` 在创建或更新时列
 - `stale` 状态：保留并交给 Maintainer 刷新。
 - 工作状态、操作流程、约束、原因或历史记录：移出 SNAPSHOT 后按对应类型判断。
 
+**tasks**
+
+- 路线叙述、依赖图、平衡审计和同步规则：Keep。
+- `MSxx` 条目本身按 milestones 规则判断。
+- 未批准想法：迁移到 I 或删除误录。
+
 **AGENTS.md**
 
 永不自动修改。只能报告 `SUGGEST-REVIEW` 或 `SUGGEST-MERGE`。
 
-**Changes**
+**changes**
 
 - 活跃：Keep。
 - 满足 Maintainer 正常收尾条件：交给 Maintainer 收尾。
-- 无法满足正常收尾条件且不再进行：提交用户判定，包括废弃和 legacy/非标准 change。
-- 超过 90 天无活动：提交用户判定。
+- 无法满足正常收尾条件且不再进行：提交用户判定，包括废弃和 legacy 非标准 change。
 - 空 change：提交用户判定。
-- change 内 Evidence 随 change 处理，不单独判断、登记 R 或 Artifact-Archive。
+- change 内 Evidence 随 change 处理，不单独判断或归档。
 
 ## 条目边界
 
@@ -133,4 +122,5 @@ Issue 的 M 或 Runbook 候选由 `experience-recorder` 在创建或更新时列
 - 同级条目标题到下一个同级标题。
 - 表格中每个数据行为独立条目。
 - checkbox 每行为独立任务。
+- 条目文件整个文件为一条目。
 - 编号唯一且递增；无编号条目在写入前分配编号。

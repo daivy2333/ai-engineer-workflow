@@ -1,15 +1,14 @@
 # 分析持久化格式
 
-Explorer 文档模式自动调用 `docs-maintainer` 登记 R。其他候选需要用户明确授权。
+分析文档位于 `.agents/analysis/`，一条目一文件；清单用 `ls`，按主题和采集日期用 `grep`。不登记 R。
 
 ## 分析文档
 
 ```markdown
 # 标题
 
-> Snapshot: [SNAPSHOT](../docs/SNAPSHOT.md)
+> 采集日期: YYYY-MM-DD
 > Captured revision: <revision>
-> Captured at: YYYY-MM-DD
 > See also: [关联文档](file.md)
 
 ## 目标与范围
@@ -25,23 +24,10 @@ Explorer 文档模式自动调用 `docs-maintainer` 登记 R。其他候选需�
 ## 关键文件
 ```
 
-## R 候选
-
-```text
-类型: analysis
-主题: <分析主题>
-路径: .agents/analysis/<file>.md
-日期: YYYY-MM-DD
-用途: <文档覆盖内容>
-状态: active
-```
-
-自动登记请求只能包含分析文档路径、主题、日期、用途和 references 目标。不得携带 M、I、tasks、SNAPSHOT、change 或归档请求。
-
 ## 其他候选
 
 | 类型 | 进入条件 | 必要字段 |
 |---|---|---|
 | M | 当前有效的开发约束 | 分类、范围、不变量、证据、状态 |
 
-文件位置、API 签名和链接进入 R。详细调查过程和已验证结论保留在 analysis，不复制进 M；行为事实保留在 analysis，写不清的结论明确标为推断。
+文件位置、API 签名和外部链接属于检索线索：项目内路径直接用 `ls` 和 `grep` 检索，仓库外地址由 Maintainer 登记到 references。详细调查过程和已验证结论保留在 analysis，不复制进 M；写不清的结论明确标为推断。

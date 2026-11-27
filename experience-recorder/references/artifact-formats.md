@@ -80,15 +80,6 @@ Runbook 和 Issue 按需创建，不生成空目录或占位文档。正文引�
 
 状态迁移追加记录（日期、原因、指针），不改写已发生内容。close 和 reopen 只按用户指令执行。并入同类报告时在缺陷描述追加来源，不新开文件。
 
-## R 候选
+## 检索
 
-```text
-类型: runbook | issue
-主题: <主题>
-路径: <产物路径>
-日期: YYYY-MM-DD
-用途: <适用操作或事件范围>
-状态: active
-```
-
-自动登记请求只能包含本次产物的检索元数据。不得附带项目记忆、任务、change、同步或归档请求。
+Runbook 和 Issue 都是目录树内的单条目文件，不登记 R。清单用 `ls .agents/runbooks/ .agents/issues/`，按主题和状态用 `grep`：例如未关闭缺陷 `grep -l 'Status: open' .agents/issues/*.md`。
