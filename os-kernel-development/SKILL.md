@@ -38,8 +38,8 @@ For build-failure classification, staged integration of multi-commit work, or de
 
 5. Update persistent artifacts.
    - Record current cross-subsystem constraints in the project model.
-   - Record behavior changes as requirement deltas; long-lived choices and alternatives live in the change design.
-   - Capture verified non-obvious traps in an analysis document; promote behavior facts to specs through the next change.
+   - Record behavior changes as requirement deltas and the long-lived choices and alternatives in the change design; the change design is the durable record once the change is archived.
+   - Capture verified non-obvious traps in an analysis document.
    - Index commands and file locations as references.
    - Record repeatable recovery procedures as runbooks.
    - Archive or tombstone stale plans after the active state moves elsewhere.

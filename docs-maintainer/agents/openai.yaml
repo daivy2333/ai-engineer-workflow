@@ -1,0 +1,4 @@
+interface:
+  display_name: "Docs Maintainer"
+  short_description: "维护状态、项目记忆、change 结果同步和正常收尾。"
+  default_prompt: "Use $docs-maintainer to update project state or memory, synchronize a requested change result, or close a fully accepted change."
