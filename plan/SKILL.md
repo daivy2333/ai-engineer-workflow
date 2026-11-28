@@ -14,7 +14,7 @@ description: 为新功能、Bug 修复或重构完成需求与 BDD、实现调�
 3. Review 模式只读取当前 Cycle、实际代码、diff、Act Response 和要求的 Evidence；发现涉及体系约束时才补读对应权威文档，不执行新计划模式的全量恢复。
 4. 若项目缺少 `AGENTS.md` 或 `.agents/` 结构，先使用 `init`。
 5. 使用当前环境的任务追踪能力记录 Phase、Gate 和跳过项。
-6. change 用目录与文件表达：创建目录、写文件即完成 change 创建和检查，结构检查由本技能的步骤与自检清单执行。
+6. change 用目录与文件表达：创建目录、写文件即完成 change 创建和检查，结构检查由本技能的步骤与自检项执行。
 7. 不因任务小而裁剪用户需求；篇幅随任务伸缩，不取消 BDD、完整性检查或变更追踪。
 8. Skill 完成不构成下一阶段授权（公共规则 › 阶段边界）。输出交接信息后终止，等待用户决定。
 9. 制定 change 计划或 Review Cycle 前，完整读取 [references/iteration-planning.md](references/iteration-planning.md)；创建 Cycle 文件前完整读取 [references/cycle-template.md](references/cycle-template.md)。

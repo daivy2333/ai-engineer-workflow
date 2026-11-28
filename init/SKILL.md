@@ -39,7 +39,7 @@ description: 初始化或升级项目规则、状态、change 和项目记忆体
 按 [references/memory-templates.md](references/memory-templates.md) 创建或合并：
 
 - `.agents/memory/project-model/`：一条目一文件，`Mxx-<topic>.md`
-- `.agents/memory/references.md`：外部指针台账
+- `.agents/memory/references.md`：外部指针条目
 - `.agents/memory/improvements/`：一条目一文件，`Ixx-<topic>.md`
 
 已有内容时合并，保留有效条目和编号；编号读取现有文件名和 git 历史的最大值后递增，不复用已删除编号。条目文件以模板定义的字段行开头。
@@ -58,7 +58,7 @@ Analysis 由 `explorer` 创建。Runbook 和 Issue 由 `experience-recorder` 根
 - 创建或合并 `.agents/docs/tasks.md` 的路线叙述、依赖图和同步规则。
 - 创建 `.agents/docs/milestones/` 目录，一条目一文件。
 
-SNAPSHOT 记录当前项目描述，不记录工作状态、操作流程、约束、原因或历史，不复制其他文档的内容清单。milestone 条目使用 `MSxx`，tasks 承载路线叙述、依赖图和 `Txx` 任务。
+SNAPSHOT 记录当前项目描述，不记录工作状态、操作流程、约束、原因或历史，不复制其他文档的内容概要。milestone 条目使用 `MSxx`，tasks 承载路线叙述、依赖图和 `Txx` 任务。
 
 Cycle 文件由 `plan` 按其技能内模板创建，`.agents/docs/` 下不设 templates 目录，不生成模板副本。change 位于 `.agents/changes/<change>/`，Evidence 在 change 内按 Iteration/Cycle 分层并由 Act 按需创建；初始化时不创建占位目录。
 
@@ -80,8 +80,8 @@ Cycle 文件由 `plan` 按其技能内模板创建，`.agents/docs/` 下不设 t
 - Maintainer 是日常状态和项目记忆写入者，负责指定 change 结果同步和正常收尾；无法满足正常收尾条件的 change 由 Archivist 处理。
 - experience-recorder 是 Runbook 和 Issue 正文的唯一写入者。
 - milestone-planner 负责 `MSxx` 的路线结构，Maintainer 只同步其运行状态。
-- 活跃项目记忆使用 `M`、`R`、`I` 编号：M 和 I 为目录下的条目文件，R 为 references.md 的台账行。
-- 记忆目录和台账存在且字段结构完整，`ls` 与 `grep` 可检索条目。
+- 活跃项目记忆使用 `M`、`R`、`I` 编号：M 和 I 为目录下的条目文件，R 为 references.md 的条目行。
+- 记忆目录与 references.md 存在且字段结构完整，`ls` 与 `grep` 可检索条目。
 - skill frontmatter 只使用三端共同字段 `name` 和 `description`。
 - 所有引用文件存在。
 - 本 skill 能运行即证明技能组已装载；项目内不生成技能副本，装载入口由 README 的安装说明提供。

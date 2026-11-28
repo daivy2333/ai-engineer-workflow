@@ -10,7 +10,7 @@ description: 原地压缩活跃文档，在不移动、不归档、不删除有�
 ## 边界
 
 - `assistant`：只读查询。
-- `docs-maintainer`：日常状态、项目记忆和检索索引写入。
+- `docs-maintainer`：日常状态、项目记忆和 references 写入。
 - `explorer`：生成分析文档。
 - `experience-recorder`：生成和更新 Runbook、Issue。
 - `compressor`：原地压缩表达。
@@ -57,7 +57,7 @@ HIGH 风险项必须获得用户确认。
 
 Change Evidence 只保存无法由 Act Response 充分表达的决定性产物，不属于活跃文档压缩范围。不要压缩、改写或删除 `evidence/` 中的文件。
 
-Runbook 和 Issue 保存已验证操作与缺陷台账，由 `experience-recorder` 精准更新。不要压缩或改写其正文。
+Runbook 和 Issue 保存已验证操作与缺陷记录，由 `experience-recorder` 精准更新。不要压缩或改写其正文。
 
 ## Phase 4：VERIFY
 

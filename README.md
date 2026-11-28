@@ -45,7 +45,7 @@
 | `milestone-planner` | 规划工作量适中、可独立验证和排障的里程碑路线 |
 | `plan` | BDD、实现调查、逻辑 Iteration 规划、Cycle 创建和实施反馈 Review |
 | `act` | 执行当前 Cycle、TDD、Review、验证和反馈 |
-| `experience-recorder` | 把已验证实施或运行经验记录为 Runbook、Issue（缺陷台账） |
+| `experience-recorder` | 把已验证实施或运行经验记录为 Runbook、Issue（缺陷记录） |
 | `docs-maintainer` | 维护状态、M/I 条目、外部指针、change 结果同步和正常收尾 |
 | `explorer` | 宏观或微观探索，输出即时回答或分析文档 |
 | `compressor` | 活跃文档原地压缩，不改变状态 |
@@ -59,7 +59,7 @@ assistant 只读
 explorer 只写 analysis
 milestone-planner 只规划 MSxx 路线
 experience-recorder 只写 Runbook 和 Issue
-maintainer 写状态、项目记忆、检索索引
+maintainer 写状态、项目记忆、references
 compressor 只改表达密度
 archivist 只处理生命周期
 plan/act 维护当前 change
@@ -136,10 +136,10 @@ Assistant 只恢复项目体系文档上下文。当前会话已读取且未变�
 | Tasks | 路线叙述、依赖图、平衡审计与已承诺工作 | `.agents/docs/tasks.md` |
 | Analysis | 调查、实验和评估正文 | `.agents/analysis/` |
 | Runbooks | 已验证、可重复或高风险的操作 | `.agents/runbooks/` |
-| Issues | 缺陷台账：发现、事件、处置与关闭 | `.agents/issues/` |
+| Issues | 缺陷记录：发现、事件、处置与关闭 | `.agents/issues/` |
 | Evidence | 按需保存某次 Cycle 无法充分摘要的决定性产物 | `.agents/changes/<change>/evidence/` |
 
-条目文件以固定字段行开头，清单用 `ls`，按主题和状态用 `grep`；归档即删除文件，git 历史保全全文。references 只保存目录树和 SNAPSHOT 之外的外部指针，项目内产物不登记 R。
+条目文件以固定字段行开头，目录内容用 `ls` 列出，按主题和状态用 `grep`；归档即删除文件，git 历史保全全文。references 只保存目录树和 SNAPSHOT 之外的外部指针，项目内产物不登记 R。
 
 Evidence 属于 change，不登记 R。普通验证结果写在 Act Response，保留能判断结果的部分。只有用户要求、无法低成本复现、一次性环境即将消失、Issue/Blocker 现场或不可摘要的决定性结构才允许持久化；禁止完整日志目录、源码副本和完整测试输出。Evidence 随 change 归档，不创建空占位目录。
 
@@ -185,7 +185,7 @@ OpenCode 官方要求技能名在所有发现目录中保持唯一。同一台�
 ## 设计约束
 
 - 更新技能时优先精准修改现有规则和字段。现有结构能够表达目标时，不新增目录、文档、模板、协议、状态、Gate、状态迁移、授权例外或中间产物。
-- 新结构必须解决现有载体无法表达的具体问题，并说明新增内容的职责、读取时机和验证收益；不能证明必要性时保持原结构。
+- 新结构必须解决现有文档无法表达的具体问题，并说明新增内容的职责、读取时机和验证收益；不能证明必要性时保持原结构。
 - 非必要不增加流程。新增规则、Gate、状态、迁移或授权例外前，先说明删除它会导致哪个具体错误行为、它改变哪个决策；说明不了就不加。跨 Skill 生效的规则只在权威位置保留一份正文，其余位置按名引用。
 - 体系更新无需兼容旧体系，按当前目标直接更新。
 - 在职责边界清晰、功能正确的前提下，以最少必要的上下文、指令和流程表达目标。更新技能体系时优先合并、替换或删除重复内容，不叠加等价指令、Gate 或中间产物。
@@ -195,7 +195,7 @@ OpenCode 官方要求技能名在所有发现目录中保持唯一。同一台�
 - 验证只证明目标行为。环境、命令、版本和 revision 可以用于定位现场，但不得成为身份识别字段、匹配条件、拒绝条件或 Acceptance 的替代证据。一切判定以实际为准：结论来自真实运行的可观察结果，不得为判定新增脚本、封装命令、专用参数或判定层。
 - 禁止为构建、测试、鉴定测试、Evidence 或运行归属新增 Hash/指纹、revision pin、run-id、session/execution ID、peer/host pin、source/index/worktree freeze、artifact manifest、日志 Hash 链、`TIME_ORDER` 时间证明及其采集、审计、鉴定工具和专用测试。不得叠加多个身份机制证明“这是同一次运行”，也不得为解决证据工具自身造成的变化增加排除路径或二级验证。验证辅助代码一旦需要独立协议、CLI、fixture、负向测试或审计器，即按身份证明机制处理。
 - 发现上述身份证明机制时，删除机制及其专用协议字段、CLI、构建宏、fixture、测试和工具，随后重新运行目标行为验证；不得通过补测试或补审计链保留它。产品 requirement 明确要求的认证、完整性校验或多会话协议属于目标行为，不适用本条。
-- 工作流不依赖外部 CLI 工具；change 的创建、验证和归档用目录与 git 操作完成，结构检查由技能内自检清单执行。
+- 工作流不依赖外部 CLI 工具；change 的创建、验证和归档用目录与 git 操作完成，结构检查由技能内自检项执行。
 - 验证结论在其覆盖范围未变化时可以直接沿用。沿用前做只读检查并注明来源；结论矛盾、输出可疑、覆盖不足或用户要求独立复现时重跑。重复运行相同材料不构成审计；验证通过一次即为通过，不自行重复运行以增强可靠性。
 - Skill 复用当前会话中来源明确且未变化的上下文，只补读缺失信息和实际操作对象；不得因 Skill 切换重复恢复项目状态。
 - `AGENTS.md` 只保存公共执行规范，不记录项目现状。

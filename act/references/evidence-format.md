@@ -16,7 +16,7 @@ Evidence 只保存目标行为结果；环境信息只用于解释适用范围�
         └── <实际证据文件>
 ```
 
-- 不创建 change 级或 Iteration 级 README；Cycle 路径已提供索引。
+- 不创建 change 级或 Iteration 级 README；Cycle 路径已标明归属。
 - Iteration 目录名与 `iterations/<III-title>/` 相同。
 - Cycle 目录名与 `iterations/<III-title>/<CCC-title>.md` 的文件名相同。
 - Cycle `README.md` 记录来源、结论、文件和限制。
@@ -30,7 +30,7 @@ Evidence 只保存目标行为结果；环境信息只用于解释适用范围�
 
 - 来源: <plan-required | act-added | user-required；白名单理由和 Act Response 不足原因>
 - 结论: <支持的 Acceptance、Claim 和 Result；失败、超时和跳过只有在改变验收、阻塞或恢复决定时才保留>
-- 文件: <实际证据文件清单>
+- 文件: <实际证据文件路径>
 ```
 
 环境、工具链和模式只在解释适用范围时记录。
@@ -52,4 +52,4 @@ Act Response 引用具体文件。没有保存需要时写 `None required`，不
 - Act Response 引用具体文件，不复制长日志；输出只保留能判断结果的部分（公共规则 › 验证）。
 - Response 标记 `reported` 或 `blocked` 后，不静默覆盖已有证据。
 - 敏感信息必须脱敏，并注明脱敏范围。
-- Evidence 不登记 R，不单独 Artifact-Archive，随 change 一起归档。
+- Evidence 不登记 R，不单独归档，随 change 一起归档。

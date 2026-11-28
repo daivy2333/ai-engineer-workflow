@@ -30,7 +30,7 @@ Milestone 与 change 不绑定数量。一个 milestone 可以由一个或多个
 
 体系上下文按公共规则 › 读取顺序 复用，只补读规划所缺的信息：
 
-1. `AGENTS.md`、`.agents/docs/SNAPSHOT.md`、`.agents/docs/tasks.md` 和 `.agents/docs/milestones/` 清单；当前上下文没有具体内容时再读取。
+1. `AGENTS.md`、`.agents/docs/SNAPSHOT.md`、`.agents/docs/tasks.md` 和 `.agents/docs/milestones/` 目录内容；当前上下文没有具体内容时再读取。
 2. 相关 project-model 条目和 references。
 3. 已存在且与目标相关的 analysis。
 4. 未关闭的 Issue（`ls .agents/issues/` 定位）。
@@ -105,7 +105,7 @@ Analysis 是可选依据。缺少足够信息时，列出规划缺口并停止�
 - 新建、拆分、合并和重排的 `MSxx`。
 - 依赖顺序。
 - 聚合审计与拆分审计结果。
-- 消耗的 ISSxx 清单（供用户交 Recorder 关账）。
+- 消耗的 ISSxx（供用户交 Recorder 关账）。
 - 修改文件。
 - 未解决的规划缺口。
 - 跳过项及原因。

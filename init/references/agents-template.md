@@ -32,11 +32,11 @@
 | Change Evidence | `.agents/changes/<change>/evidence/` | `act` |
 | 分析文档 | `.agents/analysis/` | `explorer` |
 | Runbook | `.agents/runbooks/` | `experience-recorder` |
-| Issue（缺陷台账） | `.agents/issues/` | `experience-recorder` |
+| Issue（缺陷记录） | `.agents/issues/` | `experience-recorder` |
 
 ## 检索
 
-- 清单用 `ls`：`ls .agents/changes/` 取活跃 change，`ls .agents/docs/milestones/` 取里程碑，`ls .agents/memory/project-model/ .agents/memory/improvements/` 取 M 和 I，`ls .agents/analysis/ .agents/runbooks/ .agents/issues/` 取产物。
+- 用 `ls` 取目录内容：`ls .agents/changes/` 取活跃 change，`ls .agents/docs/milestones/` 取里程碑，`ls .agents/memory/project-model/ .agents/memory/improvements/` 取 M 和 I，`ls .agents/analysis/ .agents/runbooks/ .agents/issues/` 取产物。
 - 按主题和状态用 `grep`：条目文件以字段行开头，例如 `grep -l 'Status: active' .agents/docs/milestones/*.md`、`grep -rl '<关键词>' .agents/memory/`。
 - references 只保存目录树之外的外部指针，不登记项目内产物。
 
@@ -100,16 +100,24 @@
 
 ## 通用能力
 
-流程描述使用能力语义——任务追踪（记录 Phase、Task、Gate、状态和跳过原因）、用户决策（对需求、风险和不可逆动作取得明确选择）、文件读取（完整读取所选规则和引用）、精准编辑、命令执行（保留命令与实际结果）、并行委托（环境支持且任务可独立时使用）、变更文件操作（用目录与 git 操作完成 change 生命周期）。平台工具名只是适配，不改变上述语义。
+流程描述使用能力语义，平台工具名只是适配，不改变下列语义：
+
+- 任务追踪：记录 Phase、Task、Gate、状态和跳过原因。
+- 用户决策：对需求、风险和不可逆动作取得明确选择。
+- 文件读取：完整读取所选规则和引用。
+- 精准编辑：只修改相关片段。
+- 命令执行：保留命令与实际结果。
+- 并行委托：环境支持且任务可独立时使用。
+- 变更文件操作：用目录与 git 操作完成 change 生命周期。
 
 ## 信息路由
 
 - SNAPSHOT 只描述项目现在是什么：项目身份、组成、支持范围和仓库现场。
-- SNAPSHOT 不保存工作状态、操作流程、约束、原因或历史记录，也不复制其他文档的内容清单（如任务清单、条目摘要）；此类信息只在各自权威文档，SNAPSHOT 最多留链接。
+- SNAPSHOT 不保存工作状态、操作流程、约束、原因或历史记录，也不复制其他文档的内容概要（如任务列表、条目摘要）；此类信息只在各自权威文档，SNAPSHOT 最多留链接。
 - 其他文档只引用 SNAPSHOT，不复制当前项目描述。
 - 项目路线、稳定结果和阶段边界写 milestones 的单条目文件，编号 `MSxx`，路线叙述与依赖图写 tasks；完成叙事只写对应 `MSxx` 的 Status 一处，不设文件级汇总段。
 - 已承诺工作写 milestone 条目、tasks 或 change。
-- 项目规范写 project-model 的条目文件，编号 `Mxx`：用户发布、约束 agent 在本项目工作方式与倾向的规则；速查索引、路径表等检索元数据属 R，不设 M。
+- 项目规范写 project-model 的条目文件，编号 `Mxx`：用户发布、约束 agent 在本项目工作方式与倾向的规则；速查路径和路径表属 R，不设 M。
 - 长期选择及其理由写 change 的 `design.md`，随 change 归档。
 - 目录树之外的外部指针写 references，编号 `Rxx`。
 - 用户提供且未承诺的方向写 improvements 的条目文件，编号 `Ixx`。
@@ -126,7 +134,7 @@ Analysis、Iteration、Cycle、Act Response、Evidence 和 Issue 可以保留采
 
 ## 记录边界
 
-- Model 只保存用户发布的现行项目规范，不保存选择历史、行为描述或检索索引。
+- Model 只保存用户发布的现行项目规范，不保存选择历史或行为描述。
 - tasks 的进行中、待办和阻塞由 milestone 条目的 Status 与活跃 change 表达，不设独立状态段；完成叙事只保留在对应 `MSxx` 的 Status。
 - 计划外的已验证结论保留在 analysis；可重复操作写 Runbook，缺陷写 Issue。
 - Reference 只登记外部指针，不登记项目内产物，不复制目标正文。
@@ -147,7 +155,7 @@ Analysis、Iteration、Cycle、Act Response、Evidence 和 Issue 可以保留采
 - 多种解释会改变结果时请求用户决定。
 - 不隐藏不确定性。
 - 发现比用户指示更简、更稳或成本更低的方案，且会改变范围、验收边界或用户可观察结果时，先提出方案、理由和影响，由用户选择；等价实现路径，以及 › Scope Control 方案优先序足以决定的选择，不适用本条。
-- 影响实现的假设在最近的用户决策点汇总为显式清单，供用户否决；已在场景缺口决策中批准的默认假设不重复询问。
+- 影响实现的假设在最近的用户决策点逐条列出，供用户否决；已在场景缺口决策中批准的默认假设不重复询问。
 - goal 派发语境下，以上两条由全局最优解替代：goal 范围和当前执行依据内的方案选择直接按 › Scope Control 方案优先序取全局最优，在对应产物中记录所选方案、理由和被替代方案；改变 goal 范围或验收边界的更优方案视为扩大范围，停止并回报。
 
 **Scope Control**
@@ -258,12 +266,12 @@ agent 可执行的测试和 Review 不形成边界。验证失败时保留当前
 
 ## Iteration 与 Cycle 线程
 
-- Iteration 是 change Map 中的逻辑工作单元；Cycle 是该 Iteration 内的一次 Plan、Act、Review 执行闭环。
+- Iteration 是 change Map 中的逻辑工作单元；Cycle 是该 Iteration 内一次 Plan、Act、Review 的完整执行。
 - change 目录创建时同步建立并切换到分支 `changes/<change-name>`，change 的全部产物和代码只在分支上演进；基点默认主分支，依赖另一活跃 change 时由用户显式决定。
 - 在 change 分支上写入产物的角色，交付时把本次写入提交到该分支；Act 在 Act Response 状态确定后提交本 Cycle 的全部改动。
 - Maintainer 在 change 分支上同步状态并提交收尾改动，`git rm -r .agents/changes/<name>` 提交删除后，以 `--no-ff` merge 合回主分支并删除该分支；收尾授权覆盖 merge 动作。change 目录由此退出主分支，全文保留在 merge 提交的第二父中（`git show <merge>^2:.agents/changes/<name>/<file>`）。
 - 无法正常收尾的 change，Archivist 分支仍在时先把 change 文档取到主分支，再删除该分支；内容留在 git 历史中，代码不进入主分支，提交由用户完成。
-- analysis、Runbook、Issue、M/I 条目以及 tasks、milestones 和 SNAPSHOT 均为项目级产物，其独立写入发生在主分支；change 分支上只写 change 自身产物与收尾同步。
+- analysis、Runbook、Issue、M/I 条目，以及 tasks、milestones 和 SNAPSHOT，均为项目级产物，其独立写入发生在主分支；change 分支上只写 change 自身产物与收尾同步。
 - 分支操作不使用 rebase、force-push 等历史改写。
 - Plan 在 change `tasks.md` 中把全部任务分配到工作量适中、可独立验证和诊断的 Iteration，只展开当前 Iteration 目录和当前 Cycle。
 - 每个 change 从 `iterations/000-initial/000-initial.md` 开始；每个后续 Iteration 也从本目录的 `000-initial.md` 开始。
@@ -283,7 +291,7 @@ agent 可执行的测试和 Review 不形成边界。验证失败时保留当前
 - Act Response 记录有证据的 Runbook、Issue 候选；没有则写 `None`。
 - 当前 change 范围外的实质缺陷，Plan 在 Plan Review 或计划交付中、Act 在 Act Response 中作为 Issue 候选报告，只报告不登记；Issue 的建立、关闭与重开由 Recorder 按用户指令执行。
 - Act Response 状态为 `reported` 或 `blocked`；blocked 经用户解除后继续，完成时改为 `reported`。
-- 计划偏差或 `required` Evidence 不再满足白名单、必要性或可采集性时，Act 写阻塞交接，将 Response 改为 `blocked`，并按需保存 `act-added / BLOCKED` Evidence。
+- 计划偏差或 `required` Evidence 不再满足白名单要求、必要性不成立或当前采集不到时，Act 写阻塞交接，将 Response 改为 `blocked`，并按需保存 `act-added / BLOCKED` Evidence。
 - 用户解决阻塞并要求继续时，Act 追加阻塞恢复，保留原阻塞交接，再恢复当前 Cycle。
 - Review 保持 `pending` 且没有后继 Cycle 时，Plan 和 Act 可分别覆盖自己的区域为最新完整状态；得出最终结论或创建后继 Cycle 后，Cycle 冻结。Plan Context 始终不可改写。
 - Act 只在用户明确要求、结果无法低成本复现、一次性环境即将消失、Issue/Blocker 需要保留现场，或摘要会丢失决定性结构时创建 `evidence/<iteration>/<cycle>/`。

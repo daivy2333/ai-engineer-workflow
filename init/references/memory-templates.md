@@ -14,14 +14,14 @@ M、I 和里程碑条目各用一个文件，字段行使文件可被 grep 检�
 
 - 文件名：`<编号>-<主题>.md`，主题用小写连字符。
 - 编号：读取现有文件名和 git 历史取得最大编号后递增，删除过的编号不复用。
-- 每个文件以字段行开头（`- **字段**：值`），清单用 `ls`，按状态和主题用 `grep '^\- \*\*Status\*\*'`、`grep -l '<主题>'`。
+- 每个文件以字段行开头（`- **字段**：值`），目录内容用 `ls` 列出，按状态和主题用 `grep '^\- \*\*Status\*\*'`、`grep -l '<主题>'`。
 - 归档即删除文件，git 历史保全全文；恢复用 `git log --diff-filter=D -- <路径>` 定位删除提交后 `git show <提交>:<路径>`。
 
 ## Project Model
 
 路径：`.agents/memory/project-model/Mxx-<topic>.md`
 
-项目规范：用户发布、约束 agent 在本项目工作方式与倾向的规则（如全量测试分批串行执行），不是产品行为描述。新 M 由用户指令建立或修订，agent 只在结果中列候选。速查索引、路径表等检索元数据属 R，不设 M。
+项目规范：用户发布、约束 agent 在本项目工作方式与倾向的规则（如全量测试分批串行执行），不是产品行为描述。新 M 由用户指令建立或修订，agent 只在结果中列候选。速查路径和路径表属 R，不设 M。
 
 分类：architecture、domain、quality、security、compatibility、runtime。
 
@@ -39,7 +39,7 @@ M、I 和里程碑条目各用一个文件，字段行使文件可被 grep 检�
 
 路径：`.agents/memory/references.md`
 
-只登记目录树和 SNAPSHOT 之外的外部指针：外部文档、URL、上游依赖和仓库外的产物。项目内已有路径的产物（analysis、Runbook、Issue、change、M/I/MS 条目）不登记 R——用 `ls` 和 `grep` 检索。
+只登记目录树和 SNAPSHOT 之外的外部指针：外部文档、URL、上游依赖，以及仓库外的产物。项目内已有路径的产物不登记 R，包括 analysis、Runbook、Issue、change 和 M/I/MS 条目，这些用 `ls` 和 `grep` 检索。
 
 ```markdown
 ## Rxx <标题>
@@ -55,7 +55,7 @@ M、I 和里程碑条目各用一个文件，字段行使文件可被 grep 检�
 
 路径：`.agents/memory/improvements/Ixx-<topic>.md`
 
-记录用户主动提供的模块级未来方向，agent 不产生 I 候选。批准实施时纳入 change 或 milestone，并把原条目标记 `promoted`。
+记录用户主动提供的模块级未来方向，agent 不产生 I 候选。批准实施时纳入 change 或 milestone，并把原条目状态改为 `promoted`。
 
 ```markdown
 # Ixx <标题>
@@ -84,7 +84,7 @@ M、I 和里程碑条目各用一个文件，字段行使文件可被 grep 检�
 - 当前分支和工作区状态。
 - 其他权威文档的链接，不复制其摘要。
 
-SNAPSHOT 只描述项目现在是什么。工作状态、操作流程、约束、原因和历史记录由对应文档保存；其他文档的内容清单同样不入 SNAPSHOT，只留链接。
+SNAPSHOT 只描述项目现在是什么。工作状态、操作流程、约束、原因和历史记录由对应文档保存；其他文档的内容概要同样不入 SNAPSHOT，只留链接。
 
 `tasks.md` 记录：
 

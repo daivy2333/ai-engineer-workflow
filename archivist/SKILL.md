@@ -36,11 +36,11 @@ Archivist 不日常维护 tasks、SNAPSHOT 或 M/I 条目。
 
 ### Step 1：读取
 
-体系上下文按公共规则 › 读取顺序 复用。先读取用户指定目标和判断所需的索引，再按搜索命中补读相关内容：
+体系上下文按公共规则 › 读取顺序 复用。先读取用户指定目标和判断所需的文档，再按搜索命中补读相关内容：
 
 - `.agents/memory/project-model/`、`.agents/memory/improvements/` 的条目文件，`.agents/memory/references.md`，`.agents/docs/SNAPSHOT.md`、`.agents/docs/tasks.md` 与 `.agents/docs/milestones/`
 - 目标 analysis、runbook、issue 文件
-- 与目标有关的活跃 change 和 `.agents/changes/` 目录清单
+- 与目标有关的活跃 change 和 `.agents/changes/` 目录内容
 
 Assistant 的既有上下文可以缩小候选范围，但不能代替归档前对目标正文、活动状态和交叉引用的重新检查。
 
@@ -106,7 +106,7 @@ Assistant 的既有上下文可以缩小候选范围，但不能代替归档前�
 2. Promote。
 3. Merge。
 4. 预检活跃 changes。
-5. Archive（台账条目）：确认条目内容与最近提交一致，精准移除 references 行或 tasks 段落，原位追加墓碑 `<!-- arc: <短hash> --> N 条已归档 (YYYY-MM-DD)`，hash 取移除前包含该条目的最近提交。
+5. Archive（文件内条目）：确认条目内容与最近提交一致，精准移除 references 行或 tasks 段落，原位追加墓碑 `<!-- arc: <短hash> --> N 条已归档 (YYYY-MM-DD)`，hash 取移除前包含该条目的最近提交。
 6. Archive-File（条目文件）：删除文件。git 历史保全全文，主分支不再出现该条目。
 7. Stale：状态无法确认的条目在原位标记。
 
@@ -127,7 +127,7 @@ git 操作限定为只读命令（`rev-parse`、`diff`、`show`）和废弃 chan
 M/I/MS 条目、tasks 段落、references 行和 Analysis 的恢复请求交给 `docs-maintainer`。Runbook 和 Issue 的正文恢复交给 `experience-recorder`。
 
 - 条目文件：`git log --diff-filter=D --oneline -- <原路径>` 定位删除提交，`git show <提交>:<原路径>` 取回，按原路径和原编号写回，检查同名冲突。
-- 台账条目：从 `<!-- arc:` 墓碑 hash 取回内容，按原位插回，删除墓碑行。
+- 文件内条目：从 `<!-- arc:` 墓碑 hash 取回内容，按原位插回，删除墓碑行。
 
 ## 禁止
 

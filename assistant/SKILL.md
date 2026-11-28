@@ -14,9 +14,9 @@ description: 只读恢复和查询项目的规则、状态、任务、变更、�
 
 1. `AGENTS.md`
 2. `.agents/docs/SNAPSHOT.md`
-3. `.agents/docs/tasks.md` 与 `.agents/docs/milestones/` 清单
+3. `.agents/docs/tasks.md` 与 `.agents/docs/milestones/` 目录内容
 4. `ls .agents/changes/`（活跃 change）
-5. 与问题相关的 M/I 条目、references、changes、change 内 Evidence 或持久化产物；条目文件用 `ls` 取清单、`grep` 取命中内容
+5. 与问题相关的 M/I 条目、references、changes、change 内 Evidence 或持久化产物；条目文件用 `ls` 列出、`grep` 取命中内容
 
 文件不存在时报告缺失，不创建模板。
 

@@ -71,7 +71,7 @@ Gate 4 的判据：Task Definition 的 Verification 全部满足，完成声明�
 
 Evidence 使用 `.agents/changes/<change>/evidence/<iteration>/<cycle>/`。只有满足公共规则白名单的情形才创建（公共规则 › Iteration 与 Cycle 线程）。
 
-Gate 数量、以后可能有用、便于审计、输出较长或 Plan 单纯写了 `required` 都不能单独构成保存理由。`required` 不满足白名单、必要性或当前可采集性时，不收集；按 Gate 5 填写阻塞交接，把 Act Response 改为 `blocked` 并交给 Plan Review。
+Gate 数量、以后可能有用、便于审计、输出较长或 Plan 单纯写了 `required` 都不能单独构成保存理由。`required` 不满足白名单要求、必要性不成立或当前采集不到时，不收集；按 Gate 5 填写阻塞交接，把 Act Response 改为 `blocked` 并交给 Plan Review。
 
 不得为 Evidence 新增身份证明机制（公共规则 › 行为约束）。Evidence 输出改变 worktree 或现场时，只记录该限制。
 
@@ -87,7 +87,7 @@ Gate 数量、以后可能有用、便于审计、输出较长或 Plan 单纯写
 - 当前状态验证失败，完成定向排查后原因仍未知。
 - Task Definition 无法覆盖达到既有 Acceptance 所需的工作。
 - 实际代码与 Task Definition 存在实质冲突，或继续实施会构成实质问题。
-- `required` Evidence 不再满足白名单、必要性或当前可采集性。
+- `required` Evidence 不再满足白名单要求、必要性不成立或当前采集不到。
 - 同一验证点连续失败 3 次。
 - 同一问题连续修复 3 次仍未解决。
 

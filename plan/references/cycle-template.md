@@ -70,7 +70,7 @@ Task Definition 是 Act 的任务级执行依据，其 Targets、Current/Require
 
 **Gate 2 Readiness**
 
-<一行结论；只逐项列 BLOCKED/SKIPPED 及证据。检查项清单见 plan 的 Gate 2>
+<一行结论；只逐项列 BLOCKED/SKIPPED 及证据。检查项见 plan 的 Gate 2>
 
 **Persisted Evidence**（可选）
 

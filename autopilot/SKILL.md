@@ -11,7 +11,7 @@ goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指�
 
 1. 按公共规则 › 读取顺序 复用体系上下文；读取顺序与 assistant 相同：`AGENTS.md` → SNAPSHOT → tasks → `.agents/changes/` 目录 → 相关产物。
 2. 自身不写入任何文件，不创建交接产物或执行日志；所有写入由子代理完成。worktree 目录的创建和删除属于派发资源操作，不视为产物写入。对话中的实时汇报和最终汇总不构成写入。
-3. 派发结果只以产物状态字段判定（Plan Context、Act Response、Review Result、Next Cycle/Iteration、MSxx 状态、分析文档、Runbook 与 Issue 文件）；不以子代理自述汇报代替。
+3. 派发结果只以产物状态字段判定：Cycle 的 Plan Context、Act Response、Review Result 与 Next Cycle/Iteration，milestone 条目的 Status，以及分析文档和 Runbook、Issue 文件是否存在；不以子代理自述汇报代替。
 4. 只派发白名单技能：explorer、milestone-planner、plan、act、docs-maintainer、experience-recorder、通用执行者。archivist 和 compressor 永不派发。
 5. 使用当前环境的任务追踪能力记录派发批次、结果和终止原因。
 
@@ -73,7 +73,7 @@ goal 中的轻量工作项（不改变功能语义，公共规则 › 轻量工�
 | Issue 已修复待关（关联 change 已收尾或轻量修复完成）| experience-recorder（close，处置指针 fixed → change 或 fixed → 轻量修复）|
 | goal 含轻量工作项 | 通用执行者 |
 
-路由条件只决定派发目标；各阶段的合法性检查由被装载技能自身执行，autopilot 不复述其清单。同一状态命中多行时按依赖顺序处理，受并行规则约束。
+路由条件只决定派发目标；各阶段的合法性检查由被装载技能自身执行，autopilot 不复述其检查项。同一状态命中多行时按依赖顺序处理，受并行规则约束。
 
 ## 并行派发
 

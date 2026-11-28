@@ -82,4 +82,4 @@ Runbook 和 Issue 按需创建，不生成空目录或占位文档。正文引�
 
 ## 检索
 
-Runbook 和 Issue 都是目录树内的单条目文件，不登记 R。清单用 `ls .agents/runbooks/ .agents/issues/`，按主题和状态用 `grep`：例如未关闭缺陷 `grep -l 'Status: open' .agents/issues/*.md`。
+Runbook 和 Issue 都是目录树内的单条目文件，不登记 R。列出全部条目用 `ls .agents/runbooks/ .agents/issues/`，按主题和状态用 `grep`：例如未关闭缺陷 `grep -l 'Status: open' .agents/issues/*.md`。

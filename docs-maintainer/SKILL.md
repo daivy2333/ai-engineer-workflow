@@ -5,7 +5,7 @@ description: 维护 SNAPSHOT、任务与 milestone 状态、M/I 条目和外部�
 
 # Docs Maintainer
 
-负责状态、项目记忆、检索索引、指定 change 结果同步和正常收尾。无法满足正常收尾条件的 change 由 `archivist` 处理；查询交给 `assistant`，工程经验正文交给 `experience-recorder`，表达压缩交给 `compressor`。
+负责状态、项目记忆、外部指针、指定 change 结果同步和正常收尾。无法满足正常收尾条件的 change 由 `archivist` 处理；查询交给 `assistant`，工程经验正文交给 `experience-recorder`，表达压缩交给 `compressor`。
 
 ## 写入范围
 
@@ -40,15 +40,15 @@ description: 维护 SNAPSHOT、任务与 milestone 状态、M/I 条目和外部�
 - 体系上下文按公共规则 › 读取顺序 复用，只补读支持本次写入所缺的信息。
 - 读取本次实际写入目标；如果目标在当前会话中已完整读取且之后未变化，直接复用。写入前发现目标可能变化时重新读取。
 - 直接调用时对照当前 Git 状态刷新 SNAPSHOT。
-- 用 `ls` 取目录清单、用 `grep` 按主题和状态取命中条目，只读取命中文件和必要邻近上下文。
-- 涉及 change 时读取 `.agents/changes/` 目录清单和对应 tasks。
+- 用 `ls` 列出目录内容、用 `grep` 按主题和状态取命中条目，只读取命中文件和必要邻近上下文。
+- 涉及 change 时读取 `.agents/changes/` 目录内容和对应 tasks。
 - 列出本次允许修改的文件。
 
 ### 2. UPDATE
 
 - 任务：维护 MSxx 运行状态和 change 来源；完成叙事只写对应 `MSxx` 文件的 Status。
 - Milestone 状态：按用户指令同步 `active`、`completed`、`superseded` 和已有 change 引用，不拆分、合并或重写路线。
-- 快照：对照当前 Git 状态刷新项目描述字段，不记录同步元数据，不复制其他文档的内容清单。
+- 快照：对照当前 Git 状态刷新项目描述字段，不记录同步时间或执行者，不复制其他文档的内容概要。
 - 模型：记录用户发布的现行项目规范、范围、证据和状态。
 - 参考：只登记外部指针的类型、路径或 URL、版本或日期、用途和状态；项目内产物不登记。
 - 改进：记录用户提供的方向、依据、影响和状态。
@@ -57,22 +57,22 @@ description: 维护 SNAPSHOT、任务与 milestone 状态、M/I 条目和外部�
 
 路由规则：
 
-- 当前项目描述写 SNAPSHOT，只包括项目身份、组成、支持范围和仓库现场，不复制其他文档的内容清单。
+- 当前项目描述写 SNAPSHOT，只包括项目身份、组成、支持范围和仓库现场，不复制其他文档的内容概要。
 - 已承诺工作写 tasks 或 change。
 - 当前开发约束写 M。
 - 长期选择及其理由保留在 change 的 design，随 change 归档。
 - 目录树和 SNAPSHOT 之外的外部指针写 R。
-- 用户提供且未承诺的方向写 I；批准后纳入 change 或 milestone 并标记 `promoted`。
+- 用户提供且未承诺的方向写 I；批准后纳入 change 或 milestone，状态改为 `promoted`。
 - 可复用的构建、测试和其他命令行操作流程写 Runbook。
 - Runbook 和 Issue 正文交给 `experience-recorder`。
 
 ### 3. VERIFY
 
 - 运行 `git diff --check`。
-- 直接调用时检查 SNAPSHOT 没有工作状态、操作流程、约束、原因、历史记录或其他文档的内容清单。
+- 直接调用时检查 SNAPSHOT 没有工作状态、操作流程、约束、原因、历史记录或其他文档的内容概要。
 - 检查编号唯一且与 git 历史不冲突。
 - 检查 I 与 tasks/change 没有重复活跃工作。
-- 检查 references 只登记外部指针，没有项目内产物的索引条目。
+- 检查 references 只登记外部指针，没有登记项目内产物。
 - 收尾 change 的 Plan Review 或 Act Response 存在未处理 Issue 候选时报告（不阻塞、不写入）。
 - 检查每个仍有效的 `required` Iteration/Cycle Evidence 目录和 Cycle README 可定位。被后续 `replan-required` Review 明确替代的无效 `required` 不要求 Evidence 目录，但必须能从父 Cycle 定位偏差分类和 `Next Cycle`。`none` 的 Cycle 不要求 Evidence 目录。
 - 收尾后检查 change 分支已删除，`.agents/changes/` 下不再有该 change 目录。
@@ -86,7 +86,7 @@ description: 维护 SNAPSHOT、任务与 milestone 状态、M/I 条目和外部�
 2. `git show <提交>:<原路径>` 读回内容，写回原路径。
 3. 检查同名冲突和交叉引用。
 
-台账条目（references 行、tasks 段落）：从源文档的 `<!-- arc:` 墓碑定位 hash，`git show <hash>:<路径>` 读取归档前内容，按原位置精准插回并删除墓碑行。
+文件内条目（references 行、tasks 段落）：从源文档的 `<!-- arc:` 墓碑定位 hash，`git show <hash>:<路径>` 读取归档前内容，按原位置精准插回并删除墓碑行。
 
 Runbook 和 Issue 的正文恢复交给 `experience-recorder`。
 
