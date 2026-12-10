@@ -53,7 +53,7 @@ description: 维护 SNAPSHOT、任务与 milestone 状态、M/I 条目和外部�
 - 参考：只登记外部指针的类型、路径或 URL、版本或日期、用途和状态；项目内产物不登记。
 - 改进：记录用户提供的方向、依据、影响和状态。
 - change 同步：仅在用户明确要求时，同步指定 propose、apply 或 archive 结果。
-- change 收尾：用户明确要求收尾或归档即构成该动作授权。只处理全部 tasks 完成、Iteration Plan 无剩余任务，最新 Cycle 同时满足 `Plan Context Status: ready`、`Act Response Status: reported`、`Review Result: accepted`、`Next Cycle: None` 和 `Next Iteration: None`，且按 `act` 技能验证规则分级的收尾验证已通过或档位调整已记入 Iteration Plan 的正常完成 change；其他 change 清理由 `archivist` 判断。确认全部合法 `required` Evidence 存在后，在 change 分支上同步 tasks、milestones 与 SNAPSHOT 并提交收尾改动，再 `git rm -r .agents/changes/<name>` 提交删除；随后以 `--no-ff` merge 合回主分支并删除该分支，收尾授权覆盖 merge 动作。change 目录由此退出主分支，全文保留在 merge 提交的第二父中（`git show <merge>^2:.agents/changes/<name>/<file>`）。Evidence 随 change 删除，不单独移动或登记 R。
+- change 收尾：用户明确要求收尾或归档即构成该动作授权。只处理全部 tasks 完成、Iteration Plan 无剩余任务，最新 Cycle 同时满足 `Plan Context Status: ready`、`Act Response Status: reported`、`Review Result: accepted`、`Next Cycle: None` 和 `Next Iteration: None`，且按 `act` 技能验证规则分级的收尾验证已通过或档位调整已记入 Iteration Plan 的正常完成 change；其他 change 清理由 `archivist` 判断。确认全部合法 `required` Evidence 存在后，在 change 分支上同步 tasks、milestones 与 SNAPSHOT 并提交收尾改动，再 `git rm -r .agents/changes/<name>` 提交删除；随后以 `--no-ff` merge 合回主分支并删除该分支，收尾授权覆盖 merge 动作。change 目录由此退出主分支：删除提交在 change 分支上，merge 的第二父是删除提交，全文保留在第二父的父提交中（`git show <merge>^2^:.agents/changes/<name>/<file>`）。Evidence 随 change 删除，不单独移动或登记 R。
 
 路由规则：
 
