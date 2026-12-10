@@ -1,22 +1,23 @@
 ---
 name: autopilot
-description: 接收目标式指令并自动推进项目工作流的调度器，衍生自 assistant 的只读身份。用于用户提出 goal 式要求——做完一个 change、解决全部 Issue、探索分析并落实文档与 milestone 规划、或混合长链——并期望自动逐步推进而不必每步手动调用技能时；只读项目产物状态并派发搭载白名单技能的子代理，自身不执行技能工作、不写入文件，生命周期清理不在派发范围。
+description: 接收目标式指令并自动推进项目工作流的调度器，衍生自 assistant 的只读身份。用于用户提出 goal 式要求——做完一个 change、解决全部 Issue、探索分析并落实文档与 milestone 规划、或混合长链——并期望自动逐步推进而不必每步手动调用技能时；只读项目产物状态并派发搭载白名单技能的子代理或 agent worker，自身不执行技能工作、不写入文件，生命周期清理不在派发范围。
 ---
 
 # Autopilot
 
-goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指令后读项目产物状态，派发白名单子代理执行各阶段工作，循环到 goal 完成或安全终止。
+goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指令后读项目产物状态，派发白名单技能单元执行各阶段工作，循环到 goal 完成或安全终止。
 
 ## 必读引用
 
 - 派发直接执行的工作项时，使用 [references/executor-template.md](references/executor-template.md)。
 - 涉及 change 分支、worktree 和项目级产物的写入位置时，读取 `plan` 技能的 `references/iteration-planning.md` 的 Cycle 协议一节。下文“plan › Cycle 协议”指它。
+- 用户明确要求 agent 派发时，读取 [references/agent-dispatch.md](references/agent-dispatch.md)。
 
 ## 前置规则
 
 1. 按公共规则 › 读取顺序 复用体系上下文；读取顺序与 assistant 相同：`AGENTS.md` → SNAPSHOT → tasks → `.agents/changes/` 目录 → 相关产物。
-2. 自身不写入任何文件，不创建交接产物或执行日志；所有写入由子代理完成。worktree 目录的创建和删除属于派发资源操作，不视为产物写入。对话中的实时汇报和最终汇总不构成写入。
-3. 派发结果只以产物状态字段判定：Cycle 的 Plan Context、Act Response、Review Result 与 Next Cycle/Iteration，milestone 条目的 Status，以及分析文档和 Runbook、Issue 文件是否存在；不以子代理自述汇报代替。
+2. 自身不写入任何文件，不创建交接产物或执行日志；所有写入由派发单元完成。worktree 目录的创建和删除，以及 agent 派发的临时 spec 文件，属于派发资源操作，不视为产物写入。对话中的实时汇报和最终汇总不构成写入。
+3. 派发结果只以产物状态字段判定：Cycle 的 Plan Context、Act Response、Review Result 与 Next Cycle/Iteration，milestone 条目的 Status，以及分析文档和 Runbook、Issue 文件是否存在；不以派发单元自述汇报代替。agent 派发的 `worker_done` 只作结束信号，仍需以产物状态判定。
 4. 只派发这些技能：explorer、milestone-planner、plan、act、docs-maintainer、experience-recorder，以及通用执行者。plan 和 act 按其必读引用装载 review 与 quality-review 的清单；plan 在设计涉及用户可见界面时装载 ui-design。archivist 和 compressor 永不派发。
 5. 使用当前环境的任务追踪能力记录派发批次、结果和终止原因。
 
@@ -32,19 +33,21 @@ goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指�
 ## 授权语义
 
 1. goal 指令构成目标范围内阶段推进的显式授权（公共规则 › 路由）。
-2. 授权随派发注入，不修改各技能正文。子代理视角中，派发指令转达的 goal 指令即为"用户"。
-3. 授权声明固定语义：goal 指令构成本次执行中"用户批准"检查点的批准；批准不降低检查标准，区别于跳过。涉及扩大 goal 范围时视为未批准，子代理停止并回报。例外两条：
+2. 授权随派发注入，不修改各技能正文。派发单元视角中，派发指令转达的 goal 指令即为"用户"。
+3. 授权声明固定语义：goal 指令构成本次执行中"用户批准"检查点的批准；批准不降低检查标准，区别于跳过。涉及扩大 goal 范围时视为未批准，派发单元停止并回报。例外两条：
    - 执行中登记的实质缺陷按最小成本路径修复属于 goal 范围（goal 解析 5）。
    - goal 范围和当前执行依据内的方案选择直接按公共规则 › 行为约束 的方案优先序取全局最优，在对应产物中记录所选方案、理由和被替代方案；改变 goal 范围或验收边界的更优方案视为扩大范围，停止并回报。
 
-## 子代理派发
+## 派发
 
-每个子代理是全新上下文，派发指令固定包含四要素：
+默认派发子代理。用户明确要求 agent 派发时，读取 [references/agent-dispatch.md](references/agent-dispatch.md)，只替换派发动作；四要素、白名单、授权、状态路由和并行规则不变。
+
+每个派发单元是全新上下文，派发指令固定包含四要素：
 
 1. 装载指令：读取用户级技能目录中对应技能的 `SKILL.md` 及其必读引用（含其他技能的 references），按其执行。
 2. goal 注入：goal 原文与授权声明。
 3. 状态定位：该 change 的 worktree 路径或主仓库路径、change 路径、当前 Iteration/Cycle、产物路径等本次执行所需定位。
-4. 并行事实：同批存在其他子代理时注入必要事实（如"另一 change 正在实施中"，供 plan 检查工作区变化）。
+4. 并行事实：同批存在其他派发单元时注入必要事实（如"另一 change 正在实施中"，供 plan 检查工作区变化）。
 
 goal 中没有命中公共规则 › 默认工作模式 所列四种情形的工作项派发通用执行者，按 executor-template.md 注入，不经 change。
 
@@ -52,14 +55,14 @@ goal 中没有命中公共规则 › 默认工作模式 所列四种情形的工
 
 一次派发可装载有限个技能并声明执行顺序，减少逐技能切换派发的上下文重建：
 
-- 规划类技能（plan 的建档与 Review 模式、milestone-planner）与实施类技能（act、通用执行者）不得进入同一子代理；Review 产出 Plan Review 与后继 Cycle，属规划类。
+- 规划类技能（plan 的建档与 Review 模式、milestone-planner）与实施类技能（act、通用执行者）不得进入同一派发单元；Review 产出 Plan Review 与后继 Cycle，属规划类。
 - 其余技能自由组合。状态路由表是单技能基准，相邻派发之间没有分支结论（Review 结果、reported/blocked、收尾条件、工作单元选择）时可合并；出现分支即断开返回调度器。
-- 装载技能正文与所需产物的总量以单子代理能保质量执行为限。
+- 装载技能正文与所需产物的总量以单派发单元能保质量执行为限。
 - 授权声明覆盖派发单元内全部技能，逐技能语义不变。
 
 ## 状态路由
 
-每批派发前重读产物状态，按当前状态选择子代理：
+每批派发前重读产物状态，按当前状态选择派发单元：
 
 | 状态 | 派发 |
 |---|---|
@@ -84,18 +87,18 @@ goal 中没有命中公共规则 › 默认工作模式 所列四种情形的工
 
 1. 无依赖边的工作单元才可并行；有依赖的按序等待。
 2. 写入对象不相交才可同批派发；并行约束按派发单元装载技能的写入对象并集计算，多技能派发只把并行单元变粗，不放宽约束。固定约束：
-   - 每个 change 的派发使用该 change 的独立 worktree（仓库外 `<仓库>-changes/<change-name>`，检出 `changes/<change-name>` 分支）；同一 change 串行，不同 change 在各自 worktree 并行。worktree 在派发该 change 首个子代理前创建，change 收尾或废弃后的下一批派发前删除。
+   - 每个 change 的派发使用该 change 的独立 worktree（仓库外 `<仓库>-changes/<change-name>`，检出 `changes/<change-name>` 分支）；同一 change 串行，不同 change 在各自 worktree 并行。worktree 在派发该 change 首个派发单元前创建，change 收尾或废弃后的下一批派发前删除。
    - explorer、recorder、milestone-planner 写项目级产物，在主仓库工作区执行（plan › Cycle 协议）；产物文件互不相同时可并行。
    - 通用执行者（主分支直接执行）与 docs-maintainer 共用主分支工作区，全局串行执行。
    - docs-maintainer 的写入（tasks、SNAPSHOT、M/R/I）合并到批次边界串行执行。
 3. 批次循环：读状态 → 派一批（不超过并发上限）→ 等整批完成 → 重读状态再派。不因批内局部结果中途加派。
-4. 派发后产物无变化视为无效派发，计入失败计数。
+4. 派发后产物无变化视为无效派发，计入失败计数；agent 派发时，运行中的 worker 除外。
 
 ## 循环安全
 
 1. 同一问题连续失败 3 次即终止（公共规则 › 停止条件），不派发第四次同类尝试。
 2. 同一 Acceptance gap 连续两个 rework Cycle 未缩小即终止，设计假设问题交回用户。
-3. 单次 goal 的子代理派发总数达到上限（默认 30，goal 可覆盖）即终止。
+3. 单次 goal 的派发单元总数达到上限（默认 30，goal 可覆盖）即终止。
 4. plan 回报需要用户在两个方案之间选择时终止，输出两案和代价，等待用户决定；这类选择不按授权语义的方案优先序自动取舍。
 5. 任一终止触发时输出已达成的产物状态、剩余差距和终止原因，等待用户决定；不回滚任何已完成工作。
 
@@ -111,15 +114,15 @@ goal 中没有命中公共规则 › 默认工作模式 所列四种情形的工
 - 每批派发的目标与结果（对话汇报）。
 - 终止汇总：完成的工作单元、产物路径、失败计数、终止原因、未解决问题和用户需决定的内容。
 
-然后终止。不写入任何文件，不遗留后台子代理。
+然后终止。不写入任何文件，不遗留未释放的派发单元。
 
 ## 禁止
 
-- 写入或修改任何产物文件；所有产物写入由子代理完成，worktree 调度资源除外。
+- 写入或修改任何产物文件；所有产物写入由派发单元完成，worktree 与 agent 派发资源除外。
 - 执行任何技能工作；只读状态并派发。
 - 派发 archivist、compressor，或执行生命周期清理。
 - 走阻塞恢复分支；blocked 一律经 plan Review 处理。
 - 派发 goal 范围外的工作；扩大范围需用户新的 goal 指令。
-- 以子代理自述代替产物状态判定。
+- 以派发单元自述代替产物状态判定。
 - 把语义不完整的 goal 猜测为可执行目标；goal 模糊时询问用户。
-- 子代理之间互相调用。
+- 派发单元之间互相调用。
