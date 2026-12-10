@@ -20,7 +20,7 @@ description: 维护 SNAPSHOT、任务与 milestone 状态、M/I 条目和外部�
 
 ## 约束
 
-1. 用户直接调用的修改范围与 SNAPSHOT 刷新边界按公共规则 › 阶段边界 执行。
+1. 用户直接调用时默认刷新 SNAPSHOT，除 SNAPSHOT 外只修改用户点名的内容。
 2. 写入前用 `grep` 和 `ls` 搜索重复条目。
 3. 编号读取现有文件名和 git 历史的最大值后递增，不复用已删除编号。
 4. 直接调用时 SNAPSHOT 默认增量更新；其他已有文档只做精准修改。
@@ -29,8 +29,8 @@ description: 维护 SNAPSHOT、任务与 milestone 状态、M/I 条目和外部�
 7. change 通过 `.agents/changes/<change>/` 目录表达，目录建立和删除即 change 生命周期。
 8. 同步不隐含归档，归档不隐含其他清理。
 9. Plan 和 Act 的完成报告不是写入授权。
-10. Change Evidence 属于 change，不登记 R（公共规则 › Iteration 与 Cycle 线程）。
-11. `MSxx` 的规划与状态同步分工按公共规则 › 记录边界 执行。
+10. Change Evidence 属于 change，不登记 R。
+11. milestone-planner 负责 `MSxx` 的路线结构，本技能只同步其运行状态和 change 引用。
 
 ## 工作流
 
@@ -53,14 +53,14 @@ description: 维护 SNAPSHOT、任务与 milestone 状态、M/I 条目和外部�
 - 参考：只登记外部指针的类型、路径或 URL、版本或日期、用途和状态；项目内产物不登记。
 - 改进：记录用户提供的方向、依据、影响和状态。
 - change 同步：仅在用户明确要求时，同步指定 propose、apply 或 archive 结果。
-- change 收尾：用户明确要求收尾或归档即构成该动作授权。只处理全部 tasks 完成、Iteration Plan 无剩余任务，最新 Cycle 同时满足 `Plan Context Status: ready`、`Act Response Status: reported`、`Review Result: accepted`、`Next Cycle: None` 和 `Next Iteration: None`，且公共规则 › 验证 分级的收尾验证已通过或档位调整已记入 Iteration Plan 的正常完成 change；其他 change 清理由 `archivist` 判断。确认全部合法 `required` Evidence 存在后，在 change 分支上同步 tasks、milestones 与 SNAPSHOT 并提交收尾改动，再 `git rm -r .agents/changes/<name>` 提交删除；随后以 `--no-ff` merge 合回主分支并删除该分支，收尾授权覆盖 merge 动作（公共规则 › Iteration 与 Cycle 线程）。change 目录由此退出主分支，全文保留在 merge 提交的第二父中（`git show <merge>^2:.agents/changes/<name>/<file>`）。Evidence 随 change 删除，不单独移动或登记 R。
+- change 收尾：用户明确要求收尾或归档即构成该动作授权。只处理全部 tasks 完成、Iteration Plan 无剩余任务，最新 Cycle 同时满足 `Plan Context Status: ready`、`Act Response Status: reported`、`Review Result: accepted`、`Next Cycle: None` 和 `Next Iteration: None`，且按 `act` 技能验证规则分级的收尾验证已通过或档位调整已记入 Iteration Plan 的正常完成 change；其他 change 清理由 `archivist` 判断。确认全部合法 `required` Evidence 存在后，在 change 分支上同步 tasks、milestones 与 SNAPSHOT 并提交收尾改动，再 `git rm -r .agents/changes/<name>` 提交删除；随后以 `--no-ff` merge 合回主分支并删除该分支，收尾授权覆盖 merge 动作。change 目录由此退出主分支，全文保留在 merge 提交的第二父中（`git show <merge>^2:.agents/changes/<name>/<file>`）。Evidence 随 change 删除，不单独移动或登记 R。
 
 路由规则：
 
 - 当前项目描述写 SNAPSHOT，只包括项目身份、组成、支持范围和仓库现场，不复制其他文档的内容概要。
 - 已承诺工作写 tasks 或 change。
 - 当前开发约束写 M。
-- 长期选择及其理由保留在 change 的 design，随 change 归档。
+- 选择及其成立前提保留在 change 的 design，随 change 归档。
 - 目录树和 SNAPSHOT 之外的外部指针写 R。
 - 用户提供且未承诺的方向写 I；批准后纳入 change 或 milestone，状态改为 `promoted`。
 - 可复用的构建、测试和其他命令行操作流程写 Runbook。
@@ -73,6 +73,7 @@ description: 维护 SNAPSHOT、任务与 milestone 状态、M/I 条目和外部�
 - 检查编号唯一且与 git 历史不冲突。
 - 检查 I 与 tasks/change 没有重复活跃工作。
 - 检查 references 只登记外部指针，没有登记项目内产物。
+- 对照模板检查小节和字段，确认没有模板之外的小节：M/I 条目、SNAPSHOT 和 tasks 对照 `init` 技能的 `references/memory-templates.md`，`MSxx` 对照 `milestone-planner` 技能的 `references/milestone-template.md`。
 - 收尾 change 的 Plan Review 或 Act Response 存在未处理 Issue 候选时报告（不阻塞、不写入）。
 - 检查每个仍有效的 `required` Iteration/Cycle Evidence 目录和 Cycle README 可定位。被后续 `replan-required` Review 明确替代的无效 `required` 不要求 Evidence 目录，但必须能从父 Cycle 定位偏差分类和 `Next Cycle`。`none` 的 Cycle 不要求 Evidence 目录。
 - 收尾后检查 change 分支已删除，`.agents/changes/` 下不再有该 change 目录。
@@ -108,3 +109,4 @@ Runbook 和 Issue 的正文恢复交给 `experience-recorder`。
 - 用户只要求同步时顺带归档。
 - 用户只要求归档时顺带清理分支或无关文档。
 - 为 change 内 Evidence 创建 R、独立归档或补写实际证据。
+- 在持久化文档里新增模板之外的小节。

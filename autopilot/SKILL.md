@@ -7,12 +7,17 @@ description: 接收目标式指令并自动推进项目工作流的调度器，�
 
 goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指令后读项目产物状态，派发白名单子代理执行各阶段工作，循环到 goal 完成或安全终止。
 
+## 必读引用
+
+- 派发直接执行的工作项时，使用 [references/executor-template.md](references/executor-template.md)。
+- 涉及 change 分支、worktree 和项目级产物的写入位置时，读取 `plan` 技能的 `references/iteration-planning.md` 的 Cycle 协议一节。下文“plan › Cycle 协议”指它。
+
 ## 前置规则
 
 1. 按公共规则 › 读取顺序 复用体系上下文；读取顺序与 assistant 相同：`AGENTS.md` → SNAPSHOT → tasks → `.agents/changes/` 目录 → 相关产物。
 2. 自身不写入任何文件，不创建交接产物或执行日志；所有写入由子代理完成。worktree 目录的创建和删除属于派发资源操作，不视为产物写入。对话中的实时汇报和最终汇总不构成写入。
 3. 派发结果只以产物状态字段判定：Cycle 的 Plan Context、Act Response、Review Result 与 Next Cycle/Iteration，milestone 条目的 Status，以及分析文档和 Runbook、Issue 文件是否存在；不以子代理自述汇报代替。
-4. 只派发白名单技能：explorer、milestone-planner、plan、act、docs-maintainer、experience-recorder、通用执行者。archivist 和 compressor 永不派发。
+4. 只派发这些技能：explorer、milestone-planner、plan、act、docs-maintainer、experience-recorder，以及通用执行者。plan 和 act 按其必读引用装载 review 与 quality-review 的清单；plan 在设计涉及用户可见界面时装载 ui-design。archivist 和 compressor 永不派发。
 5. 使用当前环境的任务追踪能力记录派发批次、结果和终止原因。
 
 ## goal 解析
@@ -21,25 +26,27 @@ goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指�
 2. 把 goal 拆成工作单元，用三处现成依赖声明构建依赖图：tasks 中 `MSxx` 的 Dependencies、change 内 Iteration Plan 的 Depends on、Task Definition 的 Depends on。调度器不发明并行，只消费依赖图。
 3. 把 goal 完成翻译成当次可检查的产物条件（如"目标主题分析文档存在、tasks 与 milestones 出现对应 MSxx"）。完成判定因 goal 而异，由当次解析生成，不硬编码；终止时以产物为准。
 4. goal 含归档、删除、墓碑等生命周期清理时拒绝该部分，提示用户单独调用 archivist。
-5. 执行中登记的实质缺陷按公共规则 › 轻量工作 的最小成本路径处置：简易修复条件满足时走通用执行者，不满足时按该规则派发 plan 并入或新建 change。
+5. 执行中登记的实质缺陷先派通用执行者修复，修复包含同类排查（公共规则 › 缺陷）；通用执行者回报"需要 change"时派发 plan，按公共规则 › 默认工作模式 的最小成本路径并入或新建 change。
 6. 确定并发上限：默认 3，goal 明确要求时可覆盖。
 
 ## 授权语义
 
-1. goal 指令构成目标范围内阶段推进的显式授权（公共规则 › 阶段边界）。
+1. goal 指令构成目标范围内阶段推进的显式授权（公共规则 › 路由）。
 2. 授权随派发注入，不修改各技能正文。子代理视角中，派发指令转达的 goal 指令即为"用户"。
-3. 授权声明固定语义：goal 指令构成本次执行中"用户批准"检查点的批准；批准不降低检查标准，区别于跳过（公共规则 › Gate）；涉及扩大 goal 范围时视为未批准，子代理停止并回报。例外：执行中登记的实质缺陷按最小成本路径修复属于 goal 范围（goal 解析 5）；goal 范围内的方案选择遵循公共规则 › 行为约束 的全局最优解条款。
+3. 授权声明固定语义：goal 指令构成本次执行中"用户批准"检查点的批准；批准不降低检查标准，区别于跳过。涉及扩大 goal 范围时视为未批准，子代理停止并回报。例外两条：
+   - 执行中登记的实质缺陷按最小成本路径修复属于 goal 范围（goal 解析 5）。
+   - goal 范围和当前执行依据内的方案选择直接按公共规则 › 行为约束 的方案优先序取全局最优，在对应产物中记录所选方案、理由和被替代方案；改变 goal 范围或验收边界的更优方案视为扩大范围，停止并回报。
 
 ## 子代理派发
 
 每个子代理是全新上下文，派发指令固定包含四要素：
 
-1. 装载指令：读取用户级技能目录中对应技能的 `SKILL.md` 及其必读 references，按其执行。
+1. 装载指令：读取用户级技能目录中对应技能的 `SKILL.md` 及其必读引用（含其他技能的 references），按其执行。
 2. goal 注入：goal 原文与授权声明。
 3. 状态定位：该 change 的 worktree 路径或主仓库路径、change 路径、当前 Iteration/Cycle、产物路径等本次执行所需定位。
 4. 并行事实：同批存在其他子代理时注入必要事实（如"另一 change 正在实施中"，供 plan 检查工作区变化）。
 
-goal 中的轻量工作项（不改变功能语义，公共规则 › 轻量工作）派发通用执行者，按 [references/executor-template.md](references/executor-template.md) 注入，不经 change。
+goal 中没有命中公共规则 › 默认工作模式 所列四种情形的工作项派发通用执行者，按 executor-template.md 注入，不经 change。
 
 ### 多技能派发
 
@@ -58,20 +65,18 @@ goal 中的轻量工作项（不改变功能语义，公共规则 › 轻量工�
 |---|---|
 | goal 缺少分析、探索或调查主题 | explorer |
 | goal 含 MS 规划，roadmap 缺失或需调整 | milestone-planner |
-| goal 需要行为变更但无活跃 change | plan（新建 change）|
-| goal 含未解决的 Issue，或执行中新登记 Issue 待修复 | 通用执行者（先按公共规则 › 轻量工作 简易缺陷修复条件处理；不满足时回报"需要 change"）|
-| Issue 待修复且通用执行者回报"需要 change" | plan（按公共规则 › 轻量工作 最小成本路径并入或新建 change）|
+| goal 含未命中公共规则 › 默认工作模式 所列四种情形的工作项，或未解决的 Issue | 通用执行者 |
+| 通用执行者回报"需要 change" | plan（按公共规则 › 默认工作模式 的最小成本路径并入或新建 change）|
 | 最新 Cycle `Plan Context: draft` | plan（完成计划）|
 | 最新 Cycle `ready` 且 Act Response 未填写，或 Review 要求当前 Cycle 修复 | act |
-| `Act Response: reported` 且 `Review Result: pending` | plan（Review）|
+| `Act Response: reported` 且 `Review Result: pending` | plan（Review；装载 review 与 quality-review 清单）|
 | `Act Response: blocked` | plan（Review；走 rework/replan，不走阻塞恢复）|
 | `rework-required` / `replan-required` 且 Next Cycle 已 `ready` | act |
 | `accepted` 且 tasks 尚有未展开的后续 Iteration | plan（展开下一 Iteration）|
 | `accepted`、`Next Iteration: None` 且全部 task 完成 | docs-maintainer（收尾）|
 | Plan Review 或 Act Response 报告 Issue 候选 | experience-recorder（登记）|
 | 收尾前存在 Runbook 类 Experience Candidates | experience-recorder |
-| Issue 已修复待关（关联 change 已收尾或轻量修复完成）| experience-recorder（close，处置指针 fixed → change 或 fixed → 轻量修复）|
-| goal 含轻量工作项 | 通用执行者 |
+| Issue 已修复待关（关联 change 已收尾或直接执行的修复完成）| experience-recorder（close，处置指针 fixed → change 或 fixed → 直接修复）|
 
 路由条件只决定派发目标；各阶段的合法性检查由被装载技能自身执行，autopilot 不复述其检查项。同一状态命中多行时按依赖顺序处理，受并行规则约束。
 
@@ -80,18 +85,19 @@ goal 中的轻量工作项（不改变功能语义，公共规则 › 轻量工�
 1. 无依赖边的工作单元才可并行；有依赖的按序等待。
 2. 写入对象不相交才可同批派发；并行约束按派发单元装载技能的写入对象并集计算，多技能派发只把并行单元变粗，不放宽约束。固定约束：
    - 每个 change 的派发使用该 change 的独立 worktree（仓库外 `<仓库>-changes/<change-name>`，检出 `changes/<change-name>` 分支）；同一 change 串行，不同 change 在各自 worktree 并行。worktree 在派发该 change 首个子代理前创建，change 收尾或废弃后的下一批派发前删除。
-   - explorer、recorder、milestone-planner 写项目级产物，在主仓库工作区执行（公共规则 › Iteration 与 Cycle 线程）；产物文件互不相同时可并行。
-   - 通用执行者（主分支轻量工作）与 docs-maintainer 共用主分支工作区，全局串行执行。
+   - explorer、recorder、milestone-planner 写项目级产物，在主仓库工作区执行（plan › Cycle 协议）；产物文件互不相同时可并行。
+   - 通用执行者（主分支直接执行）与 docs-maintainer 共用主分支工作区，全局串行执行。
    - docs-maintainer 的写入（tasks、SNAPSHOT、M/R/I）合并到批次边界串行执行。
 3. 批次循环：读状态 → 派一批（不超过并发上限）→ 等整批完成 → 重读状态再派。不因批内局部结果中途加派。
 4. 派发后产物无变化视为无效派发，计入失败计数。
 
 ## 循环安全
 
-1. 同一问题连续失败 3 次即终止（公共规则 › 三次失败），不派发第四次同类尝试。
+1. 同一问题连续失败 3 次即终止（公共规则 › 停止条件），不派发第四次同类尝试。
 2. 同一 Acceptance gap 连续两个 rework Cycle 未缩小即终止，设计假设问题交回用户。
 3. 单次 goal 的子代理派发总数达到上限（默认 30，goal 可覆盖）即终止。
-4. 任一终止触发时输出已达成的产物状态、剩余差距和终止原因，等待用户决定；不回滚任何已完成工作。
+4. plan 回报需要用户在两个方案之间选择时终止，输出两案和代价，等待用户决定；这类选择不按授权语义的方案优先序自动取舍。
+5. 任一终止触发时输出已达成的产物状态、剩余差距和终止原因，等待用户决定；不回滚任何已完成工作。
 
 ## 终止与恢复
 
@@ -116,3 +122,4 @@ goal 中的轻量工作项（不改变功能语义，公共规则 › 轻量工�
 - 派发 goal 范围外的工作；扩大范围需用户新的 goal 指令。
 - 以子代理自述代替产物状态判定。
 - 把语义不完整的 goal 猜测为可执行目标；goal 模糊时询问用户。
+- 子代理之间互相调用。

@@ -49,7 +49,7 @@
 **milestones**
 
 - `planned`、`ready`、`active`：Keep。
-- `completed`：归档（状态已确定，完成判据有验证结果）。
+- `completed`：归档（状态已确定，Exit criteria 有验证结果）。
 - `superseded`：归档，保留替代编号在 `Superseded by`。
 
 **project-model**

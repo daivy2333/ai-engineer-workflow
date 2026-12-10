@@ -28,7 +28,7 @@ Archivist 不日常维护 tasks、SNAPSHOT 或 M/I 条目。
 3. 归档前扫描交叉引用。
 4. `AGENTS.md` 永不自动归档，只能建议审查。
 5. 进行中任务永不归档。
-6. 无法满足 Maintainer 正常收尾条件的 change 经用户确认后归档：分支仍在时先在主分支取回 change 目录文档（`git checkout <branch> -- .agents/changes/<name>`），再删除该分支，内容留在 git 历史中；正常完成的 change 交给 Maintainer 收尾。代码不进入主分支，提交由用户完成（公共规则 › Iteration 与 Cycle 线程）。
+6. 无法满足 Maintainer 正常收尾条件的 change 经用户确认后归档：分支仍在时先在主分支取回 change 目录文档（`git checkout <branch> -- .agents/changes/<name>`），再删除该分支，内容留在 git 历史中；正常完成的 change 交给 Maintainer 收尾。代码不进入主分支，提交由用户完成。
 7. 活跃文档的表达压缩交给 compressor。
 8. Change Evidence 不单独归档，随所属 change 一起归档。
 

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Grilling"
-  short_description: "Candid, fact-checked critique of ideas, with better directions"
-  default_prompt: "Use $grilling to critique this idea candidly and suggest better directions."

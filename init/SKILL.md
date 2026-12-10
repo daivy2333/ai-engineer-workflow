@@ -70,16 +70,20 @@ Cycle 文件由 `plan` 按其技能内模板创建，`.agents/docs/` 下不设 t
 
 完成前逐项验证：
 
-- `AGENTS.md` 只有一个公共规则来源。
+- `AGENTS.md` 只有一个公共规则来源，章节与模板目录一致。
 - `AGENTS.md` 不包含项目名称、技术栈、分支、路径现状或具体命令。
 - 公共读取规则要求复用当前会话中来源明确且未变化的体系上下文，并明确 Assistant 不替代代码调查或实际操作对象检查。
+- 默认工作模式已生成：默认直接执行，需要用户确认的四种情形齐全。
+- 路由表包含 `review`、`quality-review` 和 `ui-design`，这三个技能与 plan、act 一样存在于用户级技能目录。
+- `AGENTS.md` 里的规则引用都能定位：`公共规则 › 小节` 对应模板里的章节名。
 - 当前项目描述只位于 SNAPSHOT。
 - 可复用的构建、测试和其他命令行操作流程进入 Runbook。
 - SNAPSHOT 不包含工作状态、操作流程、约束、原因或历史。
+- 持久化文档只用模板定义的小节和字段；各文档模板已写明这条限制。
 - assistant 是只读角色。
 - Maintainer 是日常状态和项目记忆写入者，负责指定 change 结果同步和正常收尾；无法满足正常收尾条件的 change 由 Archivist 处理。
 - experience-recorder 是 Runbook 和 Issue 正文的唯一写入者。
-- milestone-planner 负责 `MSxx` 的路线结构，Maintainer 只同步其运行状态。
+- milestone-planner 负责 `MSxx` 的路线结构，Maintainer 只同步其运行状态；milestone 条目含退出标准字段。
 - 活跃项目记忆使用 `M`、`R`、`I` 编号：M 和 I 为目录下的条目文件，R 为 references.md 的条目行。
 - 记忆目录与 references.md 存在且字段结构完整，`ls` 与 `grep` 可检索条目。
 - skill frontmatter 只使用三端共同字段 `name` 和 `description`。
@@ -88,10 +92,11 @@ Cycle 文件由 `plan` 按其技能内模板创建，`.agents/docs/` 下不设 t
 - Cycle 文件由 plan 按技能内模板创建，`.agents/docs/` 下无 templates 目录。
 - change 目录支持逻辑 Iteration Plan；`rework-required` 和 `replan-required` 在同一 Iteration 内创建对应后继 Cycle，只有后者修改未完成计划。
 - tasks 承载路线叙述、依赖图和 `Txx` 任务，milestone 条目各自成文，且 milestone 与 change 数量不绑定。
-- Cycle 格式默认省略 Persisted Evidence 节，设 `required` 须满足白名单并回答公共规则 › 验证 的四问；Evidence 按需创建且不登记 R，无效 `required` 进入 blocked Plan Review。
-- 公共规则 › 行为约束 的禁令已生成，Gate 只由目标行为、状态、输出或错误结果通过。
+- Cycle 格式默认省略 Persisted Evidence 节，设 `required` 须满足白名单并回答 Evidence 规则的四问；Evidence 按需创建且不登记 R，无效 `required` 进入 blocked Plan Review。
+- 身份证明机制的禁令已生成，Gate 只由目标行为、状态、输出或错误结果通过。
+- Issue 同类排查规则已生成。
 - Cycle 格式能记录 `Review Result: pending → accepted | rework-required | replan-required`、Acceptance gap 和收敛状态。
-- Cycle 格式能记录 Experience Candidates，且候选不构成 Recorder 授权。
+- Cycle 格式能记录 Experience Candidates，没有候选时写 `None`，且候选不构成 Recorder 授权。
 - 活跃 change 通过 `.agents/changes/` 目录存在性表达。
 - Git diff 没有覆盖用户无关内容。
 

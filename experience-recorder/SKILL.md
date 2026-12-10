@@ -25,7 +25,7 @@ Experience Candidates 和 Issue 候选可以出现在 Act Response、Plan Review
 - `runbook-create`：把已跑通路径记录为 Runbook。
 - `runbook-update`：用新的执行证据更新已有 Runbook。
 - `issue-create`：为有证据的实质缺陷开 Issue，分配 ISSxx。
-- `issue-update`：补充缺陷描述或事件段，或按用户指令执行 close、reopen。
+- `issue-update`：补充缺陷描述、事件段或同类排查结论，或按用户指令执行 close、reopen。
 - `restore`：按用户明确要求恢复已归档的 Runbook 或 Issue。
 
 来源可以是：
@@ -49,7 +49,7 @@ Runbook 必须同时满足：
 
 一次性命令、计划中的步骤、未验证建议和仅在错误原因下通过的操作不得创建 Runbook。
 
-只有有证据的实质缺陷才创建 Issue（公共规则 › Plan 调查）。普通测试失败、预期 RED、已知且无额外影响的错误不得创建 Issue。
+只有有证据的实质缺陷才创建 Issue（公共规则 › 实质问题）。普通测试失败、预期 RED、已知且无额外影响的错误不得创建 Issue。
 
 事件段在缺陷实际引发故障时补记，至少满足一项：
 
@@ -84,7 +84,7 @@ Runbook 必须同时满足：
 - Runbook：`.agents/runbooks/<topic>.md`
 - Issue：`.agents/issues/ISSxx-<topic>.md`，ISSxx 读取现有文件名和 git 历史的最大编号后递增，不复用已删除编号
 
-更新 Runbook 时保留仍有效的边界和失败处理，并刷新验证日期、环境与证据。更新 Issue 时追加事件段和状态迁移记录（日期、原因、指针），不改写已发生的历史；close 和 reopen 只按用户指令执行。
+更新 Runbook 时保留仍有效的边界和失败处理，并刷新验证日期、环境与证据。更新 Issue 时追加事件段和状态迁移记录（日期、原因、指针），不改写已发生的历史；close 和 reopen 只按用户指令执行。修复 Issue 的同类排查结论（公共规则 › 缺陷）取自 Act Response 或直接执行的报告，写入处置一节；Recorder 不自行排查。
 
 Recorder 只记录来源能够支持的内容；外部长日志只引用位置，并摘录支持结论的最小片段，不复制或重新收集完整日志。
 

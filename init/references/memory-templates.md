@@ -16,6 +16,7 @@ M、I 和里程碑条目各用一个文件，字段行使文件可被 grep 检�
 - 编号：读取现有文件名和 git 历史取得最大编号后递增，删除过的编号不复用。
 - 每个文件以字段行开头（`- **字段**：值`），目录内容用 `ls` 列出，按状态和主题用 `grep '^\- \*\*Status\*\*'`、`grep -l '<主题>'`。
 - 归档即删除文件，git 历史保全全文；恢复用 `git log --diff-filter=D -- <路径>` 定位删除提交后 `git show <提交>:<路径>`。
+- 条目文件只使用下文模板的字段和小节，不新增模板之外的内容（公共规则 › 信息路由）。
 
 ## Project Model
 
@@ -84,12 +85,14 @@ M、I 和里程碑条目各用一个文件，字段行使文件可被 grep 检�
 - 当前分支和工作区状态。
 - 其他权威文档的链接，不复制其摘要。
 
-SNAPSHOT 只描述项目现在是什么。工作状态、操作流程、约束、原因和历史记录由对应文档保存；其他文档的内容概要同样不入 SNAPSHOT，只留链接。
+SNAPSHOT 只包含上述七项内容，不新增其他小节。它只描述项目现在是什么。工作状态、操作流程、约束、原因和历史记录由对应文档保存；其他文档的内容概要同样不入 SNAPSHOT，只留链接。
 
-`tasks.md` 记录：
+`tasks.md` 只设四个小节和可选的候选池：
 
 - 路线叙述、依赖关系图、平衡与拆分审计、与 change 的同步规则。
-- `MSxx` 条目本身在 `.agents/docs/milestones/` 下各自成文。
+- 候选池（D-candidates）：不归入任何 milestone 的候选，写法见 `milestone-planner` 技能的 `references/milestone-template.md`。
+
+`MSxx` 条目本身在 `.agents/docs/milestones/` 下各自成文，不进 tasks。
 
 Milestone 与 change 数量不绑定。路线规划由 `milestone-planner` 负责，运行状态由 `docs-maintainer` 按用户指令同步。
 

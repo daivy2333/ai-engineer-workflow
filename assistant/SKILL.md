@@ -6,7 +6,7 @@ description: 只读恢复和查询项目的规则、状态、任务、变更、�
 # Assistant
 
 只读建立项目上下文。发现需要写入时，路由到对应 skill，不代替它执行。
-默认输出规范按照betteroutput，若没读取，请读取
+输出规范按用户级 `betteroutput` 技能；未读取时先读取。
 
 ## 读取顺序
 
@@ -24,21 +24,7 @@ description: 只读恢复和查询项目的规则、状态、任务、变更、�
 
 ## 路由
 
-| 请求 | Skill |
-|---|---|
-| 初始化规则和目录 | `init` |
-| 规划、拆分、合并或重排 milestones | `milestone-planner` |
-| 不改变功能语义的修改 | 不经 change 直接执行（公共规则 › 轻量工作） |
-| 需求与计划 | `plan` |
-| 已登记 Issue 待修复 | 满足公共规则 › 轻量工作 简易缺陷修复条件时直接执行；否则 `plan`（按最小成本路径并入或新建 change） |
-| 实施、验证、填写 Act Response | `act` |
-| Review 实现、反馈当前 Cycle 修复、生成 rework/replan Cycle 或展开下一逻辑 Iteration | `plan` |
-| 创建、更新或恢复 Runbook、Issue | `experience-recorder` |
-| 更新状态、项目记忆，同步指定 change 结果，或正常收尾最终 `Review Result: accepted` 的 change | `docs-maintainer` |
-| 宏观或微观探索，回答或生成分析文档 | `explorer` |
-| goal 式指令，要求自动推进工作流 | `autopilot` |
-| 原地压缩表达 | `compressor` |
-| 清理无法满足正常收尾条件的 change，或处理归档、删除、墓碑 | `archivist` |
+技能选择按公共规则 › 路由。默认直接执行的工作不需要技能；需要用户确认的情形见公共规则 › 默认工作模式。
 
 ## 输出
 
@@ -50,7 +36,7 @@ description: 只读恢复和查询项目的规则、状态、任务、变更、�
 - change 的当前逻辑 Iteration、最新 Cycle、后续 Iteration Plan 和剩余 tasks。
 - 证据路径。
 - 相关 Cycle 要求的 Evidence 路径；未创建时说明 `none` 或不存在原因。
-- 后续应使用的 skill。
+- 后续应使用的 skill，或应直接执行。
 
 ## 禁止
 

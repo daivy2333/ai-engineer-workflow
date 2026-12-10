@@ -1,6 +1,6 @@
 # 工程经验产物格式
 
-Runbook 和 Issue 按需创建，不生成空目录或占位文档。正文引用来源证据，不复制长日志。
+Runbook 和 Issue 按需创建，不生成空目录或占位文档。正文引用来源证据，不复制长日志。两类文档都只使用下文模板的小节，不新增模板之外的小节（公共规则 › 信息路由）。
 
 ## Runbook
 
@@ -47,7 +47,7 @@ Runbook 和 Issue 按需创建，不生成空目录或占位文档。正文引�
 
 ## Issue
 
-路径：`.agents/issues/ISSxx-<topic>.md`，ISSxx 读取目录最大编号后递增。
+路径：`.agents/issues/ISSxx-<topic>.md`，ISSxx 读取现有文件名和 git 历史的最大编号后递增，不复用已删除编号。
 
 ```markdown
 # <缺陷标题>
@@ -71,7 +71,8 @@ Runbook 和 Issue 按需创建，不生成空目录或占位文档。正文引�
 
 ## 处置
 
-<关联 change、MSxx 或用户决定；关闭时保留原因和指针：scheduled → MSxx | fixed → change | fixed → 轻量修复（复现测试位置或提交）| declined；reopen 追加记录>
+<同类排查：登记时写 Not yet；修复前填写根因模式、出现点及各自结论（已复现、待确认、不适用）。
+关联 change、MSxx 或用户决定；关闭时保留原因和指针：scheduled → MSxx | fixed → change | fixed → 直接修复（复现测试位置或提交）| declined；reopen 追加记录>
 
 ## 证据
 

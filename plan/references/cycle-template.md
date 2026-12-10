@@ -29,7 +29,7 @@ Plan 创建 Cycle 文件时使用本模板。每个 Cycle 文件位于 change �
 **Investigation Facts**
 
 - Starting point: <revision、当前实现、已有能力、已知限制和变更前的验证结果；可引用未失效的既有结论并注明来源>
-- Current-State Evidence: <Plan 已确认且与实施直接相关的入口、目标符号、调用者、被调用者、动态边、状态、错误路径和测试入口；可引用 Explorer 来源，但不得要求 Act 回读才能执行>
+- Current-State Evidence: <Plan 已确认且与实施直接相关的入口、目标符号、调用者、被调用者、动态边、状态、错误路径和测试入口；只写跨任务共享的事实，单个任务的当前行为和目标行为只写在它的 Task Definition；可引用 Explorer 来源，但不得要求 Act 回读才能执行>
 - Code and Critical Path: <文件、模块、符号及其职责；入口、调用链、数据流、状态变化和外部影响>
 
 **Implementation Guidance**（可选）
@@ -62,7 +62,7 @@ Task Definition 是 Act 的任务级执行依据，其 Targets、Current/Require
 
 **Acceptance**
 
-<可观察验收条件及 requirement、scenario、design、task、代码和测试映射；跨任务行为语义写在此处或 Invariants>
+<可观察验收条件及对应的 requirement 和 scenario；task、代码和测试的映射由 Task Definition、RTM 和 Verification 承载，不在这里重复；跨任务行为语义写在此处或 Invariants>
 
 **Verification**
 
@@ -76,7 +76,7 @@ Task Definition 是 Act 的任务级执行依据，其 Targets、Current/Require
 
 - Mode: required
 
-<默认省略本节（Act Response 足以承载验证结果，无需论证）。只有满足公共规则 Evidence 白名单且能回答公共规则 › 验证 的四问时才设为 required，并逐项列出文件和通过条件>
+<默认省略本节（Act Response 足以承载验证结果，无需论证）。只有满足 Evidence 白名单且能回答四问（见 `act` 技能的 `references/evidence-format.md`）时才设为 required，并逐项列出文件和通过条件>
 
 **Risks and Notes**
 
@@ -122,7 +122,7 @@ Task Definition 是 Act 的任务级执行依据，其 Targets、Current/Require
 
 ### Experience Candidates
 
-<没有候选时整节省略，不写 None；有候选时记录类型、主题、证据和满足产物门槛的原因>
+<有候选时记录类型、主题、证据和满足产物门槛的原因；没有则写 `None`>
 
 ### 未解决问题
 
@@ -168,5 +168,6 @@ Task Definition 是 Act 的任务级执行依据，其 Targets、Current/Require
 - Plan 创建 Iteration 目录和 Cycle 文件；Iteration 目录使用 `<III-title>/`，Cycle 文件使用 `<CCC-title>.md`，两级编号都从 `000` 递增。
 - Plan 创建文件时把 `Plan Context` 状态设为 `draft`；Gate 2 全部通过或被用户明确跳过且计划获批后，最后改为 `ready`。未通过时保持 `draft`，不得交给 Act。
 - Plan 在 change `tasks.md` 中规划全部逻辑 Iteration，但只展开当前 Iteration 和当前 Cycle。
+- Plan Context 必须自包含 Act 所需的实现事实和执行依据，不以 Assistant、Explorer、Analysis 或前序 Cycle 的引用代替必要正文；引用可以保留证据来源，但 Act 不得被要求沿引用链回读。
 
-Cycle 的状态迁移、覆盖与冻结、Review Result 最终结论与重入、rework 与 replan 边界、阻塞恢复、Experience Candidates 授权和 Persisted Evidence 规则，按公共规则 › Iteration 与 Cycle 线程 执行；本文件不重复协议正文。
+Cycle 的状态迁移、覆盖与冻结、Review Result 最终结论与重入、rework 与 replan 边界，按 [iteration-planning.md](iteration-planning.md) 执行；阻塞恢复和 Experience Candidates 授权见 `act` 技能正文；Persisted Evidence 规则见 `act` 技能的 `references/evidence-format.md`。本文件不重复协议正文。

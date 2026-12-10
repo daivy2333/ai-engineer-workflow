@@ -9,6 +9,15 @@ Cycle     = 一次执行尝试，只存在于所属 Iteration 目录
 
 返工不自动产生新 Iteration。只有目标、范围、依赖、验证方式或验收边界发生实质变化时，才调整 Iteration Plan，并在当前 Iteration 建立后继 replan Cycle。
 
+## Cycle 协议
+
+- change 目录创建时同步建立并切换到分支 `changes/<change-name>`。change 的全部产物和代码只在分支上演进；基点默认主分支，依赖另一活跃 change 时由用户显式决定。
+- 在 change 分支上写入产物的角色，交付时把本次写入提交到该分支。
+- analysis、Runbook、Issue、M/I 条目，以及 tasks、milestones 和 SNAPSHOT 是项目级产物，独立写入发生在主分支；change 分支上只写 change 自身产物与收尾同步。
+- Plan 只写 Cycle 的 `Plan Context` 和 `Plan Review`，Act 只写当前 Cycle 的 `Act Response`。`Plan Context` 始终不可改写。任务列表只列当前已授权且可执行的工作，完整状态以 change 产物为准。
+- Review 保持 `pending` 且没有后继 Cycle 时，Plan 和 Act 可分别覆盖自己的区域为最新完整状态；得出最终结论或创建后继 Cycle 后，Cycle 冻结。
+- 状态迁移、Review Result 最终结论与重入、rework 与 replan 边界和阻塞恢复见下文各节。
+
 ## Iteration Plan
 
 ```markdown
@@ -19,7 +28,7 @@ Cycle     = 一次执行尝试，只存在于所属 Iteration 目录
 - Tasks: T1, T2
 - Depends on: None
 - Stable result: <下一 Iteration 可依赖的结果>
-- Verification boundary: <独立完成判据、收尾验证分级（默认为受影响回归集；全量套件、端到端等高开销验证的预算情形见公共规则 › 验证）>
+- Verification boundary: <独立完成判据、收尾验证分级（默认为受影响回归集；全量套件、端到端等高开销验证的预算情形见 `act` 技能的 `references/verification.md`）>
 - Diagnostic boundary: <失败时的排查范围>
 - Non-goals: <留给后续 Iteration 的内容>
 ```
@@ -59,8 +68,8 @@ Plan Review 先判断发现是否阻塞当前 Iteration 的既有 Acceptance：
 |---|---|---|
 | 既有 Acceptance 未满足，但修复仍受当前 Plan Context 约束，不需要新的执行上下文 | 保持 `pending` | Plan 在 Review 给出当前 Cycle 修复意见；不创建后继 Cycle |
 | 实现不达标、Act 偏离计划，或 Plan 遗漏需要新的 Current-State Evidence、repair item、Task Definition 或 Gate 2 | `rework-required` | 在同一 Iteration 目录创建下一 Cycle；Iteration Plan 不变 |
-| 只有不阻塞 Acceptance 的 Minor finding | `accepted` | 记录 finding；范围外实质缺陷报告为 Issue 候选（公共规则 › Iteration 与 Cycle 线程）；按职责决定是否另建后续 task，不强制返工 |
-| 目标、范围、依赖、requirement、设计、验证方式或验收边界需要改变 | `replan-required` | 停止普通返工；更新 change 和未完成 Iteration Plan，再创建后继 replan Cycle |
+| 只有不阻塞 Acceptance 的 Minor finding | `accepted` | 记录 finding；范围外实质缺陷报告为 Issue 候选（公共规则 › 缺陷）；按职责决定是否另建后续 task，不强制返工 |
+| 目标、范围、依赖、requirement、设计、验证方式或验收边界需要改变，包括 design 里某个选择的成立前提不再成立 | `replan-required` | 停止普通返工；更新 change 和未完成 Iteration Plan，再创建后继 replan Cycle |
 | Acceptance 已满足且没有阻塞项 | `accepted` | 完成当前 Iteration；存在后续 Iteration 时只展开下一个 |
 
 判断问题：
@@ -88,7 +97,7 @@ Plan 判断有限修复可由当前执行依据覆盖时：
 4. Act 完成后覆盖 `Act Response` 为当前 Cycle 的最新完整快照，再改为 `reported`；Plan 随后覆盖 Review 并重新判断。
 5. 覆盖前若已有当前 Cycle 反馈，比较 Acceptance Gaps 是否缩小：缩小且剩余修复仍受当前执行依据约束时可以继续；未缩小、扩大或需要新执行依据时改为 rework。Act 的实际修复尝试仍受 Gate 5 约束。
 
-覆盖与冻结的适用条件按公共规则 › Iteration 与 Cycle 线程 执行。
+覆盖与冻结的适用条件见本文件 Cycle 协议。
 
 ## Rework Cycle
 
@@ -98,7 +107,7 @@ Plan 判断有限修复可由当前执行依据覆盖时：
 2. 在当前 Iteration 目录创建下一 Cycle 文件，记录父 Cycle、偏差分类、Acceptance gap、继承范围、repair item、当前代码状态、验证方法和停止条件。
 3. Plan 根据父 Cycle、Act Response 和当前代码补齐 Acceptance gap 所需的 Current-State Evidence，并重新通过 Gate 2；不重复调查未变化范围。父 Cycle 已 PASS 且材料未变的 Gate 2 维度引用父 Cycle 结论，只补 Acceptance gap 涉及的维度。新 Cycle 仍直接写入 Act 所需事实，不要求 Act 回读父 Cycle。
 4. Act 和 Plan 分别填写新 Cycle 的 Act Response 与 Plan Review；旧 Cycle 不改写。
-5. 连续两个 rework Cycle 未缩小同一 Acceptance gap 时，按公共规则 › Iteration 与 Cycle 线程 重新检查 Plan、设计和需求假设；同一问题连续失败三次按公共规则 › 三次失败 停止。
+5. 连续两个 rework Cycle 未缩小同一 Acceptance gap 时，重新检查 Plan、设计和需求假设，包括 design 里各选择的成立前提；同一问题连续失败三次按公共规则 › 停止条件 停止。
 
 ## Replan Cycle
 

@@ -12,18 +12,21 @@
 - Scope: <包含的能力范围与工作类别>
 - Non-goals: <推迟到其他阶段的内容>
 - Stable result: <后续工作可依赖的状态>
+- Exit criteria: <完成后可逐条验证的条件>
 - Related changes: <已有 change 或 None>
 - Consumes: <本阶段消耗的 ISSxx / Ixx 或 None>
 - Split signals: <执行中触发拆分或并回的信号>
 - Superseded by: <替代它的 MSxx；无则省略本行>
 ```
 
+条目只使用上述字段，不新增模板之外的字段或小节（公共规则 › 信息路由）。
+
 ## 状态
 
 - `planned`：路线已接受，前置条件尚未满足。
 - `ready`：依赖已满足，可以选择后续工作。
 - `active`：已有相关工作正在进行。
-- `completed`：完成判据已有验证结果。
+- `completed`：Exit criteria 逐条有验证结果。
 - `superseded`：被其他 milestone 替代，保留替代编号在 `Superseded by`。
 
 阻塞由所属 change 的 Cycle 状态承载，MS 层不设 `blocked`。
