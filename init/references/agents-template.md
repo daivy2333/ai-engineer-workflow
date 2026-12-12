@@ -91,8 +91,7 @@
 | 需求与计划：场景、实现调查、设计、建 change | `plan` |
 | 实施变更的当前轮次，填写执行反馈 | `act` |
 | 评审实现结果，决定接受、返工或重新规划 | `plan` |
-| 技术代码评审 | `review` |
-| 质量与安全审查 | `quality-review` |
+| 技术代码评审与质量/安全审查 | `review` |
 | 界面设计 | `ui-design` |
 | 创建、更新或恢复 Runbook、Issue | `experience-recorder` |
 | 更新状态、项目记忆，同步指定 change 结果，或收尾 change | `docs-maintainer` |

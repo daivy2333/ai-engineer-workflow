@@ -13,7 +13,7 @@ description: 为新功能、Bug 修复或重构完成需求与 BDD、方案选�
 - 制定 change 计划或 Review Cycle 前，完整读取 [references/iteration-planning.md](references/iteration-planning.md)。下文“Cycle 协议”指它。
 - 创建 Cycle 文件前，完整读取 [references/cycle-template.md](references/cycle-template.md)。
 - 规划验证分级或声明 Persisted Evidence 前，读取 `act` 技能的 `references/verification.md`（下文“act › 验证规则”）和 `references/evidence-format.md`（下文“act › Evidence 规则”）。
-- Review 模式另读 `review` 和 `quality-review` 技能的 `references/checklist.md`（下文“review › 清单”“quality-review › 清单”）。
+- Review 模式另读 `review` 技能的 `references/checklist.md`（下文“review › 清单”）。
 
 ## 前置规则
 
@@ -195,7 +195,7 @@ Gate 2 全部 `PASS`，或用户明确承担全部 `SKIPPED` 项的风险并批�
 
 1. 读取 `reported` 或 `blocked` Cycle 的 `Plan Context` 和 `Act Response`，确认其所属逻辑 Iteration 和 `Review Result` 仍为 `pending`。若中断前已写入后继 Cycle 或 Iteration，先验证并复用，不重复创建。
 2. 独立阅读实际代码和 diff，diff 以 change 分支的 merge-base 到 HEAD 为界，核对 Act Response、自检和计划要求的 Evidence。
-3. 按 review › 清单 的完整评审和 quality-review › 清单 的全部检查项执行，覆盖 Gate 3 留下的命名、死代码、局部结构等表面检查。
+3. 按 review › 清单 的完整评审执行，覆盖 Gate 3 留下的命名、死代码、局部结构等表面检查。
 4. Act 已报告且覆盖范围未失效的验证结论直接沿用并注明来源，Plan 只补跑 Act 未覆盖的检查；出现重查情形时重跑（公共规则 › 验证、act › 验证规则），并把差异记入 Findings。Act 的自检只作为输入，不得代替 Plan 对代码和 Acceptance 的独立检查。
 5. 状态为 `blocked` 时，已完成且验证结论未失效的任务直接沿用；审查集中在阻塞交接、部分实现、工作区状态和按需存在的 BLOCKED Evidence。
 6. `required` 时检查 `evidence/<iteration>/<cycle>/README.md` 和所列文件；`none` 时不得仅因 Evidence 目录不存在提出问题。
@@ -204,7 +204,7 @@ Gate 2 全部 `PASS`，或用户明确承担全部 `SKIPPED` 项的风险并批�
    - 实质问题或既有 Acceptance 未满足才构成阻塞 finding。
    - 当前 change 范围外的实质缺陷作为 Issue 候选报告，只报告不登记。
    - 执行中新的事实让 design 里某个选择的成立前提不再成立时，走 `replan-required`，不要求 Act 沿原选择修补。
-   - 发现身份证明机制时，按 quality-review › 清单 列为阻断项，修复目标是删除机制并以目标行为重新验证。
+   - 发现身份证明机制时，按 review › 清单 的身份证明机制一节列为阻断项，修复目标是删除机制并以目标行为重新验证。
 8. 按 Cycle 协议判断当前 Cycle 修复或 `accepted | rework-required | replan-required`，并在 `Plan Review` 记录结论、证据和 Acceptance Gaps。
 9. 有限修复受当前执行依据约束时，覆盖 Review 为最新完整反馈，保持 `Review Result: pending`，在 `Follow-up Decision` 明确要求当前 Cycle 修复，且不创建后继产物。否则按 Cycle 协议创建 rework/replan Cycle，或在 `accepted` 后展开下一 Iteration；`accepted` 且没有剩余 Iteration 时记录 `Next Iteration: None`。
 10. 当前 Cycle 修复完成后重新 Review。`Review Result` 不再是 `pending`，或后继 Cycle 已创建后，不再恢复旧 Cycle；此前用户可要求 Act 恢复有明确当前 Cycle 反馈的 `reported` Cycle，或已解决阻塞的 `blocked` Cycle。

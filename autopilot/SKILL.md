@@ -18,7 +18,7 @@ goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指�
 1. 按公共规则 › 读取顺序 复用体系上下文；读取顺序与 assistant 相同：`AGENTS.md` → SNAPSHOT → tasks → `.agents/changes/` 目录 → 相关产物。
 2. 自身不写入任何文件，不创建交接产物或执行日志；所有写入由派发单元完成。worktree 目录的创建和删除，以及 agent 派发的临时 spec 文件，属于派发资源操作，不视为产物写入。对话中的实时汇报和最终汇总不构成写入。
 3. 派发结果只以产物状态字段判定：Cycle 的 Plan Context、Act Response、Review Result 与 Next Cycle/Iteration，milestone 条目的 Status，以及分析文档和 Runbook、Issue 文件是否存在；不以派发单元自述汇报代替。agent 派发的 `worker_done` 只作结束信号，仍需以产物状态判定。
-4. 只派发这些技能：explorer、milestone-planner、plan、act、docs-maintainer、experience-recorder，以及通用执行者。plan 和 act 按其必读引用装载 review 与 quality-review 的清单；plan 在设计涉及用户可见界面时装载 ui-design。archivist 和 compressor 永不派发。
+4. 只派发这些技能：explorer、milestone-planner、plan、act、docs-maintainer、experience-recorder，以及通用执行者。plan 和 act 按其必读引用装载 review 的清单；plan 在设计涉及用户可见界面时装载 ui-design。archivist 和 compressor 永不派发。
 5. 使用当前环境的任务追踪能力记录派发批次、结果和终止原因。
 
 ## goal 解析
@@ -72,7 +72,7 @@ goal 中没有命中公共规则 › 默认工作模式 所列四种情形的工
 | 通用执行者回报"需要 change" | plan（按公共规则 › 默认工作模式 的最小成本路径并入或新建 change）|
 | 最新 Cycle `Plan Context: draft` | plan（完成计划）|
 | 最新 Cycle `ready` 且 Act Response 未填写，或 Review 要求当前 Cycle 修复 | act |
-| `Act Response: reported` 且 `Review Result: pending` | plan（Review；装载 review 与 quality-review 清单）|
+| `Act Response: reported` 且 `Review Result: pending` | plan（Review；装载 review 清单）|
 | `Act Response: blocked` | plan（Review；走 rework/replan，不走阻塞恢复）|
 | `rework-required` / `replan-required` 且 Next Cycle 已 `ready` | act |
 | `accepted` 且 tasks 尚有未展开的后续 Iteration | plan（展开下一 Iteration）|
