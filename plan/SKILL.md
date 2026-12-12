@@ -37,14 +37,14 @@ description: 为新功能、Bug 修复或重构完成需求与 BDD、方案选�
 
 ### 确认需求并创建 change
 
-创建 change 目录时同步建立并切换到分支 `changes/<change-name>`；基点默认主分支，依赖另一活跃 change 作为基点时提请用户决定。
+创建 change 目录时同步建立并切换到分支 `changes/<change-name>`；分支已存在且由派发 worktree 检出时直接使用；派发指令指定 change 名称时使用该名称。基点默认主分支，依赖另一活跃 change 作为基点时提请用户决定。
 
 创建 `.agents/changes/<change-name>/`，写入：
 
 - `proposal.md`：目标、请求类别、需求、场景草图和明确不做的内容。
 - `design.md` 与 `tasks.md` 此时只视为草稿。完成实现调查前，不得把设计、任务或 Gate 2 标记为 ready。
 
-不要同步全局任务，也不要调用 `docs-maintainer`。change 获批不等于用户授权更新项目现状。
+不要同步全局 tasks、milestones 或 SNAPSHOT，也不要调用 `docs-maintainer`。change 获批不等于用户授权更新项目现状。
 
 ## Gate 1：Requirements and Scope Approval
 
@@ -106,7 +106,7 @@ Gate 1 通过或显式跳过后，把 change 产物提交到 change 分支（Cyc
 
 ### Step 5：制定任务和 Iteration Plan
 
-按 Cycle 模板为每个单一范围的任务填写 Task Definition：映射 requirement/scenario，明确依赖、目标位置、当前与目标行为、必须保持和禁止修改的边界、先行测试、GREEN、验证和停止条件。默认用 Act Response 保存 Gate 结果；Gate、测试或 Review 的数量不能成为创建 Evidence 的理由。
+按 Cycle 模板为每个单一范围的任务填写 Task Definition：映射 requirement/scenario，明确依赖、目标位置、当前与目标行为、必须保持和禁止修改的边界、Test（RED/GREEN）、Additional verification 和共享停止条件。默认用 Act Response 保存 Gate 结果；Gate、测试或 Review 的数量不能成为创建 Evidence 的理由。
 
 执行依据只写一次：`tasks.md` 的任务只写编号、标题和 requirement 映射，Task Definition 只写在当前 Cycle。背景、调查证据和 Implementation Guidance 不得给出与 Task Definition 冲突的指令，也不规定非实质实现选择。
 
@@ -125,7 +125,7 @@ Gate 1 通过或显式跳过后，把 change 产物提交到 change 分支（Cyc
 
 生成 Requirements Traceability Matrix：
 
-| Requirement | Task | First Test |
+| Requirement | Task | Test |
 |---|---|---|
 | R1 | T1 | `test_name` |
 
@@ -139,7 +139,7 @@ Scenario、Design、代码位置和 Iteration 分别由场景草图、design、T
 
 1. 是否存在 TBD/TODO。
 2. 是否有未批准的需求裁剪。
-3. tasks、design 是否互相一致。
+3. tasks、design 与当前 Cycle 是否互相一致，设计是否闭合（行为差异、接口、错误语义和关键选择明确）。
 4. Current-State Evidence 是否来自实际代码和当次验证结果。
 5. 每个任务是否包含完整的执行依据。
 6. 调用者、影响范围和测试入口是否已经定位。
@@ -162,7 +162,7 @@ Scenario、Design、代码位置和 Iteration 分别由场景草图、design、T
 
 - 状态先写为 `draft`。
 - Cycle 范围、目标和背景。
-- Investigation Facts：当前起点、Current-State Evidence、代码与关键路径。
+- Investigation Facts：当前起点、Current-State Evidence（含代码与关键路径）。
 - Task Definitions（含变更范围和行为变化）、共享不变量、RTM、Acceptance 和 Verification。
 - Gate 2 结论、风险、`required` Evidence（如有）和后续任务边界。
 
@@ -176,8 +176,6 @@ Persisted Evidence 默认省略（`none`：命令、实际结果、修改文件�
 
 - Step 7 审查计划全部通过。
 - RTM 无 `Missing`，所有 `Simplified` 已获用户批准。
-- 设计闭合：行为差异、接口、错误语义和关键选择已经明确。
-- 当前 Cycle 与 change 的 tasks、design 一致。
 - Persisted Evidence 默认省略（none）；设 `required` 的项满足白名单和四问（act › Evidence 规则），并映射到 Gate 和验收条件。
 - 用户批准计划。
 

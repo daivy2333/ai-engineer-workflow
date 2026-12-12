@@ -75,7 +75,7 @@ Analysis 是可选依据。缺少足够信息时，列出规划缺口并停止�
 按模板新建或精准更新 milestone 文件，并同步 `.agents/docs/tasks.md` 的路线叙述：
 
 1. 读取现有最大 `MSxx` 和 git 历史后递增，不复用已删除编号。
-2. 保留现有 `Txx`、change 状态和用户无关内容。
+2. 保留现有 change 状态和用户无关内容。
 3. 新建 milestone 使用 `planned` 或 `ready`。
 4. 只调整用户批准范围内的 `planned` 和 `ready` 条目。
 5. milestone 条目用 Consumes 记录消耗的 ISSxx / Ixx，用 Split signals 记录执行中的拆分或并回信号。
@@ -87,14 +87,10 @@ Analysis 是可选依据。缺少足够信息时，列出规划缺口并停止�
 
 ## 完成检查
 
-- 每个 milestone 是否有足够工作量？
-- 每个 milestone 是否只形成一个阶段成果？
-- 是否能独立验证，不依赖后续 milestone？
-- 失败时是否有明确排查范围？
-- 是否形成后续工作可依赖的稳定结果，并有可逐条验证的退出标准？
-- 是否保留 Non-goals 和拆分信号？
-- 依赖是否完整且无环？
-- 是否没有修改 Explorer、Plan、Act 或 change？
+- 每个 milestone 通过 `decomposition-rules.md` 的聚合与拆分审计。
+- 依赖完整且无环。
+- 拆分、合并和重排都在用户批准范围内。
+- 没有修改 Explorer、Plan、Act 或 change。
 
 任一答案为否，不得声明 roadmap 完成。
 

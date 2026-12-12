@@ -8,17 +8,8 @@ autopilot 的可选派发后端。仅在用户明确要求 agent 派发时读取
 
 ## 路由
 
-按派发单元选择 agent ID。只传 `--agent`，不传 `--model` 和 `--effort`；模型和 effort 由 agent 自身配置决定。
+所有派发单元使用 agent ID `omp`。只传 `--agent`，不传 `--model` 和 `--effort`；模型和 effort 由 agent 自身配置决定。
 
-| 派发单元 | agent ID |
-|---|---|
-| plan、explorer、milestone-planner | `omp` |
-| act、通用执行者：代码、测试、缺陷修复 | `opencode` |
-| docs-maintainer、experience-recorder | `opencode` |
-| 通用执行者：纯文档、注释、格式、重命名 | `opencode` |
-| 无法归类 | `omp` |
-
-- 多技能派发按其中最高强度项选择：包含 plan、explorer 或 milestone-planner 时用 `omp`，否则用 `opencode`。
 - archivist、compressor 不在 autopilot 白名单，不派发。
 - review、ui-design 由 plan/act 装载，不单独派发。
 - agent ID 以 `orca agent installed` 为准；缺失时终止并报告，不静默替换。

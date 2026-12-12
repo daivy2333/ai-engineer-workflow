@@ -29,7 +29,7 @@
 | 当前项目描述 | `.agents/docs/SNAPSHOT.md` | `docs-maintainer` |
 | Milestone 条目 | `.agents/docs/milestones/MSxx-<topic>.md` | `milestone-planner` |
 | 路线叙述与依赖图 | `.agents/docs/tasks.md` | `milestone-planner` |
-| 全局任务和状态 | `.agents/docs/tasks.md` 与 milestone 条目的 Status | `docs-maintainer` |
+| 路线与项目状态 | `.agents/docs/tasks.md` 与 milestone 条目的 Status | `docs-maintainer` |
 | 项目模型 | `.agents/memory/project-model/Mxx-<topic>.md` | `docs-maintainer` |
 | 参考（外部指针） | `.agents/memory/references.md` | `docs-maintainer` |
 | 改进 | `.agents/memory/improvements/Ixx-<topic>.md` | `docs-maintainer` |
@@ -106,12 +106,12 @@
 
 ## 信息路由
 
-- SNAPSHOT 只描述项目现在是什么：项目身份、组成、支持范围和仓库现场。
+- SNAPSHOT 只描述项目现在是什么：项目身份、组成、支持范围和仓库结构。
 - SNAPSHOT 不保存工作状态、操作流程、约束、原因或历史记录，也不复制其他文档的内容概要（如任务列表、条目摘要）；此类信息只在各自权威文档，SNAPSHOT 最多留链接。
 - 其他文档只引用 SNAPSHOT，不复制当前项目描述。
 - 项目路线、稳定结果和阶段边界写 milestones 的单条目文件，编号 `MSxx`，路线叙述与依赖图写 tasks；完成叙事只写对应 `MSxx` 的 Status 一处，不设文件级汇总段。
 - tasks 的进行中、待办和阻塞由 milestone 条目的 Status 与活跃 change 表达，不设独立状态段。
-- 已承诺工作写 milestone 条目、tasks 或 change。
+- 已承诺工作写 milestone 条目或 change。
 - 项目规范写 project-model 的条目文件，编号 `Mxx`：用户发布、约束 agent 在本项目工作方式与倾向的规则，不保存选择历史或产品行为描述；速查路径和路径表属 R，不设 M。
 - 选择及其成立前提写 change 的 `design.md`，随 change 归档。
 - 目录树之外的外部指针写 references，编号 `Rxx`；项目内产物不登记 R。
@@ -120,7 +120,7 @@
 - 实施或探索中发现的实质缺陷由 Recorder 登记为 Issue。缺陷状态与处置的权威在 issues/，调查正文留在 analysis 和 change 产物，不复制。
 - 详细调查、实验和评估写 analysis；计划外的已验证结论也保留在 analysis。
 - Cycle 的持久化日志和数据按 Iteration/Cycle 层级写入 change 内 Evidence；普通验证结果写 Act Response。
-- 持久化文档只包含各自模板定义的小节和字段。信息在模板里没有位置时，改放到对应的文档类型；确实需要新位置时先改模板，不临时加小节。
+- 固定模板文档（M/I/R/MS、SNAPSHOT、tasks、Cycle、Runbook、Issue、analysis）只使用各自模板定义的小节和字段；design、proposal 等伸缩型文档按对应技能定义的结构展开。信息在固定模板里没有位置时，改放到对应的文档类型；确实需要新位置时先改模板，不临时加小节。
 - 一项信息只有一个权威位置。其他文档使用编号或路径引用，不复制正文。
 - Analysis、Iteration、Cycle、Act Response、Evidence 与 Issue 可以保留采集时的 revision、环境和命令。这些字段属于历史现场，不是当前项目描述。
 
@@ -152,7 +152,10 @@
 ## 验证
 
 - 完成声明基于真实运行：写明执行的命令或操作，以及实际观察到的结果；不用“应该、大概、基本完成”替代证据。
-- 测试串行执行，任一情况都不放宽：并行度设为 1，多个测试目标分批运行，批内与批间都顺序进行；不为缩短耗时恢复并行。
+- 测试按项目声明的并行策略执行；未声明时并行度设为 1，多个测试目标分批运行，批内与批间顺序进行。单个全量内部的并行度按项目声明，不为缩短耗时临时提高。
+- 工作流内发起的全量测试和与全量同等资源开销的验证（全量端到端、全量构建或打包）通过仓库级排他锁串行：同一仓库及其 worktree 同一时间只允许一个此类验证。
+- 锁位于 `<git-common-dir>/full-test.lock`，使用操作系统排他锁，持有进程退出时自动释放；锁文件存在不代表被持有。具体加锁命令由项目 Runbook 声明；未声明时使用平台原生排他锁。
+- 全量验证开始前获取锁；锁被占用时等待。等待策略由项目 Runbook 声明；未声明时等待到锁释放或用户取消。无法加锁时按停止条件报告，不启动第二个全量。低开销的受影响测试不受此限。
 - 判定直接看目标状态、输出或错误结果。在同样满足判定的方案中依次选择：已有测试命令，项目原生能力，通用工具的单步管道，项目测试框架内新增测试。不为判定新增脚本、封装命令、专用参数或判定层。
 - 人工验证只用于自动命令无法判定的情形：写明最短步骤和每步直接可见的结果，所见即判定。未执行的人工项不计入完成声明。
 - 行为类验证优先走真实入口：实际运行命令、实际调用或实际启动，输入由系统真实产生，断言用户实际所见。
@@ -180,7 +183,7 @@
 - 每批任务只做到最近的边界，边界分三类。授权边界：下一步需要用户批准、选择或接受风险。能力边界：下一步由用户或外部环境执行，或 agent 无法安全执行。停止边界：当前流程要求停止、交接或终止。agent 自己能执行的测试和 Review 不构成边界；边界和等待事项不列为可执行任务。等待原因和恢复条件写入对应产物，没有产物时留在对话里。
 - 没有后续任务不表示当前阶段已经完成。恢复执行时重新检查最近边界；外部提交的结果审核通过后，才生成下一批任务。
 - 已有文件只做精准修改，不覆盖用户无关改动；新文件才整体创建；移动或删除前检查引用。
-- 分支与提交：不使用 rebase、force-push 等历史改写。
+- 分支与提交：不使用 rebase、force-push 等历史改写；不把 AI 工具写入 Git co-author。
 ```
 
 平台可以另外提供入口配置，但不得复制并改写这些规则。

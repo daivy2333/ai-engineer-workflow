@@ -28,7 +28,7 @@ Archivist 不日常维护 tasks、SNAPSHOT 或 M/I 条目。
 3. 归档前扫描交叉引用。
 4. `AGENTS.md` 永不自动归档，只能建议审查。
 5. 进行中任务永不归档。
-6. 无法满足 Maintainer 正常收尾条件的 change 经用户确认后归档：分支仍在时先在主分支取回 change 目录文档（`git checkout <branch> -- .agents/changes/<name>`），再删除该分支，内容留在 git 历史中；正常完成的 change 交给 Maintainer 收尾。代码不进入主分支，提交由用户完成。
+6. 无法满足 Maintainer 正常收尾条件的 change 经用户确认后归档：先移除该 change 的 worktree；分支仍在时先在主分支取回 change 目录文档（`git checkout <branch> -- .agents/changes/<name>`），再删除该分支，内容留在 git 历史中；正常完成的 change 交给 Maintainer 收尾。代码不进入主分支，提交由用户完成。
 7. 活跃文档的表达压缩交给 compressor。
 8. Change Evidence 不单独归档，随所属 change 一起归档。
 
@@ -48,7 +48,7 @@ Assistant 的既有上下文可以缩小候选范围，但不能代替归档前�
 
 按编号和结构识别条目：
 
-- `Mxx/Rxx/Ixx/MSxx/Txx`
+- `Mxx/Rxx/Ixx/MSxx`
 - 条目文件的字段行。
 - references 和 tasks 的表格行、段落。
 - checkbox 任务。
@@ -106,11 +106,11 @@ Assistant 的既有上下文可以缩小候选范围，但不能代替归档前�
 2. Promote。
 3. Merge。
 4. 预检活跃 changes。
-5. Archive（文件内条目）：确认条目内容与最近提交一致，精准移除 references 行或 tasks 段落，原位追加墓碑 `<!-- arc: <短hash> --> N 条已归档 (YYYY-MM-DD)`，hash 取移除前包含该条目的最近提交。
+5. Archive（文件内条目）：确认条目内容与最近提交一致，精准移除 references 行或 tasks 段落，原位追加墓碑 `<!-- arc: <短hash> -->`，hash 取移除前包含该条目的最近提交。
 6. Archive-File（条目文件）：删除文件。git 历史保全全文，主分支不再出现该条目。
 7. Stale：状态无法确认的条目在原位标记。
 
-git 操作限定为只读命令（`rev-parse`、`diff`、`show`）和废弃 change 的文档取回；归档动作是文件删除和墓碑，不执行提交，由用户自己的提交保留在历史中。条目内容与最近提交不一致时，先请用户提交再归档。
+git 操作限定为只读命令（`rev-parse`、`diff`、`show`）、废弃 change 的文档取回和 worktree 释放；归档动作是文件删除和墓碑，不执行提交，由用户自己的提交保留在历史中。条目内容与最近提交不一致时，先请用户提交再归档。
 
 ## Gate 2：验证
 

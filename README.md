@@ -143,15 +143,15 @@ Assistant 只恢复项目体系文档上下文。当前会话已读取且未变�
 | References | 只保存目录树之外的外部指针 | `.agents/memory/references.md` |
 | Improvements | 用户提供的未来工作方向，一条目一文件 | `.agents/memory/improvements/Ixx-<topic>.md` |
 | Milestones | 项目路线、稳定结果和阶段边界，一条目一文件 | `.agents/docs/milestones/MSxx-<topic>.md` |
-| Tasks | 路线叙述、依赖图、平衡审计与已承诺工作 | `.agents/docs/tasks.md` |
+| Tasks | 路线叙述、依赖图、平衡审计与同步规则 | `.agents/docs/tasks.md` |
 | Analysis | 调查、实验和评估正文 | `.agents/analysis/` |
 | Runbooks | 已验证、可重复或高风险的操作 | `.agents/runbooks/` |
 | Issues | 缺陷记录：发现、事件、处置与关闭 | `.agents/issues/` |
 | Evidence | 按需保存某次 Cycle 无法充分摘要的决定性产物 | `.agents/changes/<change>/evidence/` |
 
-条目文件以固定字段行开头，目录内容用 `ls` 列出，按主题和状态用 `grep`；归档即删除文件，git 历史保全全文。references 只保存目录树和 SNAPSHOT 之外的外部指针，项目内产物不登记 R。
+条目文件标题后紧跟固定字段行，目录内容用 `ls` 列出，按主题和状态用 `grep`；归档即删除文件，git 历史保全全文。references 只保存目录树和 SNAPSHOT 之外的外部指针，项目内产物不登记 R。
 
-Evidence 属于 change，不登记 R。普通验证结果写在 Act Response，保留能判断结果的部分。只有用户要求、无法低成本复现、一次性环境即将消失、Issue/Blocker 现场或不可摘要的决定性结构才允许持久化；禁止完整日志目录、源码副本和完整测试输出。Evidence 随 change 归档，不创建空占位目录。
+Evidence 属于 change，不登记 R。普通验证结果写在 Act Response，保留能判断结果的部分。只有用户要求、结果无法重新采集（含一次性环境）或摘要会丢失决定性结构（含 Issue/Blocker 现场）才允许持久化；禁止完整日志目录、源码副本和完整测试输出。Evidence 随 change 归档，不创建空占位目录。
 
 ## 安装
 
@@ -181,8 +181,9 @@ OpenCode 官方要求技能名在所有发现目录中保持唯一。同一台�
 - 工作流默认不依赖外部 CLI 工具；agent 派发是可选后端，未选择时不读取其参考文件；change 的创建、验证和归档用目录与 git 操作完成，结构检查由技能内自检项执行。
 - 分支与合并、验证和身份证明机制的规则正文在 `init/references/agents-template.md`，本文件不重复。
 - `AGENTS.md` 只保存公共执行规范，不记录项目现状。
-- 当前项目描述写入 SNAPSHOT，任务状态写入 milestone 条目与 tasks。
+- 当前项目描述写入 SNAPSHOT，工作状态写入 milestone 条目与活跃 change。
 - 可复用的构建、测试和其他命令行操作流程写入 Runbook。
+- 全量验证的仓库级串行锁是运行时资源，不进入产物、Evidence 或提交；锁规则正文在 AGENTS 的验证小节。
 - 里程碑条目写入 `.agents/docs/milestones/`，一条目一文件，使用 `MSxx`，不与 change 数量绑定；路线叙述与依赖图写 tasks。
 - change 的 `tasks.md` 预先规划全部逻辑 Iteration，Map 不记录执行尝试次数。
 - 每个逻辑 Iteration 使用 `iterations/<III-title>/` 目录；首次执行写入 `000-initial.md`，后继执行写入同目录的 rework 或 replan Cycle。

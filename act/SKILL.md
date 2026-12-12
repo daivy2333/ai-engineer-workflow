@@ -9,7 +9,7 @@ description: 按已批准的计划和当前 Cycle 上下文执行 TDD、Gate 验
 
 ## 必读引用
 
-- 执行前完整读取 [references/evidence-format.md](references/evidence-format.md)，下文称 Evidence 规则，确认本次 Cycle 的 Evidence 要求是否满足白名单。
+- `Persisted Evidence` 为 `required`，或 Act 计划新增证据时，执行前完整读取 [references/evidence-format.md](references/evidence-format.md)，下文称 Evidence 规则；`none` 时只读取 Cycle 的声明。
 - Cycle 级验证前完整读取 [references/verification.md](references/verification.md)，下文称验证规则。
 - 涉及状态流转、覆盖与冻结时，读取 `plan` 技能的 `references/iteration-planning.md` 的 Cycle 协议一节。
 - 任务自检读取 `review` 技能的 `references/checklist.md`，下文称 review › 清单。
@@ -21,7 +21,7 @@ description: 按已批准的计划和当前 Cycle 上下文执行 TDD、Gate 验
 3. 实施在 change 分支上进行；不在该分支时先切换。派发指令指定工作区路径时以指令为准。
 4. 只执行当前 Plan Context 列出的 task、repair item，或 Plan Review 明确要求且仍受当前执行依据约束的有限修复。不要为实施重新读取 SNAPSHOT、全局 tasks、M/I 条目、references、Explorer Analysis、change 计划产物或 Cycle 模板。
 5. 按 Task Definition 读取目标代码和测试所需的局部上下文；不重新调查调用链、影响范围或 Current-State Evidence。
-6. 读取 `Persisted Evidence` 模式和全部 `required` 项。
+6. 读取 `Persisted Evidence` 模式和全部 `required` 项；`none` 时不读取 Evidence 规则，除非计划新增证据。
 7. 使用当前环境的任务追踪能力记录每个 Phase、Task、Gate 和跳过项。
 8. 修改产品代码前建立先行测试。
 9. Skill 完成不构成下一阶段授权（公共规则 › 路由）。写入反馈后终止。
@@ -33,7 +33,7 @@ Plan Review 明确要求当前 Cycle 修复时，Act 恢复当前 Cycle，只消
 `Plan Context: ready` 即执行授权。Act 不制定或复核计划，直接按 ready 的 Plan Context 建立先行测试并实施。对每个 task 或 repair item 执行：
 
 1. 标记任务进行中。
-2. 按 Task Definition 的 First test 建立先行测试（公共规则 › TDD）。
+2. 按 Task Definition 的 Test 建立先行测试（按任务类型观察 RED 或变更前 GREEN，公共规则 › TDD）。
 3. 按 Task Definition 做满足当前任务的最小改动。
 4. 运行并验证 GREEN，必要时重构并保持 GREEN。
 5. 执行 Gate 3 和 Gate 4。
@@ -54,7 +54,7 @@ Plan Review 明确要求当前 Cycle 修复时，Act 恢复当前 Cycle，只消
 
 ## Gate 4：Verified Completion
 
-Gate 4 的判据：Task Definition 的 Verification 全部满足，完成声明基于真实运行或沿用未失效结论（公共规则 › 验证）。
+Gate 4 的判据：Task Definition 的 Test 和 Additional verification 全部满足，完成声明基于真实运行或沿用未失效结论（公共规则 › 验证）。
 
 任一验证失败或无法运行时，任务不得标记完成；可修复的回到 Phase 3 循环，其余按 Gate 5 处理。
 
@@ -130,9 +130,9 @@ blocked 的常规出路是 Plan Review（rework/replan）。仅当用户直接�
 1. 对照当前 Cycle 的 requirements、scenarios、Task Definitions、Invariants 和 Non-goals。
 2. 修复计划范围内的 Critical 和 Important 问题；对每项修复重跑受影响的 Gate 3 和 Gate 4，未受影响且覆盖范围未变化的验证结论引用上一轮 Response。
 3. 实质问题按 Gate 5 阻塞并返回 Plan；其他局部问题在执行依据范围内处理或记录。
-4. Cycle 级验证按公共规则 › 验证 和验证规则 执行：单元与受影响范围随时，高开销验证只按 Iteration Plan 记录的档位执行；覆盖未变化的既有结论直接沿用。
+4. Cycle 级验证按公共规则 › 验证 和验证规则 执行：单元与受影响范围随时，高开销验证只按 Iteration Plan 记录的档位执行；全量或同等高开销验证先按验证规则获取仓库级锁，等待策略或无法加锁按 Gate 5 处理；覆盖未变化的既有结论直接沿用。
 5. 按验证规则 › 结构自检 检查 change 结构。
-6. initial 或 replan Cycle 更新所属 Iteration 状态时，只读取 change `tasks.md` 中对应 task 的必要上下文；rework Cycle 只记录本地 repair item 状态，不新增全局 task。
+6. initial 或 replan Cycle 在 Act Response 中列出完成的 task；rework Cycle 列出完成的 repair item。不新增计划外 task，不维护独立的 Iteration 状态。
 7. 首次报告填写当前 Cycle 的 `Act Response`；当前 Cycle 修复后覆盖整个 Response，使其成为包含原实施和最新修复的完整当前状态，不追加逐轮历史：
    - 实际改动，含文件和符号。
    - 与计划的偏差及原因。
@@ -189,7 +189,7 @@ Experience Candidates 只记录可能满足以下条件的实施经验：
 
 - 自检存在未解决的 Critical 或 Important 问题时标记 `reported`。
 - 用户已解决阻塞并要求继续时，仅因旧状态为 `blocked` 而拒绝恢复。
-- 修改全局任务、SNAPSHOT 或项目记忆。
+- 修改全局 tasks、SNAPSHOT 或项目记忆。
 - 调用 Maintainer、Plan 或 Archivist。
 - 未经用户明确授权调用 Experience Recorder。
 - 归档 change、清理分支或执行其他生命周期收尾。

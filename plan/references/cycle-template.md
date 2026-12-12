@@ -28,9 +28,8 @@ Plan 创建 Cycle 文件时使用本模板。每个 Cycle 文件位于 change �
 
 **Investigation Facts**
 
-- Starting point: <revision、当前实现、已有能力、已知限制和变更前的验证结果；可引用未失效的既有结论并注明来源>
-- Current-State Evidence: <Plan 已确认且与实施直接相关的入口、目标符号、调用者、被调用者、动态边、状态、错误路径和测试入口；只写跨任务共享的事实，单个任务的当前行为和目标行为只写在它的 Task Definition；可引用 Explorer 来源，但不得要求 Act 回读才能执行>
-- Code and Critical Path: <文件、模块、符号及其职责；入口、调用链、数据流、状态变化和外部影响>
+- Starting point: <revision、当前实现、已有能力、已知限制和变更前的验证结果；revision 仅用于定位现场和判断适用性，不作 Acceptance 或匹配条件；可引用未失效的既有结论并注明来源>
+- Current-State Evidence: <Plan 已确认且与实施直接相关的文件、模块、符号及职责，入口、目标符号、调用者、被调用者、调用链、数据流、状态、错误路径和测试入口；只写跨任务共享的事实，单个任务的当前行为、目标行为只写在它的 Task Definition；可引用 Explorer 来源，但不得要求 Act 回读才能执行>
 
 **Implementation Guidance**（可选）
 
@@ -49,24 +48,22 @@ Task Definition 是 Act 的任务级执行依据，其 Targets、Current/Require
 - Required behavior: <完成后可观察行为，含必须完成的接口、状态或错误语义变化>
 - Preserve: <必须保持的约束>
 - Forbidden: <不得修改或扩大的范围>
-- First test: <位置、RED 或变更前 GREEN、命令和预期结果>
-- GREEN condition: <修改后通过条件>
-- Verification: <自动命令或人工步骤、通过条件和失败含义；人工步骤写最短操作与直接可观察结果>
-- Stop when: <执行依据失效或需要返回 Plan 的实质条件>
+- Test: <位置；RED 命令与预期结果（重构类写变更前 GREEN）；GREEN 命令与通过条件；失败含义>
+- Additional verification: <仅写 Test 未覆盖的人工步骤、边界或端到端检查；没有则省略>
 
 变量名、辅助函数拆分和等价局部控制流不写入 Task Definition，除非它们影响可观察行为或责任边界。
 
 **Invariants**
 
-<不得破坏的行为、兼容性和架构约束>
+<不得破坏的行为、兼容性和架构约束；执行依据失效、实际代码与 Task Definition 冲突或命中 Gate 5 时停止当前任务并返回 Plan>
 
 **Acceptance**
 
-<可观察验收条件及对应的 requirement 和 scenario；task、代码和测试的映射由 Task Definition、RTM 和 Verification 承载，不在这里重复；跨任务行为语义写在此处或 Invariants>
+<可观察验收条件及对应的 requirement 和 scenario；task、代码和测试的映射由 Task Definition 和 RTM 承载；跨任务判定由 Verification 承载，不在这里重复；跨任务行为语义写在此处或 Invariants>
 
 **Verification**
 
-<逐 scenario 的最简直接判定：自动命令或人工步骤与通过依据，行为类 scenario 优先、跨特性或跨接口 scenario 必须走真实入口（公共规则 › 验证）；不得使用身份证明机制或判定层替代行为验证>
+<只写跨任务或端到端 scenario 的最简直接判定：自动命令或人工步骤与通过依据，行为类 scenario 优先、跨特性或跨接口 scenario 必须走真实入口（公共规则 › 验证）；任务内 scenario 由 Task Definition 的 Test 覆盖，不重复；不得使用身份证明机制或判定层替代行为验证>
 
 **Gate 2 Readiness**
 

@@ -8,7 +8,7 @@
 # 标题
 
 > 采集日期: YYYY-MM-DD
-> Captured revision: <revision>
+> Captured revision: <revision>（仅用于判断结论适用性，不作 Acceptance 或匹配条件）
 > See also: [关联文档](file.md)
 
 ## 目标与范围

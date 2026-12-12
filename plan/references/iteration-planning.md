@@ -11,7 +11,7 @@ Cycle     = 一次执行尝试，只存在于所属 Iteration 目录
 
 ## Cycle 协议
 
-- change 目录创建时同步建立并切换到分支 `changes/<change-name>`。change 的全部产物和代码只在分支上演进；基点默认主分支，依赖另一活跃 change 时由用户显式决定。
+- change 目录创建时同步建立并切换到分支 `changes/<change-name>`。change 的全部产物和代码只在分支上演进；基点默认主分支，依赖另一活跃 change 时由用户显式决定。派发指令已提供检出该分支的 worktree 时，直接使用该 worktree，不重复建立或切换分支。
 - 在 change 分支上写入产物的角色，交付时把本次写入提交到该分支。
 - analysis、Runbook、Issue、M/I 条目，以及 tasks、milestones 和 SNAPSHOT 是项目级产物，独立写入发生在主分支；change 分支上只写 change 自身产物与收尾同步。
 - Plan 只写 Cycle 的 `Plan Context` 和 `Plan Review`，Act 只写当前 Cycle 的 `Act Response`。`Plan Context` 始终不可改写。任务列表只列当前已授权且可执行的工作，完整状态以 change 产物为准。
@@ -115,7 +115,7 @@ Plan 判断有限修复可由当前执行依据覆盖时：
 
 1. 按需更新 change 的 tasks、design 和未完成 Iteration Plan，保留 requirement 映射；不得改写已交接 Cycle。
 2. 在当前 Iteration 目录创建下一编号的 replan Cycle，记录父 Cycle、变化原因、修订后的任务和 Acceptance。
-3. Replan Cycle 使用更新后的全局 task，不创建 rework repair item；Plan Context 从 `draft` 开始并重新通过 Gate 2 后变为 `ready`。
+3. Replan Cycle 使用更新后的 task 定义，不创建 rework repair item；Plan Context 从 `draft` 开始并重新通过 Gate 2 后变为 `ready`。
 4. 当前 Iteration 在 replan Cycle 获得 `accepted` 前保持未完成；后续 Iteration 只保留在修订后的 Map 中。
 
 Act 因 `required` Evidence 不再满足白名单要求、必要性不成立或当前采集不到而阻塞时，Plan Review 将其分类为 `PLAN-INVALID` 或 `NEW-EVIDENCE`，使用 `replan-required` 修正 Evidence 要求，不要求 Act 按原计划继续收集。父 Cycle 的无效 `required` 由该 Review 和 `Next Cycle` 形成的 replan 链替代，正常收尾不再要求为它补建 Evidence。

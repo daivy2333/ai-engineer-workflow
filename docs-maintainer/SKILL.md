@@ -1,6 +1,6 @@
 ---
 name: docs-maintainer
-description: 维护 SNAPSHOT、任务与 milestone 状态、M/I 条目和外部指针，同步指定 change 结果，或收尾最终 Review Result 为 accepted 的 change。用户直接调用时默认刷新 SNAPSHOT。
+description: 维护 SNAPSHOT、milestone 状态、M/I 条目和外部指针，同步指定 change 结果，或收尾最终 Review Result 为 accepted 的 change。用户直接调用时默认刷新 SNAPSHOT。
 ---
 
 # Docs Maintainer
@@ -11,7 +11,7 @@ description: 维护 SNAPSHOT、任务与 milestone 状态、M/I 条目和外部�
 
 | 文档 | 编号 |
 |---|---|
-| `.agents/docs/tasks.md` | `Txx`；已有 `MSxx` 的状态和 change 引用 |
+| `.agents/docs/tasks.md` | 已有 `MSxx` 的状态和 change 引用 |
 | `.agents/docs/milestones/MSxx-<topic>.md` | 已有 `MSxx` 的状态和 change 引用 |
 | `.agents/docs/SNAPSHOT.md` | 无 |
 | `.agents/memory/project-model/Mxx-<topic>.md` | `Mxx` |
@@ -39,7 +39,7 @@ description: 维护 SNAPSHOT、任务与 milestone 状态、M/I 条目和外部�
 - 确定写入类型和目标文件。
 - 体系上下文按公共规则 › 读取顺序 复用，只补读支持本次写入所缺的信息。
 - 读取本次实际写入目标；如果目标在当前会话中已完整读取且之后未变化，直接复用。写入前发现目标可能变化时重新读取。
-- 直接调用时对照当前 Git 状态刷新 SNAPSHOT。
+- 直接调用时按 公共规则 › 信息路由 刷新 SNAPSHOT；分支和工作区状态直接读 Git，不写入 SNAPSHOT。
 - 用 `ls` 列出目录内容、用 `grep` 按主题和状态取命中条目，只读取命中文件和必要邻近上下文。
 - 涉及 change 时读取 `.agents/changes/` 目录内容和对应 tasks。
 - 列出本次允许修改的文件。
@@ -48,12 +48,12 @@ description: 维护 SNAPSHOT、任务与 milestone 状态、M/I 条目和外部�
 
 - 任务：维护 MSxx 运行状态和 change 来源；完成叙事只写对应 `MSxx` 文件的 Status。
 - Milestone 状态：按用户指令同步 `active`、`completed`、`superseded` 和已有 change 引用，不拆分、合并或重写路线。
-- 快照：对照当前 Git 状态刷新项目描述字段，不记录同步时间或执行者，不复制其他文档的内容概要。
+- 快照：刷新稳定的项目描述字段；不记录分支、工作区、同步时间或执行者，不复制其他文档的内容概要。
 - 模型：记录用户发布的现行项目规范、范围、证据和状态。
 - 参考：只登记外部指针的类型、路径或 URL、版本或日期、用途和状态；项目内产物不登记。
 - 改进：记录用户提供的方向、依据、影响和状态。
 - change 同步：仅在用户明确要求时，同步指定 propose、apply 或 archive 结果。
-- change 收尾：用户明确要求收尾或归档即构成该动作授权。只处理全部 tasks 完成、Iteration Plan 无剩余任务，最新 Cycle 同时满足 `Plan Context Status: ready`、`Act Response Status: reported`、`Review Result: accepted`、`Next Cycle: None` 和 `Next Iteration: None`，且按 `act` 技能验证规则分级的收尾验证已通过或档位调整已记入 Iteration Plan 的正常完成 change；其他 change 清理由 `archivist` 判断。确认全部合法 `required` Evidence 存在后，在 change 分支上同步 tasks、milestones 与 SNAPSHOT 并提交收尾改动，再 `git rm -r .agents/changes/<name>` 提交删除；随后以 `--no-ff` merge 合回主分支并删除该分支，收尾授权覆盖 merge 动作。change 目录由此退出主分支：删除提交在 change 分支上，merge 的第二父是删除提交，全文保留在第二父的父提交中（`git show <merge>^2^:.agents/changes/<name>/<file>`）。Evidence 随 change 删除，不单独移动或登记 R。
+- change 收尾：用户明确要求收尾或归档即构成该动作授权。只处理全部 tasks 完成、Iteration Plan 无剩余任务，最新 Cycle 同时满足 `Plan Context Status: ready`、`Act Response Status: reported`、`Review Result: accepted`、`Next Cycle: None` 和 `Next Iteration: None`，且按 `act` 技能验证规则分级的收尾验证已通过或档位调整已记入 Iteration Plan 的正常完成 change；其他 change 清理由 `archivist` 判断。收尾前确认该 change 的 worktree 已移除，change 分支未被其他 worktree 检出。确认全部合法 `required` Evidence 存在后，在主工作区检出该 change 分支，同步 tasks、milestones 与 SNAPSHOT 并提交收尾改动，再 `git rm -r .agents/changes/<name>` 提交删除；随后以 `--no-ff` merge 合回主分支并删除该分支，收尾授权覆盖 merge 动作。change 目录由此退出主分支：删除提交在 change 分支上，merge 的第二父是删除提交，全文保留在第二父的父提交中（`git show <merge>^2^:.agents/changes/<name>/<file>`）。Evidence 随 change 删除，不单独移动或登记 R。
 
 路由规则：
 
@@ -69,7 +69,7 @@ description: 维护 SNAPSHOT、任务与 milestone 状态、M/I 条目和外部�
 ### 3. VERIFY
 
 - 运行 `git diff --check`。
-- 直接调用时检查 SNAPSHOT 没有工作状态、操作流程、约束、原因、历史记录或其他文档的内容概要。
+- 直接调用时检查 SNAPSHOT 符合 公共规则 › 信息路由 的范围限制。
 - 检查编号唯一且与 git 历史不冲突。
 - 检查 I 与 tasks/change 没有重复活跃工作。
 - 检查 references 只登记外部指针，没有登记项目内产物。
