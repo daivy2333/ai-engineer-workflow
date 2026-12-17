@@ -30,7 +30,7 @@ orca orchestration worker-start --spec-file <临时文件> --worktree <current|p
 ```
 
 - change 内的 plan/act 和实施工作使用 `path:<change-worktree>`；直接执行、explorer、milestone-planner、docs-maintainer、experience-recorder 使用 `current`。
-- 临时 spec 文件属于派发资源，不写入项目产物；派发后删除。
+- 临时 spec 文件和专家咨询的临时报告文件属于派发资源，位于项目和工作区之外，不写入项目产物；调用方读取结果后删除。
 - 不传 `--model`、`--effort`。
 - 没有绑定 Run 时，`worker-start --spec` 会创建并绑定一个 Run；receipt 会给出 Run 和 dispatch ID。
 - 记录 receipt 中的 dispatch ID。同一 change 串行；主分支工作按 `SKILL.md` 与 docs-maintainer 的串行约束。
