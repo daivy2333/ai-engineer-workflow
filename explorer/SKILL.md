@@ -25,6 +25,7 @@ description: 深度阅读整个项目、模块、调用链或子系统，按宏�
 3. 检查活跃 change。
 4. 调查涉及实施结论时，读取相关 Iteration、Cycle、Act Response 和已有 Evidence。
 5. 明确目标、范围和 3-8 个需要回答的问题。
+6. 调查需要跨领域判断时，按 `plan` 技能的 `references/expert-consultation.md` 咨询专家；专家建议只用于确定调查问题，代码事实仍自行验证。
 
 已有分析足够时复用，不重复生成。
 

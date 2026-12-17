@@ -14,6 +14,8 @@ description: 为新功能、Bug 修复或重构完成需求与 BDD、方案选�
 - 创建 Cycle 文件前，完整读取 [references/cycle-template.md](references/cycle-template.md)。
 - 规划验证分级或声明 Persisted Evidence 前，读取 `act` 技能的 `references/verification.md`（下文“act › 验证规则”）和 `references/evidence-format.md`（下文“act › Evidence 规则”）。
 - Review 模式另读 `review` 技能的 `references/checklist.md`（下文“review › 清单”）。
+- 需要专家咨询时读取 [references/expert-consultation.md](references/expert-consultation.md)，下文“专家咨询规则”指它。
+- 涉及界面设计时读取 [references/ui-design.md](references/ui-design.md)，下文“界面设计参考”指它。
 
 ## 前置规则
 
@@ -82,6 +84,8 @@ Gate 1 通过或显式跳过后，把 change 产物提交到 change 分支（Cyc
 
 不得无条件重复 Explorer 已完成且仍有效的调用链或影响面调查。调查深度以支持本次修改为限；计划不得把定位必要调用者、判断实质影响范围、选择测试策略或决定接口语义留给 Act。
 
+调查遇到影响实现选择、且无法从代码或已有资料确定的领域问题时，按专家咨询规则咨询对应专家，把结论纳入 Current-State Evidence 或 design。
+
 ### Step 3：选择方案
 
 仅调整类请求执行：调查后补写沿用现有结构的方案，与 Step 1 的初拟方案一起按需求规则 › 选择方案 提交用户选择；选定后才拆任务。
@@ -98,7 +102,8 @@ Gate 1 通过或显式跳过后，把 change 产物提交到 change 分支（Cyc
 - 记录需要写明前提的选择：成立前提、备选方案和取舍理由。前提写明该选择依赖的目标、约束或事实；后续工作发现前提不成立时，既有选择不保留，新计划重新选择方案，执行中的 change 走 replan。选择及其前提随 change 归档。
 - design 推荐骨架：背景 / 目标与非目标 / 选择及前提 / 风险 / 回滚；结构随任务伸缩，不强制。
 - 按条件处理并发、数据迁移、安全、性能和多平台风险。
-- 新增或修改用户可见界面时，先按 `ui-design` 技能出界面方案，作为 design 的一部分，经用户确认后再拆任务。
+- 接口、数据、测试策略或高风险领域需要领域判断时，按专家咨询规则咨询对应专家；专家结论作为设计输入，采纳的选择和依据写入 design。
+- 新增或修改用户可见界面时，按界面设计参考出方案；视觉、动效、可访问性、Web 性能和框架细节按专家咨询规则咨询 `frontend` 专家。界面方案作为 design 的一部分，经用户确认后再拆任务。
 - 给出实现顺序及其依赖原因。
 - 验证设计直接观察目标状态、输出或错误结果，逐 scenario 选择最简直接判定（公共规则 › 验证），不建立身份证明机制或判定层（公共规则 › 行为约束）。
 

@@ -12,6 +12,7 @@ description: 按已批准的计划和当前 Cycle 上下文执行 TDD、Gate 验
 - `Persisted Evidence` 为 `required`，或 Act 计划新增证据时，执行前完整读取 [references/evidence-format.md](references/evidence-format.md)，下文称 Evidence 规则；`none` 时只读取 Cycle 的声明。
 - Cycle 级验证前完整读取 [references/verification.md](references/verification.md)，下文称验证规则。
 - 涉及状态流转、覆盖与冻结时，读取 `plan` 技能的 `references/iteration-planning.md` 的 Cycle 协议一节。
+- 需要咨询专家时，读取 `plan` 技能的 `references/expert-consultation.md`，下文称专家咨询规则。
 - 任务自检读取 `review` 技能的 `references/checklist.md`，下文称 review › 清单。
 
 ## 前置规则
@@ -19,7 +20,7 @@ description: 按已批准的计划和当前 Cycle 上下文执行 TDD、Gate 验
 1. 按公共规则 › 读取顺序 复用体系上下文；公共规则缺失时先读取 `AGENTS.md`。
 2. 找到当前逻辑 Iteration 中最新且 `Plan Context` 为 `ready`、`Review Result` 为 `pending`、没有后继 Cycle 的 Cycle，完整读取当前 Cycle。Act Response 应尚未填写、为有明确当前 Cycle 修复意见的 `reported`，或为已获用户恢复指令的 `blocked`。
 3. 实施在 change 分支上进行；不在该分支时先切换。派发指令指定工作区路径时以指令为准。
-4. 只执行当前 Plan Context 列出的 task、repair item，或 Plan Review 明确要求且仍受当前执行依据约束的有限修复。不要为实施重新读取 SNAPSHOT、全局 tasks、M/I 条目、references、Explorer Analysis、change 计划产物或 Cycle 模板。
+4. 只执行当前 Plan Context 列出的 task、repair item，或 Plan Review 明确要求且仍受当前执行依据约束的有限修复。不要为实施重新读取 SNAPSHOT、全局 tasks、M/I 条目、references、Explorer Analysis、change 计划产物或 Cycle 模板。触发专家咨询时，只读取专家咨询规则及相关 active M 条目，不恢复其他项目记忆。
 5. 按 Task Definition 读取目标代码和测试所需的局部上下文；不重新调查调用链、影响范围或 Current-State Evidence。
 6. 读取 `Persisted Evidence` 模式和全部 `required` 项；`none` 时不读取 Evidence 规则，除非计划新增证据。
 7. 使用当前环境的任务追踪能力记录每个 Phase、Task、Gate 和跳过项。
@@ -34,11 +35,12 @@ Plan Review 明确要求当前 Cycle 修复时，Act 恢复当前 Cycle，只消
 
 1. 标记任务进行中。
 2. 按 Task Definition 的 Test 建立先行测试（按任务类型观察 RED 或变更前 GREEN，公共规则 › TDD）。
-3. 按 Task Definition 做满足当前任务的最小改动。
-4. 运行并验证 GREEN，必要时重构并保持 GREEN。
-5. 执行 Gate 3 和 Gate 4。
-6. Gate 4 通过后才能标记完成。
-7. 无法按 Task Definition 建立或运行先行测试，或先行测试不能证明目标且必须改变测试策略时，执行阻塞交接并返回 Plan。
+3. 遇到当前执行依据未覆盖的框架、工具或实现机制问题，按专家咨询规则咨询专家；建议不得改变当前 Task Definition、不变量或 Acceptance。
+4. 按 Task Definition 做满足当前任务的最小改动。
+5. 运行并验证 GREEN，必要时重构并保持 GREEN。
+6. 执行 Gate 3 和 Gate 4。
+7. Gate 4 通过后才能标记完成。
+8. 无法按 Task Definition 建立或运行先行测试，或先行测试不能证明目标且必须改变测试策略时，执行阻塞交接并返回 Plan。
 
 不要修改计划范围外的代码。目标文件或符号发生可直接定位的移动、等价局部实现与计划建议不同，或验证命令可作等价调整时，只要不构成公共规则 › 实质问题 定义的实质问题，即可在执行依据范围内处理并记录到与计划的偏差。
 
@@ -90,6 +92,7 @@ Gate 数量、以后可能有用、便于审计、输出较长或 Plan 单纯写
 - 当前状态验证失败，完成定向排查后原因仍未知。
 - Task Definition 无法覆盖达到既有 Acceptance 所需的工作。
 - 实际代码与 Task Definition 存在实质冲突，或继续实施会构成实质问题。
+- 专家建议要求改变当前 Task Definition、不变量或 Acceptance。
 - `required` Evidence 不再满足白名单要求、必要性不成立或当前采集不到。
 - 同一验证点连续失败 3 次。
 - 同一问题连续修复 3 次仍未解决。
@@ -195,3 +198,4 @@ Experience Candidates 只记录可能满足以下条件的实施经验：
 - 归档 change、清理分支或执行其他生命周期收尾。
 - 覆盖 Plan Context 或填写 Plan Review。
 - 自行补全 Plan 遗漏的设计或扩大变更范围。
+- 接受会改变当前 Task Definition、不变量或 Acceptance 的专家建议。

@@ -1,17 +1,17 @@
 # Agent 派发
 
-autopilot 的可选派发后端。仅在用户明确要求 agent 派发时读取；默认仍使用子代理。除本文件列出的派发动作外，`SKILL.md` 的 goal 解析、授权语义、状态路由、并行规则、循环安全和终止规则全部不变。
+autopilot 的 agent 派发后端，也是专家咨询的 Orca 派发规则来源。autopilot 仅在用户明确要求 agent 派发时读取本文件；默认仍使用子代理。专家咨询按 `plan` 技能的专家咨询规则使用本文件的启动和结果读取方式，不进入 autopilot 调度。除本文件列出的派发动作外，`SKILL.md` 的 goal 解析、授权语义、状态路由、并行规则、循环安全和终止规则全部不变。
 
 ## 适用
 
-用户说 `/orchestration`、`Orca worker`、`agent 派发`，或明确要求把工作交给独立 agent 时使用。未指定时按子代理处理。
+autopilot 派发：用户说 `/orchestration`、`Orca worker`、`agent 派发`，或明确要求把工作交给独立 agent 时使用；未指定时按子代理处理。专家咨询默认使用 Orca 派发。
 
 ## 路由
 
-所有派发单元使用 agent ID `omp`。只传 `--agent`，不传 `--model` 和 `--effort`；模型和 effort 由 agent 自身配置决定。
+autopilot 派发单元使用 agent ID `omp`；专家咨询使用专家映射中的 agent，默认 `omp`。均只传 `--agent`，不传 `--model` 和 `--effort`；模型和 effort 由 agent 自身配置决定。
 
 - archivist、compressor 不在 autopilot 白名单，不派发。
-- review、ui-design 由 plan/act 装载，不单独派发。
+- review 等技能由 plan/act 装载；专家技能不是工作单元，不单独派发，由调用方按专家咨询规则发起只读咨询。
 - agent ID 以 `orca agent installed` 为准；缺失时终止并报告，不静默替换。
 
 ## 启动
@@ -28,6 +28,7 @@ orca orchestration worker-start --spec-file <临时文件> --worktree <current|p
 - 没有绑定 Run 时，`worker-start --spec` 会创建并绑定一个 Run；receipt 会给出 Run 和 dispatch ID。
 - 记录 receipt 中的 dispatch ID。同一 change 串行；主分支工作按 `SKILL.md` 与 docs-maintainer 的串行约束。
 - 派发本批后结束回合，等 Orca 唤醒；不要轮询。
+- 专家咨询复用同一启动与结果读取流程：`--worktree` 使用调用方当前 worktree，`--agent` 使用专家映射（默认 `omp`），spec 使用专家咨询规则定义的只读查询格式；专家不属于 autopilot 派发单元，不进入依赖图、批次和失败计数。
 
 ## 结束与结果
 
@@ -38,4 +39,4 @@ orca orchestration worker-start --spec-file <临时文件> --worktree <current|p
 - 运行中的 worker 不因产物暂时无变化判为无效派发。
 - 失败或失联时用 `worker-stop`；无法证明停止时用 `worker-abandon`；结束后用 `worker-release` 释放终端。
 - 权限提示原样上报用户，不自动 `approve` 或 `deny`；worker 的 `ask` 涉及用户决策时终止并上报。
-- worker 之间不互相调用；所有派发由 autopilot 发起。
+- 工作单元之间不互相调用；autopilot 工作单元由 autopilot 派发。专家咨询是调用方内部的只读能力，不是工作单元之间的业务派发。

@@ -18,7 +18,7 @@ goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指�
 1. 按公共规则 › 读取顺序 复用体系上下文；读取顺序与 assistant 相同：`AGENTS.md` → SNAPSHOT → tasks → `.agents/changes/` 目录 → 相关产物。
 2. 自身不写入任何文件，不创建交接产物或执行日志；所有写入由派发单元完成。worktree 目录的创建和删除，以及 agent 派发的临时 spec 文件，属于派发资源操作，不视为产物写入。对话中的实时汇报和最终汇总不构成写入。
 3. 派发结果只以产物状态字段判定：Cycle 的 Plan Context、Act Response、Review Result 与 Next Cycle/Iteration，milestone 条目的 Status，以及分析文档和 Runbook、Issue 文件是否存在；不以派发单元自述汇报代替。agent 派发的 `worker_done` 只作结束信号，仍需以产物状态判定。
-4. 只派发这些技能：explorer、milestone-planner、plan、act、docs-maintainer、experience-recorder，以及通用执行者。plan 和 act 按其必读引用装载 review 的清单；plan 在设计涉及用户可见界面时装载 ui-design。archivist 和 compressor 永不派发。
+4. 只派发这些技能：explorer、milestone-planner、plan、act、docs-maintainer、experience-recorder，以及通用执行者。plan 和 act 按其必读引用装载 review 的清单；plan 在设计涉及用户可见界面时读取界面设计参考。archivist 和 compressor 永不派发。专家技能不是工作单元，不进入派发白名单；派发单元按各自技能规则进行只读专家咨询，不改变 autopilot 的依赖图、批次和状态判定。
 5. 使用当前环境的任务追踪能力记录派发批次、结果和终止原因。
 
 ## goal 解析
