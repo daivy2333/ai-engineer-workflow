@@ -1,14 +1,21 @@
 # Agent 派发
 
-autopilot 的 agent 派发后端，也是专家咨询的 Orca 派发规则来源。autopilot 仅在用户明确要求 agent 派发时读取本文件；默认仍使用子代理。专家咨询按 `plan` 技能的专家咨询规则使用本文件的启动和结果读取方式，不进入 autopilot 调度。除本文件列出的派发动作外，`SKILL.md` 的 goal 解析、授权语义、状态路由、并行规则、循环安全和终止规则全部不变。
+autopilot 的 agent 派发后端，也是专家咨询的 Orca 派发规则来源。autopilot 的实施类单元派发和用户明确要求 agent 派发时读取本文件；非实施类单元默认仍使用子代理。专家咨询按 `plan` 技能的专家咨询规则使用本文件的启动和结果读取方式，不进入 autopilot 调度。除本文件列出的派发动作外，`SKILL.md` 的 goal 解析、授权语义、状态路由、并行规则、循环安全和终止规则全部不变。
 
 ## 适用
 
-autopilot 派发：用户说 `/orchestration`、`Orca worker`、`agent 派发`，或明确要求把工作交给独立 agent 时使用；未指定时按子代理处理。专家咨询默认使用 Orca 派发。
+autopilot 派发：实施类单元（act、通用执行者）始终使用 agent 派发；非实施类单元在用户说 `/orchestration`、`Orca worker`、`agent 派发`，或明确要求把工作交给独立 agent 时使用，未指定时按子代理处理。专家咨询默认使用 Orca 派发。
 
 ## 路由
 
-autopilot 派发单元使用 agent ID `omp`；专家咨询使用专家映射中的 agent，默认 `omp`。均只传 `--agent`，不传 `--model` 和 `--effort`；模型和 effort 由 agent 自身配置决定。
+autopilot 派发单元按工作类型路由 agent ID：
+
+| 派发单元 | agent ID |
+|---|---|
+| 实施类：act、通用执行者 | `pi` |
+| 非实施类：explorer、milestone-planner、plan、docs-maintainer、experience-recorder | `omp` |
+
+专家咨询仍使用专家映射中的 agent（默认 `omp`）。均只传 `--agent`，不传 `--model` 和 `--effort`；模型和 effort 由 agent 自身配置决定。
 
 - archivist、compressor 不在 autopilot 白名单，不派发。
 - review 等技能由 plan/act 装载；专家技能不是工作单元，不单独派发，由调用方按专家咨询规则发起只读咨询。

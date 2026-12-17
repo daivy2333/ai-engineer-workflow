@@ -40,7 +40,7 @@ goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指�
 
 ## 派发
 
-默认派发子代理。用户明确要求 agent 派发时，读取 [references/agent-dispatch.md](references/agent-dispatch.md)，只替换派发动作；四要素、白名单、授权、状态路由和并行规则不变。
+默认派发子代理。实施类单元（act、通用执行者）使用 agent 派发；非实施类单元在用户明确要求 agent 派发时改用 agent 派发。agent 派发读取 [references/agent-dispatch.md](references/agent-dispatch.md)，只替换派发动作；四要素、白名单、授权、状态路由和并行规则不变。
 
 每个派发单元是全新上下文，派发指令固定包含四要素：
 
@@ -56,7 +56,7 @@ goal 中没有命中公共规则 › 默认工作模式 所列四种情形的工
 一次派发可装载有限个技能并声明执行顺序，减少逐技能切换派发的上下文重建：
 
 - 规划类技能（plan 的建档与 Review 模式、milestone-planner）与实施类技能（act、通用执行者）不得进入同一派发单元；Review 产出 Plan Review 与后继 Cycle，属规划类。
-- 其余技能自由组合。状态路由表是单技能基准，相邻派发之间没有分支结论（Review 结果、reported/blocked、收尾条件、工作单元选择）时可合并；出现分支即断开返回调度器。
+- 其余技能路由到同一 agent 时可自由组合；不同 agent 路由的技能不得进入同一派发单元。状态路由表是单技能基准，相邻派发之间没有分支结论（Review 结果、reported/blocked、收尾条件、工作单元选择）时可合并；出现分支即断开返回调度器。
 - 装载技能正文与所需产物的总量以单派发单元能保质量执行为限。
 - 授权声明覆盖派发单元内全部技能，逐技能语义不变。
 
