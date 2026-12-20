@@ -34,8 +34,8 @@ Plan Review 明确要求当前 Cycle 修复时，Act 恢复当前 Cycle，只消
 `Plan Context: ready` 即执行授权。Act 不制定或复核计划，直接按 ready 的 Plan Context 建立先行测试并实施。对每个 task 或 repair item 执行：
 
 1. 标记任务进行中。
-2. 按 Task Definition 的 Test 建立先行测试（按任务类型观察 RED 或变更前 GREEN，公共规则 › TDD）。
-3. 遇到当前执行依据未覆盖的框架、工具或实现机制问题，按专家咨询规则咨询专家；建议不得改变当前 Task Definition、不变量或 Acceptance。
+2. 按 Task Definition 的 Test 建立先行测试（按任务类型观察 RED 或变更前 GREEN，公共规则 › TDD）；形式化验证先写定理陈述并确认未证明状态失败，再完成证明。
+3. 遇到当前执行依据未覆盖的框架、工具或实现机制问题，按专家咨询规则咨询专家（Lean 模型或证明问题咨询 `lean` 专家）；建议不得改变当前 Task Definition、不变量或 Acceptance。
 4. 按 Task Definition 做满足当前任务的最小改动。
 5. 运行并验证 GREEN，必要时重构并保持 GREEN。
 6. 执行 Gate 3 和 Gate 4。
@@ -63,6 +63,7 @@ Gate 4 的判据：Task Definition 的 Test 和 Additional verification 全部�
 验证范围按变更选择：
 
 - 测试。
+- Lean 验证（受影响目标构建、定理与实现对齐检查）。
 - 格式化和静态分析。
 - 构建。
 - CLI 实际运行。

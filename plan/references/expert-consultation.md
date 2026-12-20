@@ -11,6 +11,7 @@
 | `backend` | `backend` | `omp` | API 契约、Fastify、Prisma、Postgres |
 | `frontend` | `frontend` | `omp` | 视觉与交互、动效、Web 质量与可访问性、React 组合和性能 |
 | `testing` | `testing` | `omp` | 测试设计、mock 边界、property-based testing、Playwright、flaky 调试 |
+| `lean` | `lean` | `omp` | 模块级形式化验证、Lean 模型与契约、定理证明、Lake 构建和证明审查 |
 | `code-review` | `code-review` | `omp` | 深度代码评审、误报确认、影响面分析、安全/性能清单、严格可维护性审查 |
 | `comments` | `comments` | `omp` | 注释、docstring、语言风格 |
 | `slop` | `slop` | `omp` | 已有文稿的 AI 模式检测/重写、diff 代码 slop 清理 |

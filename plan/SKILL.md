@@ -75,6 +75,7 @@ Gate 1 通过或显式跳过后，把 change 产物提交到 change 分支（Cyc
 - 入口、目标符号、调用者与被调用者，数据流、状态变化。
 - 错误和并发边界。
 - 现有测试、夹具和验证命令。
+- 存在 Lean 验证时，`formal/README.md` 中的目标映射、契约、假设、实现对齐和验证命令。
 - 追踪动态调用边，记录状态所有权，检查取消、超时和资源生命周期。
 - 读取适用的 active M 工作流行为约束、相关模块条目（以实际代码核实）和 I 条目；检查 references 外部指针、活跃 change 和兼容性约束。
 - 修复已登记 Issue 时，调查包含同类排查（公共规则 › 缺陷）：按根因模式检索全部出现点并逐个判定，结论记入 Current-State Evidence。
@@ -103,16 +104,17 @@ Gate 1 通过或显式跳过后，把 change 产物提交到 change 分支（Cyc
 - 记录需要写明前提的选择：成立前提、备选方案和取舍理由。前提写明该选择依赖的目标、约束或事实；后续工作发现前提不成立时，既有选择不保留，新计划重新选择方案，执行中的 change 走 replan。选择及其前提随 change 归档。
 - design 推荐骨架：背景 / 目标与非目标 / 选择及前提 / 风险 / 回滚；结构随任务伸缩，不强制。
 - 按条件处理并发、数据迁移、安全、性能和多平台风险。
-- 接口、数据、测试策略或高风险领域需要领域判断时，按专家咨询规则咨询对应专家；专家结论作为设计输入，采纳的选择和依据写入 design。
+- 接口、数据、测试策略、Lean 形式化建模或高风险领域需要领域判断时，按专家咨询规则咨询对应专家；专家结论作为设计输入，采纳的选择和依据写入 design。
 - 新增或修改用户可见界面时，按界面设计参考出方案；视觉、动效、可访问性、Web 性能和框架细节按专家咨询规则咨询 `frontend` 专家。界面方案作为 design 的一部分，经用户确认后再拆任务。
 - 给出实现顺序及其依赖原因。
 - 验证设计直接观察目标状态、输出或错误结果，逐 scenario 选择最简直接判定（公共规则 › 验证），不建立身份证明机制或判定层（公共规则 › 行为约束）。
+- 需要 Lean 形式化验证时，写明模块契约、定理范围、假设、实现对齐方式、受影响 Lean 目标和验证命令；没有形式化义务时写明 `None`。
 
 影响接口或错误语义的选择不得留作 TBD。非实质选择可留给 Act；无法通过只读调查解决的实质问题才阻塞 Gate 2 并请求用户决定。
 
 ### Step 5：制定任务和 Iteration Plan
 
-按 Cycle 模板为每个单一范围的任务填写 Task Definition：映射 requirement/scenario，明确依赖、目标位置、当前与目标行为、必须保持和禁止修改的边界、Test（RED/GREEN）、Additional verification 和共享停止条件。默认用 Act Response 保存 Gate 结果；Gate、测试或 Review 的数量不能成为创建 Evidence 的理由。
+按 Cycle 模板为每个单一范围的任务填写 Task Definition：映射 requirement/scenario，明确依赖、目标位置、当前与目标行为、必须保持和禁止修改的边界、Test（RED/GREEN；形式化验证先写定理陈述）、Additional verification（含受影响 Lean 目标命令，适用时）和共享停止条件。默认用 Act Response 保存 Gate 结果；Gate、测试或 Review 的数量不能成为创建 Evidence 的理由。
 
 执行依据只写一次：`tasks.md` 的任务只写编号、标题和 requirement 映射，Task Definition 只写在当前 Cycle。背景、调查证据和 Implementation Guidance 不得给出与 Task Definition 冲突的指令，也不规定非实质实现选择。
 
@@ -135,7 +137,7 @@ Gate 1 通过或显式跳过后，把 change 产物提交到 change 分支（Cyc
 |---|---|---|
 | R1 | T1 | `test_name` |
 
-Scenario、Design、代码位置和 Iteration 分别由场景草图、design、Task Definition 的 Targets 和 change `tasks.md` 承载，不进矩阵。
+Scenario、Design、代码位置和 Iteration 分别由场景草图、design、Task Definition 的 Targets 和 change `tasks.md` 承载，不进矩阵。需要 Lean 验证的 requirement，Test 列填写对应定理或 Lean 目标，并在 Task Definition 写明命令、假设和实现对齐方式。
 
 任一 requirement 缺少 task 或先行测试映射即 Gate 2 失败；存在需求简化必须获得用户批准并标注在对应行内。
 
@@ -155,6 +157,7 @@ Scenario、Design、代码位置和 Iteration 分别由场景草图、design、T
 10. 调整类请求的两案是否已由用户选定。
 11. 非实质未知项是否留在 Risks and Notes，且不会迫使 Act 决定接口或错误语义。
 12. 验证是否直接证明目标行为，跨特性或跨接口的 scenario 是否经真实入口验证，且没有身份证明机制、判定层或自引用验证，也没有为测试工具而写的工具测试。
+13. 涉及 Lean 形式化验证时，模块契约、定理范围、假设、实现对齐、受影响目标和验证命令已明确；没有形式化义务时写明 `None`。
 
 ### Step 8：创建首个 Iteration 和 Cycle
 

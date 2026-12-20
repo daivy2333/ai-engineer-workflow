@@ -57,10 +57,11 @@
 | Skill | 职责 |
 |---|---|
 | `review` | 技术代码评审与质量/安全审查：对照需求和计划检查代码与 diff，输出阻断项和建议项；同时检查过度实现、过度防御、权限、冗余、安全与易用性；只读 |
+| `lean` | 模块级 Lean 形式化验证专家：建模、契约、定理与证明、Lake 构建和证明审查；只读 |
 
 act 每个任务后用 review 的任务级短表自检。plan 评审实现结果时用 review › 清单 的完整评审；设计用户可见界面时按 plan 的界面设计参考执行，视觉和交互细节咨询 frontend 专家。
 
-专家技能位于用户级技能环境，由需要领域判断的角色按 `plan` 技能的 `references/expert-consultation.md` 只读咨询；默认映射为 backend、frontend、testing、code-review、comments、slop，默认 agent 为 `omp`。项目 active M 条目可用自由文本覆盖或新增映射，不要求固定语法。
+专家技能位于用户级技能环境，由需要领域判断的角色按 `plan` 技能的 `references/expert-consultation.md` 只读咨询；默认映射为 backend、frontend、testing、lean、code-review、comments、slop，默认 agent 为 `omp`。项目 active M 条目可用自由文本覆盖或新增映射，不要求固定语法。
 
 职责规则：
 
@@ -191,6 +192,7 @@ OpenCode 官方要求技能名在所有发现目录中保持唯一。同一台�
 - 模块条目一条目一模块，只写当前职责、路径与行为边界，不写实现细节、需求场景、测试结果或历史；实现细节留在代码、README、design 或 analysis。
 - M 只记录工作流行为约束，是项目级覆盖或补充工作流默认行为的地方；工程约束与模块行为描述不进 M。
 - 可复用的构建、测试和其他命令行操作流程写入 Runbook。
+- 项目 Lean 代码与 Lake 配置统一放在仓库根目录 `formal/`；模块、目标、契约、假设和实现对齐的索引写 `formal/README.md`，不新增 `.agents` 文档类型；Lean 验证遵守现有测试的受影响集、并行度和全量验证锁规则。
 - 全量验证的仓库级串行锁是运行时资源，不进入产物、Evidence 或提交；锁规则正文在 AGENTS 的验证小节。
 - 里程碑条目写入 `.agents/docs/milestones/`，一条目一文件，使用 `MSxx`，不与 change 数量绑定；路线叙述与依赖图写 tasks。
 - change 的 `tasks.md` 预先规划全部逻辑 Iteration，Map 不记录执行尝试次数。
