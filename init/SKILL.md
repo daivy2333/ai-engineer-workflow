@@ -1,89 +1,63 @@
 ---
 name: init
-description: 初始化或升级项目规则、状态、change 和项目记忆体系。用于新项目创建 AGENTS.md 公共规则、.agents/ 文档结构和 memory 项目记忆；技能由用户级装载，Cycle 模板随 plan 技能分发，均不生成项目级副本。
+description: 初始化项目规则、状态文档、模块条目目录和项目记忆结构；重新触发时按最新模板刷新 AGENTS.md。不分析项目，不规划路线。
 ---
 
 # Init
 
-初始化项目规则和文档结构。生成内容使用通用能力术语，不把 Claude Code、OpenCode 或 Codex 的专属工具写成流程前提。
+初始化项目持久化结构和公共规则。只生成模板和目录，不读取项目代码或文档，不分析项目，也不规划里程碑、模块条目或 change。
 
 ## 必读引用
 
-- 生成 `AGENTS.md` 前完整读取 [references/agents-template.md](references/agents-template.md)。
-- 生成 memory 记忆文件前完整读取 [references/memory-templates.md](references/memory-templates.md)。
+- 生成或刷新 `AGENTS.md` 前完整读取 [references/agents-template.md](references/agents-template.md)。
+- 创建项目文档骨架前完整读取 [references/memory-templates.md](references/memory-templates.md)。
 
 ## Phase 0：环境检查
 
 使用任务追踪能力为每个 Step 单独记录状态和证据。
 
-1. 分别检查：
-   - `.agents/`
-   - `AGENTS.md`
+1. 分别检查 `.agents/` 和 `AGENTS.md` 是否存在。
 2. 检查 Git 状态和现有用户修改。
-3. 任一目标已存在时先确定处理策略。AGENTS 和 SNAPSHOT 可重建；其他文档不覆盖原内容。
-4. 检查用户级技能目录是否包含所需技能；缺失时在输出中报告，不阻塞初始化。
+3. 检查用户级技能目录是否包含所需技能；缺失时在输出中报告，不阻塞初始化。
 
-## Phase 1：项目分析
+## Phase 1：生成持久化产物
 
-记录：
+只执行以下操作：
 
-- 项目类型、语言和版本。
-- 主要模块、组件和职责边界。
-- 源码、测试和文档目录。
-- 支持的平台和交付形态。
-- Git 分支和工作区状态。
-- 现有规则文件。
-- Claude Code、OpenCode、Codex 中需要支持的平台。
+1. 按 [references/agents-template.md](references/agents-template.md) 用最新模板整体生成或刷新 `AGENTS.md`。已有 `AGENTS.md` 直接覆盖为最新模板，不合并旧内容。
+2. 确保以下目录存在：
+   - `.agents/docs/milestones/`
+   - `.agents/docs/modules/`
+   - `.agents/memory/project-model/`
+   - `.agents/memory/improvements/`
+3. 以下文件缺失时按 [references/memory-templates.md](references/memory-templates.md) 创建；已存在时保留，不覆盖、不合并：
+   - `.agents/docs/SNAPSHOT.md`：固定三节模板。
+   - `.agents/docs/tasks.md`：固定四节骨架；候选池可选，不预填。
+   - `.agents/memory/references.md`：以 `# References` 开头的空文档，不创建占位 R 条目。
+4. 不读取项目代码、README 或历史文档，不生成项目描述、M/I 条目或模块条目，不规划里程碑。
+5. 已有 M/I/R、里程碑、模块条目和 change 内容保留，不覆盖，不重新编号。
 
-## Phase 2：项目记忆
+`.agents/analysis/`、`.agents/runbooks/` 和 `.agents/issues/` 是按需产物目录；没有内容时不创建占位文件。change 位于 `.agents/changes/<change>/`，Evidence 在 change 内按 Iteration/Cycle 分层并由 Act 按需创建；初始化时不创建占位目录。
 
-按 [references/memory-templates.md](references/memory-templates.md) 创建或合并：
-
-- `.agents/memory/project-model/`：一条目一文件，`Mxx-<topic>.md`
-- `.agents/memory/references.md`：外部指针条目
-- `.agents/memory/improvements/`：一条目一文件，`Ixx-<topic>.md`
-
-已有内容时合并，保留有效条目和编号；编号读取现有文件名和 git 历史的最大值后递增，不复用已删除编号。条目文件以模板定义的字段行开头。
-
-公共规则只存在于 `AGENTS.md`，不创建单独的规则文件。
-
-`.agents/analysis/`、`.agents/runbooks/` 和 `.agents/issues/` 是按需产物目录。没有内容时不创建占位文件。
-
-Analysis 由 `explorer` 创建。Runbook 和 Issue 由 `experience-recorder` 根据已发生且有证据的过程创建。
-
-## Phase 3：状态文档
-
-按职责处理：
-
-- 重建 `.agents/docs/SNAPSHOT.md`。
-- 创建或合并 `.agents/docs/tasks.md` 的路线叙述、依赖图和同步规则。
-- 创建 `.agents/docs/milestones/` 目录，一条目一文件。
-
-SNAPSHOT 按 公共规则 › 信息路由 的范围重建。milestone 条目使用 `MSxx`，tasks 承载路线叙述、依赖图和同步规则。
-
-Cycle 文件由 `plan` 按其技能内模板创建，`.agents/docs/` 下不设 templates 目录，不生成模板副本。change 位于 `.agents/changes/<change>/`，Evidence 在 change 内按 Iteration/Cycle 分层并由 Act 按需创建；初始化时不创建占位目录。
-
-## Phase 4：公共规则
-
-按 [references/agents-template.md](references/agents-template.md) 的模板目录生成全部章节。已有 `AGENTS.md` 时按模板合并，保留项目原有说明。禁止把任何平台专属任务 API、agent 配置或工具名写成唯一合法实现。
+Cycle 文件由 `plan` 按其技能内模板创建，`.agents/docs/` 下不设 templates 目录，不生成模板副本。
 
 ## Gate
 
 完成前逐项验证：
 
-- `AGENTS.md` 只有一个公共规则来源，章节与模板目录一致。
+- `AGENTS.md` 为最新模板的完整生成结果，章节与模板目录一致，无旧项目内容残留。
 - `AGENTS.md` 不包含项目名称、技术栈、分支、路径现状或项目专属的构建、测试、部署命令。
 - 公共读取规则要求复用当前会话中来源明确且未变化的体系上下文，并明确 Assistant 不替代代码调查或实际操作对象检查。
-- 默认工作模式已生成：默认直接执行，需要用户确认的四种情形齐全。
+- 默认工作模式已生成：默认直接执行，需要用户确认的四种情形齐全；直接执行包含模块行为边界变化时同步模块条目的规则。
 - 路由表包含 `review`，界面设计指向 `plan`。
 - 行为约束包含专家咨询原则和直接执行限制，并指向可定位的专家咨询规则。
 - `AGENTS.md` 里的规则引用都能定位：`公共规则 › 小节` 对应模板里的章节名。
-- 当前项目描述只位于 SNAPSHOT。
-- 可复用的构建、测试和其他命令行操作流程进入 Runbook。
-- SNAPSHOT 符合 公共规则 › 信息路由 的范围限制。
+- 缺失时创建的 SNAPSHOT 只含项目身份、技术栈及版本、支持的平台和交付形态三节；已有文件未被覆盖。
+- 模块条目目录存在；初始化不生成模块条目占位文件。
+- 缺失时创建的 tasks 只含模板定义的固定小节；已有 tasks 未被覆盖；里程碑目录存在。
 - 固定模板文档只用模板定义的小节和字段；design、proposal 等伸缩型文档按对应技能定义的结构展开。
 - 活跃项目记忆使用 `M`、`R`、`I` 编号：M 和 I 为目录下的条目文件，R 为 references.md 的条目行。
-- 记忆目录与 references.md 存在且字段结构完整，`ls` 与 `grep` 可检索条目。
+- 记忆目录与 references.md 存在；references.md 只含标题或合法 R 条目，无占位条目；`ls` 与 `grep` 可检索条目。
 - Cycle 文件由 plan 按技能内模板创建，`.agents/docs/` 下无 templates 目录。
 - change 目录支持逻辑 Iteration Plan；`rework-required` 和 `replan-required` 在同一 Iteration 内创建对应后继 Cycle，只有后者修改未完成计划。
 - tasks 承载路线叙述、依赖图和同步规则，milestone 条目各自成文，且 milestone 与 change 数量不绑定。
@@ -94,21 +68,21 @@ Cycle 文件由 `plan` 按其技能内模板创建，`.agents/docs/` 下不设 t
 - Cycle 的 Findings 和 Follow-up Decision 能记录 `Review Result: pending → accepted | rework-required | replan-required`、Acceptance gap 和收敛判断。
 - Cycle 格式能记录 Experience Candidates，没有候选时写 `None`，且候选不构成 Recorder 授权。
 - 活跃 change 通过 `.agents/changes/` 目录存在性表达。
-- Git diff 没有覆盖用户无关内容。
+- Git diff 没有覆盖用户无关内容（`AGENTS.md` 的模板刷新除外）。
 
 ## 输出
 
 - 检测结果。
-- 创建和合并的文件。
-- 记忆条目编号。
+- 生成、刷新和保留的文件。
 - 按需产物目录的支持状态。
 - 跳过项及原因。
 - 需要用户决定的冲突。
 
 ## 禁止
 
-- 把 AI 工具列为 Git co-author。
-- 覆盖用户无关的已有文档；AGENTS 和 SNAPSHOT 的重建除外。
+- 在初始化时分析项目、读取项目代码或文档、生成里程碑或填充模块条目。
+- 合并旧 `AGENTS.md` 内容而不是替换为最新模板。
+- 覆盖用户无关的已有文档；`AGENTS.md` 的模板刷新除外。
 - 创建重复规则文件。
 - 只检查一个目录就推断初始化完成。
 - 使用某个平台专属 frontmatter 破坏其他平台解析。

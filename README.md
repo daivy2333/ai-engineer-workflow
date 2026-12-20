@@ -24,7 +24,7 @@
 | Codex | `~/.agents/skills/` |
 | OpenCode | `~/.config/opencode/skills/`，或复用上述任一目录 |
 
-技能组是用户级资产，项目仓库只承载 `.agents/` 下的数据：`docs/`（SNAPSHOT、tasks）、`memory/`（项目记忆）、`changes/`（变更，含 change 内 Evidence）、`analysis/`、`runbooks/`、`issues/`。初始化不向项目写入技能或模板副本；能运行体系技能即证明技能组已装载。
+技能组是用户级资产，项目仓库只承载 `.agents/` 下的数据：`docs/`（SNAPSHOT、tasks、milestones、modules）、`memory/`（项目记忆）、`changes/`（变更，含 change 内 Evidence）、`analysis/`、`runbooks/`、`issues/`。初始化不向项目写入技能或模板副本；能运行体系技能即证明技能组已装载。
 
 目标项目以 `AGENTS.md` 保存公共规则。change 的创建、验证和归档用目录与 git 操作完成；专家咨询和 autopilot agent 派发共用 Orca 派发后端，默认可用。
 
@@ -40,13 +40,13 @@
 
 | Skill | 职责 |
 |---|---|
-| `init` | 初始化规则、项目记忆和状态文档结构 |
-| `assistant` | 只读查询规则、状态、项目记忆和 active changes |
+| `init` | 初始化规则、状态文档、模块条目目录和项目记忆结构；重新触发时按最新模板刷新 AGENTS.md |
+| `assistant` | 只读查询规则、状态、项目记忆、模块条目和 active changes |
 | `milestone-planner` | 规划工作量适中、可独立验证和排障的里程碑路线 |
 | `plan` | 需求与 BDD、方案选择、实现调查、设计、逻辑 Iteration 规划、Cycle 创建和实施反馈 Review |
 | `act` | 执行当前 Cycle、TDD、Review、验证和反馈 |
 | `experience-recorder` | 把已验证实施或运行经验记录为 Runbook、Issue（缺陷记录） |
-| `docs-maintainer` | 维护状态、M/I 条目、外部指针、change 结果同步和正常收尾 |
+| `docs-maintainer` | 维护状态、模块条目、M/I 条目、外部指针、change 结果同步和正常收尾 |
 | `explorer` | 宏观或微观探索，输出即时回答或分析文档 |
 | `compressor` | 活跃文档原地压缩，不改变状态 |
 | `archivist` | 生命周期判断、无法正常收尾的 change 清理、归档、删除和墓碑 |
@@ -69,7 +69,7 @@ assistant 只读
 explorer 只写 analysis
 milestone-planner 只规划 MSxx 路线
 experience-recorder 只写 Runbook 和 Issue
-maintainer 写状态、项目记忆、references
+maintainer 写状态、模块条目、项目记忆、references
 compressor 只改表达密度
 archivist 只处理生命周期
 plan/act 维护当前 change
@@ -141,17 +141,19 @@ Assistant 只恢复项目体系文档上下文。当前会话已读取且未变�
 
 | 类型 | 职责 | 编号或路径 |
 |---|---|---|
-| Project Model | 当前有效的开发约束，一条目一文件 | `.agents/memory/project-model/Mxx-<topic>.md` |
+| SNAPSHOT | 项目身份、技术栈及版本、支持的平台和交付形态等入口信息 | `.agents/docs/SNAPSHOT.md` |
+| Project Model | 当前有效的工作流行为约束，一条目一文件 | `.agents/memory/project-model/Mxx-<topic>.md` |
 | References | 只保存目录树之外的外部指针 | `.agents/memory/references.md` |
 | Improvements | 用户提供的未来工作方向，一条目一文件 | `.agents/memory/improvements/Ixx-<topic>.md` |
 | Milestones | 项目路线、稳定结果和阶段边界，一条目一文件 | `.agents/docs/milestones/MSxx-<topic>.md` |
+| Modules | 模块职责与行为边界，一条目一模块 | `.agents/docs/modules/MODxx-<topic>.md` |
 | Tasks | 路线叙述、依赖图、平衡审计与同步规则 | `.agents/docs/tasks.md` |
 | Analysis | 调查、实验和评估正文 | `.agents/analysis/` |
 | Runbooks | 已验证、可重复或高风险的操作 | `.agents/runbooks/` |
 | Issues | 缺陷记录：发现、事件、处置与关闭 | `.agents/issues/` |
 | Evidence | 按需保存某次 Cycle 无法充分摘要的决定性产物 | `.agents/changes/<change>/evidence/` |
 
-条目文件标题后紧跟固定字段行，目录内容用 `ls` 列出，按主题和状态用 `grep`；归档即删除文件，git 历史保全全文。references 只保存目录树和 SNAPSHOT 之外的外部指针，项目内产物不登记 R。
+条目文件标题后紧跟固定字段行，目录内容用 `ls` 列出，按主题和状态用 `grep`；归档即删除文件，git 历史保全全文。references 只保存目录树之外的外部指针，项目内产物不登记 R。
 
 Evidence 属于 change，不登记 R。普通验证结果写在 Act Response，保留能判断结果的部分。只有用户要求、结果无法重新采集（含一次性环境）或摘要会丢失决定性结构（含 Issue/Blocker 现场）才允许持久化；禁止完整日志目录、源码副本和完整测试输出。Evidence 随 change 归档，不创建空占位目录。
 
@@ -183,8 +185,11 @@ OpenCode 官方要求技能名在所有发现目录中保持唯一。同一台�
 - change 的创建、验证和归档用目录与 git 操作完成，结构检查由技能内自检项执行；专家咨询和 autopilot agent 派发共用 Orca 派发后端，默认可用；autopilot 实施类单元使用 `pi`，非实施类单元与专家咨询默认使用 `omp`，不传模型和 effort。
 - 专家是只读顾问，不进入 autopilot 派发白名单，不新增 Gate、状态或中间产物；默认映射和咨询规则在 `plan` 技能的 `references/expert-consultation.md`，项目 active M 条目可用现有自由文本字段覆盖或新增映射。
 - 分支与合并、验证和身份证明机制的规则正文在 `init/references/agents-template.md`，本文件不重复。
-- `AGENTS.md` 只保存公共执行规范，不记录项目现状。
-- 当前项目描述写入 SNAPSHOT，工作状态写入 milestone 条目与活跃 change。
+- `AGENTS.md` 只保存公共执行规范，不记录项目现状；由 `init` 按最新模板生成或刷新，其他流程不写。
+- SNAPSHOT 只记录项目身份、技术栈及版本、支持的平台和交付形态；模块职责与行为边界写模块条目；工作流行为约束写 M；工作状态写入 milestone 条目与活跃 change。
+- `init` 不分析项目或规划路线，只生成或刷新要求的持久化产物；再次触发时用最新模板整体刷新 `AGENTS.md`，已有 SNAPSHOT、tasks、M/I 和模块条目保留。
+- 模块条目一条目一模块，只写当前职责、路径与行为边界，不写实现细节、需求场景、测试结果或历史；实现细节留在代码、README、design 或 analysis。
+- M 只记录工作流行为约束，是项目级覆盖或补充工作流默认行为的地方；工程约束与模块行为描述不进 M。
 - 可复用的构建、测试和其他命令行操作流程写入 Runbook。
 - 全量验证的仓库级串行锁是运行时资源，不进入产物、Evidence 或提交；锁规则正文在 AGENTS 的验证小节。
 - 里程碑条目写入 `.agents/docs/milestones/`，一条目一文件，使用 `MSxx`，不与 change 数量绑定；路线叙述与依赖图写 tasks。

@@ -14,7 +14,7 @@ description: 将项目目标规划为工作量适中、可独立验证和排障�
 
 ## 职责边界
 
-- 读取项目目标、SNAPSHOT、tasks、M/I 条目和已有 analysis。
+- 读取项目目标、SNAPSHOT、模块条目、tasks、适用的 active M、I 条目和已有 analysis。
 - 创建、拆分、合并、排序尚未执行的 `MSxx`。
 - 定义阶段成果、工作范围和稳定结果。
 - 只在用户批准后写入 `.agents/docs/milestones/` 与 `.agents/docs/tasks.md` 的路线叙述。
@@ -30,8 +30,8 @@ Milestone 与 change 不绑定数量。一个 milestone 可以由一个或多个
 
 体系上下文按公共规则 › 读取顺序 复用，只补读规划所缺的信息：
 
-1. `AGENTS.md`、`.agents/docs/SNAPSHOT.md`、`.agents/docs/tasks.md` 和 `.agents/docs/milestones/` 目录内容；当前上下文没有具体内容时再读取。
-2. 相关 project-model 条目和 references。
+1. `AGENTS.md`、`.agents/docs/SNAPSHOT.md`、`.agents/docs/modules/` 目录内容、`.agents/docs/tasks.md` 和 `.agents/docs/milestones/` 目录内容；当前上下文没有具体内容时再读取。
+2. 适用于路线规划的 active M 条目、相关模块条目和 references。
 3. 已存在且与目标相关的 analysis。
 4. 未关闭的 Issue（`ls .agents/issues/` 定位）。
 5. 活跃 change 的名称、目标和状态。

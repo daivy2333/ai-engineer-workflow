@@ -20,7 +20,7 @@ description: 为新功能、Bug 修复或重构完成需求与 BDD、方案选�
 ## 前置规则
 
 1. 按公共规则 › 读取顺序 复用体系上下文，只补读当前模式缺失的体系文档；独立调用时按需建立。
-2. 新计划先消费当前会话中的 Explorer 结论、相关 Analysis，以及后继 Iteration 对应的前一 Iteration 最终 Act Response 和 accepted Review；检查捕获 revision、工作区变化、适用范围和未知项，只补查缺失或失效的实现事实。没有可沿用的输入时由 Plan 完成所需调查。
+2. 新计划先消费当前会话中的 Explorer 结论、相关 Analysis、模块条目，以及后继 Iteration 对应的前一 Iteration 最终 Act Response 和 accepted Review；检查捕获 revision、工作区变化、适用范围和未知项，只补查缺失或失效的实现事实。没有可沿用的输入时由 Plan 完成所需调查。
 3. Review 模式只读取当前 Cycle、实际代码、diff、Act Response 和要求的 Evidence；发现涉及体系约束时才补读对应权威文档，不执行新计划模式的全量恢复。
 4. 若项目缺少 `AGENTS.md` 或 `.agents/` 结构，先使用 `init`。
 5. 使用当前环境的任务追踪能力记录 Phase、Gate 和跳过项。
@@ -46,7 +46,7 @@ description: 为新功能、Bug 修复或重构完成需求与 BDD、方案选�
 - `proposal.md`：目标、请求类别、需求、场景草图和明确不做的内容。
 - `design.md` 与 `tasks.md` 此时只视为草稿。完成实现调查前，不得把设计、任务或 Gate 2 标记为 ready。
 
-不要同步全局 tasks、milestones 或 SNAPSHOT，也不要调用 `docs-maintainer`。change 获批不等于用户授权更新项目现状。
+不要同步全局 tasks、milestones、SNAPSHOT 或模块条目，也不要调用 `docs-maintainer`。change 获批不等于用户授权更新项目现状。
 
 ## Gate 1：Requirements and Scope Approval
 
@@ -76,7 +76,7 @@ Gate 1 通过或显式跳过后，把 change 产物提交到 change 分支（Cyc
 - 错误和并发边界。
 - 现有测试、夹具和验证命令。
 - 追踪动态调用边，记录状态所有权，检查取消、超时和资源生命周期。
-- 检查相关 M/I 条目、references 外部指针、活跃 change 和兼容性约束。
+- 读取适用的 active M 工作流行为约束、相关模块条目（以实际代码核实）和 I 条目；检查 references 外部指针、活跃 change 和兼容性约束。
 - 修复已登记 Issue 时，调查包含同类排查（公共规则 › 缺陷）：按根因模式检索全部出现点并逐个判定，结论记入 Current-State Evidence。
 - 列出影响实现的未知项；只有实质未知项才阻塞（公共规则 › 实质问题）。
 
@@ -99,6 +99,7 @@ Gate 1 通过或显式跳过后，把 change 产物提交到 change 分支（Cyc
 - 描述当前行为和目标行为。
 - 明确输入、输出、状态、错误和兼容性语义。
 - 列出需要修改、保持和明确禁止修改的责任边界。
+- 行为或职责边界变化时，写明受影响的模块条目及边界变化，供收尾同步。
 - 记录需要写明前提的选择：成立前提、备选方案和取舍理由。前提写明该选择依赖的目标、约束或事实；后续工作发现前提不成立时，既有选择不保留，新计划重新选择方案，执行中的 change 走 replan。选择及其前提随 change 归档。
 - design 推荐骨架：背景 / 目标与非目标 / 选择及前提 / 风险 / 回滚；结构随任务伸缩，不强制。
 - 按条件处理并发、数据迁移、安全、性能和多平台风险。
@@ -167,6 +168,7 @@ Scenario、Design、代码位置和 Iteration 分别由场景草图、design、T
 
 - 状态先写为 `draft`。
 - Cycle 范围、目标和背景。
+- 适用的 active M 工作流行为约束（编号与规则正文；没有写 None），使 Act 无需回读全局 M。
 - Investigation Facts：当前起点、Current-State Evidence（含代码与关键路径）。
 - Task Definitions（含变更范围和行为变化）、共享不变量、RTM、Acceptance 和 Verification。
 - Gate 2 结论、风险、`required` Evidence（如有）和后续任务边界。

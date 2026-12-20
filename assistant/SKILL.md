@@ -1,6 +1,6 @@
 ---
 name: assistant
-description: 只读恢复和查询项目的规则、状态、任务、变更、项目模型、参考、改进、Runbook、Issue 和分析文档。用于询问项目现状、已有依据、文档位置或应使用哪个项目 skill；不执行写入。
+description: 只读恢复和查询项目的规则、状态、任务、变更、项目模型、模块条目、参考、改进、Runbook、Issue 和分析文档。用于询问项目现状、已有依据、文档位置或应使用哪个项目 skill；不执行写入。
 ---
 
 # Assistant
@@ -16,7 +16,7 @@ description: 只读恢复和查询项目的规则、状态、任务、变更、�
 2. `.agents/docs/SNAPSHOT.md`
 3. `.agents/docs/tasks.md` 与 `.agents/docs/milestones/` 目录内容
 4. `ls .agents/changes/`（活跃 change）
-5. 与问题相关的 M/I 条目、references、changes、change 内 Evidence 或持久化产物；条目文件用 `ls` 列出、`grep` 取命中内容
+5. 与当前问题或阶段相关的 active M 条目、模块条目、I 条目、references、changes、change 内 Evidence 或持久化产物；条目文件用 `ls` 列出、`grep` 取命中内容
 
 文件不存在时报告缺失，不创建模板。
 
@@ -30,7 +30,9 @@ description: 只读恢复和查询项目的规则、状态、任务、变更、�
 
 - 已读取的文档。
 - 可供当前会话复用的具体事实及其来源；只有概括而缺少细节的内容不标记为可直接执行依据。
-- SNAPSHOT 中的当前项目描述。
+- SNAPSHOT 中的项目入口信息（项目身份、技术栈、支持的平台和交付形态）。
+- 与问题相关的模块条目及其行为边界。
+- 适用的 active M 工作流行为约束。
 - 工作状态或其他查询结果，并标明对应权威文档。
 - 活跃 change。
 - change 的当前逻辑 Iteration、最新 Cycle、后续 Iteration Plan 和剩余 tasks。

@@ -17,6 +17,7 @@ Plan 创建 Cycle 文件时使用本模板。每个 Cycle 文件位于 change �
 - Repair items: <仅 rework 写：T2-R1 等本地 repair item；initial 和 replan 省略本行>
 - Inherited scope: <继续有效的 requirement、task 和约束>
 - Excluded scope: <不属于当前 Iteration 的新需求、清理或其他工作>
+- Applicable M: <本 Cycle 必须遵守的 active M 编号与规则正文；没有则写 None>
 
 **Objective**
 
@@ -165,6 +166,6 @@ Task Definition 是 Act 的任务级执行依据，其 Targets、Current/Require
 - Plan 创建 Iteration 目录和 Cycle 文件；Iteration 目录使用 `<III-title>/`，Cycle 文件使用 `<CCC-title>.md`，两级编号都从 `000` 递增。
 - Plan 创建文件时把 `Plan Context` 状态设为 `draft`；Gate 2 全部通过或被用户明确跳过且计划获批后，最后改为 `ready`。未通过时保持 `draft`，不得交给 Act。
 - Plan 在 change `tasks.md` 中规划全部逻辑 Iteration，但只展开当前 Iteration 和当前 Cycle。
-- Plan Context 必须自包含 Act 所需的实现事实和执行依据，不以 Assistant、Explorer、Analysis 或前序 Cycle 的引用代替必要正文；引用可以保留证据来源，但 Act 不得被要求沿引用链回读。
+- Plan Context 必须自包含 Act 所需的实现事实和执行依据，不以 Assistant、Explorer、Analysis 或前序 Cycle 的引用代替必要正文；引用可以保留证据来源，但 Act 不得被要求沿引用链回读。适用的 active M 工作流行为约束写入 `Applicable M`，Act 以 Plan Context 为准，不要求回读 M 条目。
 
 Cycle 的状态迁移、覆盖与冻结、Review Result 最终结论与重入、rework 与 replan 边界，按 [iteration-planning.md](iteration-planning.md) 执行；阻塞恢复和 Experience Candidates 授权见 `act` 技能正文；Persisted Evidence 规则见 `act` 技能的 `references/evidence-format.md`。本文件不重复协议正文。

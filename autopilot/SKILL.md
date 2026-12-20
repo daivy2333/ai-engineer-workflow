@@ -15,7 +15,7 @@ goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指�
 
 ## 前置规则
 
-1. 按公共规则 › 读取顺序 复用体系上下文；读取顺序与 assistant 相同：`AGENTS.md` → SNAPSHOT → tasks → `.agents/changes/` 目录 → 相关产物。
+1. 按公共规则 › 读取顺序 复用体系上下文；读取顺序与 assistant 相同：`AGENTS.md` → SNAPSHOT → tasks → `.agents/changes/` 目录 → 相关 active M、模块条目和产物。
 2. 自身不写入任何文件，不创建交接产物或执行日志；所有写入由派发单元完成。worktree 目录的创建和删除，以及 agent 派发的临时 spec 文件，属于派发资源操作，不视为产物写入。对话中的实时汇报和最终汇总不构成写入。
 3. 派发结果只以产物状态字段判定：Cycle 的 Plan Context、Act Response、Review Result 与 Next Cycle/Iteration，milestone 条目的 Status，以及分析文档和 Runbook、Issue 文件是否存在；不以派发单元自述汇报代替。agent 派发的 `worker_done` 只作结束信号，仍需以产物状态判定。
 4. 只派发这些技能：explorer、milestone-planner、plan、act、docs-maintainer、experience-recorder，以及通用执行者。plan 和 act 按其必读引用装载 review 的清单；plan 在设计涉及用户可见界面时读取界面设计参考。archivist 和 compressor 永不派发。专家技能不是工作单元，不进入派发白名单；派发单元按各自技能规则进行只读专家咨询，不改变 autopilot 的依赖图、批次和状态判定。
@@ -90,7 +90,7 @@ goal 中没有命中公共规则 › 默认工作模式 所列四种情形的工
    - 每个 change 的派发使用该 change 的独立 worktree（仓库外 `<仓库>-changes/<change-name>`，检出 `changes/<change-name>` 分支）；同一 change 串行，不同 change 在各自 worktree 并行。worktree 在派发该 change 首个派发单元前创建（不存在时：分支不存在用 `worktree add -b`，分支已存在用 `worktree add`）；change 名称由派发指令给出，plan 使用该名称建档；最后一个 change 内派发单元（Plan Review）完成、收尾派发前移除；废弃时在清理前移除。
    - explorer、recorder、milestone-planner 写项目级产物，在主仓库工作区执行（plan › Cycle 协议）；产物文件互不相同时可并行。
    - 通用执行者（主分支直接执行）与 docs-maintainer 共用主分支工作区，全局串行执行。
-   - docs-maintainer 的写入（tasks、milestones、SNAPSHOT、M/R/I）合并到批次边界串行执行。
+   - docs-maintainer 的写入（tasks、milestones、SNAPSHOT、模块条目、M/R/I）合并到批次边界串行执行。
 3. 批次循环：读状态 → 派一批（不超过并发上限）→ 等整批完成 → 重读状态再派。不因批内局部结果中途加派。
 4. 派发后产物无变化视为无效派发，计入失败计数；agent 派发时，运行中的 worker 除外。全量验证等待仓库级锁期间，派发单元仍在运行，不计入无效派发。
 

@@ -1,6 +1,6 @@
 ---
 name: experience-recorder
-description: 根据已经发生且有证据的实施或运行过程，创建、更新或恢复 Runbook 和 Issue（缺陷记录）。用于 act 完成或阻塞后记录可重复操作、登记缺陷与故障事件，也用于根据外部日志、命令、时间线和既有产物独立维护工程经验；不预先探索、不实施、不修改 change 或项目记忆。
+description: 根据已经发生且有证据的实施或运行过程，创建、更新或恢复 Runbook 和 Issue（缺陷记录）。用于 act 完成或阻塞后记录可重复操作、登记缺陷与故障事件，也用于根据外部日志、命令、时间线和既有产物独立维护工程经验；不预先探索、不实施、不修改 change、模块条目或项目记忆。
 ---
 
 # Experience Recorder
@@ -108,7 +108,7 @@ Recorder 只记录来源能够支持的内容；外部长日志只引用位置�
 - 推断和未知项已标明。
 - 产物按格式文件的小节完整。
 - 路径与交叉引用有效。
-- 未修改产品代码、change、Evidence 或项目记忆。
+- 未修改产品代码、change、Evidence、模块条目或项目记忆。
 
 ## 输出
 
@@ -124,6 +124,6 @@ Recorder 只记录来源能够支持的内容；外部长日志只引用位置�
 - 根据计划或猜测创建 Runbook。
 - 把未确认根因写成事实。
 - 修改 Act Response、Plan Review、change tasks 或 Evidence。
-- 创建、修改或归档 M、I、tasks、SNAPSHOT 或 change。
+- 创建、修改或归档 M、I、tasks、SNAPSHOT、模块条目或 change。
 - 自动归档产物。
 - 调用 Compressor 改写 Runbook 或 Issue。

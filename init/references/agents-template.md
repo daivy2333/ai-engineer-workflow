@@ -1,6 +1,6 @@
 # AGENTS.md 模板
 
-此模板生成项目公共规范。模板只保留默认模式下必须始终成立的内容：上下文怎么读，工作走哪条路径，信息写到哪，以及编码、验证和停止的底线。只在 plan-act 流程或某个技能内部使用的细则放在该技能的 `references/`，由技能的必读引用按需加载。当前项目描述写入 SNAPSHOT，工作状态写入 milestone 条目、tasks 或 change。
+此模板生成项目公共规范。模板只保留默认模式下必须始终成立的内容：上下文怎么读，工作走哪条路径，信息写到哪，以及编码、验证和停止的底线。只在 plan-act 流程或某个技能内部使用的细则放在该技能的 `references/`，由技能的必读引用按需加载。项目入口信息写入 SNAPSHOT，模块职责与行为边界写入模块条目，工作流行为约束写入 M，工作状态写入 milestone 条目、tasks 或 change。
 
 ## 模板目录
 
@@ -25,12 +25,13 @@
 
 | 内容 | 路径 | 写入者 |
 |---|---|---|
-| 公共规则 | `AGENTS.md` | 人工或 `init` |
-| 当前项目描述 | `.agents/docs/SNAPSHOT.md` | `docs-maintainer` |
+| 公共规则 | `AGENTS.md` | `init`（按模板生成或刷新） |
+| 项目入口信息 | `.agents/docs/SNAPSHOT.md` | `docs-maintainer` |
+| 模块条目 | `.agents/docs/modules/MODxx-<topic>.md` | `docs-maintainer`（收尾同步）、直接执行 |
 | Milestone 条目 | `.agents/docs/milestones/MSxx-<topic>.md` | `milestone-planner` |
 | 路线叙述与依赖图 | `.agents/docs/tasks.md` | `milestone-planner` |
 | 路线与项目状态 | `.agents/docs/tasks.md` 与 milestone 条目的 Status | `docs-maintainer` |
-| 项目模型 | `.agents/memory/project-model/Mxx-<topic>.md` | `docs-maintainer` |
+| 工作流行为约束 | `.agents/memory/project-model/Mxx-<topic>.md` | `docs-maintainer` |
 | 参考（外部指针） | `.agents/memory/references.md` | `docs-maintainer` |
 | 改进 | `.agents/memory/improvements/Ixx-<topic>.md` | `docs-maintainer` |
 | 活跃变更 | `.agents/changes/` | plan、act |
@@ -41,13 +42,14 @@
 
 ## 检索
 
-- 用 `ls` 取目录内容：`ls .agents/changes/` 取活跃 change，`ls .agents/docs/milestones/` 取里程碑，`ls .agents/memory/project-model/ .agents/memory/improvements/` 取 M 和 I，`ls .agents/analysis/ .agents/runbooks/ .agents/issues/` 取产物。
+- 用 `ls` 取目录内容：`ls .agents/changes/` 取活跃 change，`ls .agents/docs/milestones/` 取里程碑，`ls .agents/docs/modules/` 取模块条目，`ls .agents/memory/project-model/ .agents/memory/improvements/` 取 M 和 I，`ls .agents/analysis/ .agents/runbooks/ .agents/issues/` 取产物。
 - 按主题和状态用 `grep`：条目文件以字段行开头，例如 `grep -l 'Status: active' .agents/docs/milestones/*.md`、`grep -rl '<关键词>' .agents/memory/`。
 - 规则引用：`公共规则 › 小节` 指本文件；`技能 › 规则名` 指该技能 `references/` 里的文件，对应关系列在使用它的技能的必读引用里。
 
 ## 读取顺序
 
-- 新会话：assistant 读取 AGENTS.md → SNAPSHOT → tasks 与 milestones → active changes，并按问题补充相关 M/I、references 和持久化产物。
+- 新会话：assistant 读取 AGENTS.md → SNAPSHOT → tasks 与 milestones → active changes，并按问题补充相关模块条目、M/I、references 和持久化产物。
+- 每个阶段或 skill 开始前，按当前 skill、阶段或场景读取适用的 active M 工作流行为约束；M 覆盖本项目中的默认工作流行为，与当前用户明确指令冲突时以用户指令为准，多条 active M 冲突时询问用户。
 - 当前会话中来源明确、细节仍可用且读取后未变化的信息直接复用；Skill 切换本身不触发重复读取。
 - 后续 Skill 只补读当前任务缺失的信息和实际操作对象。只有概括而缺少所需细节、来源可能变化或需要新的运行证据时，才重新读取对应权威来源。
 - Assistant 只恢复体系文档上下文，不替代 Explorer 的代码调查、Plan 的实现调查或各 Skill 对实际操作对象的检查。
@@ -59,6 +61,7 @@
 - 默认直接执行：不建 change、不开分支，在主分支完成并提交；用户请求即为授权。测试不通过不提交。
 - 代码改动提交前，对照公共规则 › 行为约束 逐个改动块自查。
 - 新增或改变行为时，编码前列出正常路径、异常路径和边界场景，再建先行测试。
+- 改变模块职责或对外行为边界时，同步创建或更新 `.agents/docs/modules/MODxx-<topic>.md`（模板见 `init` 技能的 `references/memory-templates.md`）；只调整实现、未改变行为边界时不动模块条目。
 - 进入 plan-act 流程（建 change、开分支）只有两种来源：用户明确要求，或命中下列四种需要用户确认的情形后，向用户说明并得其确认。
   - 不可逆，或涉及数据迁移。
   - 触及跨模块公共面，如数据格式、编码，或并发与生命周期原语。
@@ -94,7 +97,7 @@
 | 技术代码评审与质量/安全审查 | `review` |
 | 界面设计 | `plan`（设计阶段读取界面设计参考） |
 | 创建、更新或恢复 Runbook、Issue | `experience-recorder` |
-| 更新状态、项目记忆，同步指定 change 结果，或收尾 change | `docs-maintainer` |
+| 更新状态、项目记忆、模块条目，同步指定 change 结果，或收尾 change | `docs-maintainer` |
 | 宏观或微观探索 | `explorer` |
 | goal 式指令，要求自动推进工作流 | `autopilot` |
 | 原地压缩表达 | `compressor` |
@@ -106,13 +109,16 @@
 
 ## 信息路由
 
-- SNAPSHOT 只描述项目现在是什么：项目身份、组成、支持范围和仓库结构。
-- SNAPSHOT 不保存工作状态、操作流程、约束、原因或历史记录，也不复制其他文档的内容概要（如任务列表、条目摘要）；此类信息只在各自权威文档，SNAPSHOT 最多留链接。
-- 其他文档只引用 SNAPSHOT，不复制当前项目描述。
+- 公共规则只在 `AGENTS.md`，由 `init` 按最新模板生成或刷新；其他流程不写入 `AGENTS.md`。
+- SNAPSHOT 只保存项目入口信息，只含项目身份、技术栈及版本、支持的平台和交付形态三个固定小节；模板与限制见 `init` 技能的 `references/memory-templates.md`。
+- SNAPSHOT 不保存模块、目录、功能清单、工作状态、操作流程、工作流约束、原因或历史记录，不复制其他文档的内容概要，不记录仓库现场。
+- 模块职责、路径与对外行为边界写模块条目，编号 `MODxx`，路径 `.agents/docs/modules/MODxx-<topic>.md`；一条目一模块，只写当前行为边界，不写实现细节、需求场景、接口 schema、测试结果或变更历史。
+- 产品能力、使用说明和示例写 README 或对应产品文档；模块内部实现和调查结论留在代码、design 或 analysis。
+- 工作流行为约束写 project-model 的条目文件，编号 `Mxx`：用户发布、覆盖或补充本项目工作流行为的规则，不保存选择历史、工程约束或产品行为描述；速查路径和路径表属 R，不设 M。
+- 其他文档只引用 SNAPSHOT 或模块条目，不复制其正文。
 - 项目路线、稳定结果和阶段边界写 milestones 的单条目文件，编号 `MSxx`，路线叙述与依赖图写 tasks；完成叙事只写对应 `MSxx` 的 Status 一处，不设文件级汇总段。
 - tasks 的进行中、待办和阻塞由 milestone 条目的 Status 与活跃 change 表达，不设独立状态段。
 - 已承诺工作写 milestone 条目或 change。
-- 项目规范写 project-model 的条目文件，编号 `Mxx`：用户发布、约束 agent 在本项目工作方式与倾向的规则，不保存选择历史或产品行为描述；速查路径和路径表属 R，不设 M。
 - 选择及其成立前提写 change 的 `design.md`，随 change 归档。
 - 目录树之外的外部指针写 references，编号 `Rxx`；项目内产物不登记 R。
 - 用户提供且未承诺的方向写 improvements 的条目文件，编号 `Ixx`。
@@ -120,7 +126,7 @@
 - 实施或探索中发现的实质缺陷由 Recorder 登记为 Issue。缺陷状态与处置的权威在 issues/，调查正文留在 analysis 和 change 产物，不复制。
 - 详细调查、实验和评估写 analysis；计划外的已验证结论也保留在 analysis。
 - Cycle 的持久化日志和数据按 Iteration/Cycle 层级写入 change 内 Evidence；普通验证结果写 Act Response。
-- 固定模板文档（M/I/R/MS、SNAPSHOT、tasks、Cycle、Runbook、Issue、analysis）只使用各自模板定义的小节和字段；design、proposal 等伸缩型文档按对应技能定义的结构展开。信息在固定模板里没有位置时，改放到对应的文档类型；确实需要新位置时先改模板，不临时加小节。
+- 固定模板文档（M/I/R/MS、MOD、SNAPSHOT、tasks、Cycle、Runbook、Issue、analysis）只使用各自模板定义的小节和字段；design、proposal 等伸缩型文档按对应技能定义的结构展开。信息在固定模板里没有位置时，改放到对应的文档类型；确实需要新位置时先改模板，不临时加小节。
 - 一项信息只有一个权威位置。其他文档使用编号或路径引用，不复制正文。
 - Analysis、Iteration、Cycle、Act Response、Evidence 与 Issue 可以保留采集时的 revision、环境和命令。这些字段属于历史现场，不是当前项目描述。
 

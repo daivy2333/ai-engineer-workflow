@@ -19,14 +19,14 @@ description: 清理项目条目、无法正常收尾的 change 和持久化产�
 - `compressor`：活跃文档原地压缩。
 - `archivist`：生命周期判断、归档、arc 墓碑和状态确认。
 
-Archivist 不日常维护 tasks、SNAPSHOT 或 M/I 条目。
+Archivist 不日常维护 tasks、SNAPSHOT、模块条目或 M/I 条目。
 
 ## 不可违反的约束
 
 1. 用户确认前不删除或归档。
 2. 逐条判断，不按整份文件粗略处理。
 3. 归档前扫描交叉引用。
-4. `AGENTS.md` 永不自动归档，只能建议审查。
+4. `AGENTS.md` 由 `init` 按最新模板生成或刷新；Archivist 永不修改或自动归档，只能建议审查。
 5. 进行中任务永不归档。
 6. 无法满足 Maintainer 正常收尾条件的 change 经用户确认后归档：先移除该 change 的 worktree；分支仍在时先在主分支取回 change 目录文档（`git checkout <branch> -- .agents/changes/<name>`），再删除该分支，内容留在 git 历史中；正常完成的 change 交给 Maintainer 收尾。代码不进入主分支，提交由用户完成。
 7. 活跃文档的表达压缩交给 compressor。
@@ -38,7 +38,7 @@ Archivist 不日常维护 tasks、SNAPSHOT 或 M/I 条目。
 
 体系上下文按公共规则 › 读取顺序 复用。先读取用户指定目标和判断所需的文档，再按搜索命中补读相关内容：
 
-- `.agents/memory/project-model/`、`.agents/memory/improvements/` 的条目文件，`.agents/memory/references.md`，`.agents/docs/SNAPSHOT.md`、`.agents/docs/tasks.md` 与 `.agents/docs/milestones/`
+- `.agents/memory/project-model/`、`.agents/memory/improvements/` 的条目文件，`.agents/memory/references.md`，`.agents/docs/SNAPSHOT.md`、`.agents/docs/tasks.md`、`.agents/docs/milestones/` 与 `.agents/docs/modules/`
 - 目标 analysis、runbook、issue 文件
 - 与目标有关的活跃 change 和 `.agents/changes/` 目录内容
 
@@ -48,7 +48,7 @@ Assistant 的既有上下文可以缩小候选范围，但不能代替归档前�
 
 按编号和结构识别条目：
 
-- `Mxx/Rxx/Ixx/MSxx`
+- `Mxx/Rxx/Ixx/MSxx/MODxx`
 - 条目文件的字段行。
 - references 和 tasks 的表格行、段落。
 - checkbox 任务。
@@ -124,7 +124,7 @@ git 操作限定为只读命令（`rev-parse`、`diff`、`show`）、废弃 chan
 
 ## 恢复
 
-M/I/MS 条目、tasks 段落、references 行和 Analysis 的恢复请求交给 `docs-maintainer`。Runbook 和 Issue 的正文恢复交给 `experience-recorder`。
+M/I/MS/MOD 条目、tasks 段落、references 行和 Analysis 的恢复请求交给 `docs-maintainer`。Runbook 和 Issue 的正文恢复交给 `experience-recorder`。
 
 - 条目文件：`git log --diff-filter=D --oneline -- <原路径>` 定位删除提交，`git show <提交>:<原路径>` 取回，按原路径和原编号写回，检查同名冲突。
 - 文件内条目：从 `<!-- arc:` 墓碑 hash 取回内容，按原位插回，删除墓碑行。
@@ -133,7 +133,7 @@ M/I/MS 条目、tasks 段落、references 行和 Analysis 的恢复请求交给 
 
 - 未确认就执行。
 - 归档进行中任务。
-- 自动改写或归档 `AGENTS.md`。
+- 改写或归档 `AGENTS.md`。
 - 手工移动 change 目录。
 - 把 Analysis、Runbook 或 Issue 放进 change。
 - 脱离所属 change 单独归档 Evidence。
