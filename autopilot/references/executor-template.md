@@ -33,6 +33,9 @@ Goal 原文：<goal 原文>
    读取 review 技能的清单并跑完整清单；需要深度安全审查时咨询 code-review 专家。
 10. 完成后报告：修改文件（含模块条目）、验证命令与实际结果、未解决问题；缺陷修复另附复现测试位置和同类排查结论，
     供 Issue 关闭指针引用。
+11. 任一回合结束，包括等待后台验证或重负载批次、等待完成通知的等待态，必须显式发送完成信号：
+    orca orchestration send --from <terminal_handle> --type worker_done --subject "<短状态>" --body "<一句话状态>" --task-id <task_id> --dispatch-id <dispatch_id> --outcome <succeeded|failed>
+    缺任务或派发标识会被 Orca 拒收；不得以结束回合等待下一个请求代替完成信号；完成信号只表示回合收尾，不构成 Gate、状态或产物判定依据。
 ```
 
 ## 完成判定

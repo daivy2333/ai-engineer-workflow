@@ -26,7 +26,7 @@ goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指�
 
 流程监察只审查调度计划和请求是否符合 AGENTS.md、active M 与 autopilot 流程规则；不参与项目设计、分析、实现或测试，不读代码和 diff，只给出规范意见。详细角色约束和临时文件协议见 [references/process-inspector.md](references/process-inspector.md)。
 
-- **启动与生命周期**：goal 开始时由调度者通过 Orca 启动一个监察 worker（`--keep-open`，默认 `--agent pi`、`--worktree current`）；支持常驻时保持到本次 goal 完成或安全终止，结束时按 Orca `worker-teardown` 释放。当前 Orca 不支持常驻时，退化为每次审查/同意请求启动一次性 worker，仍使用同一临时文件协议；worker 已关闭时可按 Orca 规则用 `send` 重新打开会话。
+- **启动与生命周期**：goal 开始时由调度者通过 Orca 启动一个监察 worker（`--keep-open`，默认 `--agent pi`、`--worktree current`）；支持常驻时保持到本次 goal 完成或安全终止，结束时按 Orca `worker-release` 释放（仍在运行用 `worker-stop`，无法确认停止用 `worker-abandon`）。当前 Orca 不支持常驻时，退化为每次审查/同意请求启动一次性 worker，仍使用同一临时文件协议；worker 已关闭时可按 Orca 规则用 `send` 重新打开会话。
 - **初步调度计划**：调度者为每个涉及的 change 生成初步调度计划，写入项目和工作区之外的临时文件，经 Orca 通知监察者。计划包含目标与授权范围、计划调度的技能单元、依赖和并行批次、change worktree/分支、Gate 顺序、预计高成本操作、适用 active M（含验证政策）和预期产物路径。监察者读取流程规则、active M、计划和必要的少量持久化状态（不读代码），只判断是否存在规范违背，给出“符合/需调整及依据”意见；调度者收到意见后先调整不合规项，再开始该 change 的派发。
 - **高成本操作前置同意**：下一步派发涉及全量测试/构建/打包/端到端/全量 Lean、change 收尾合并主分支/删除分支、重大/不可逆/跨模块公共面或超出已报告计划的调度时，调度者须先提交具体请求（操作、所属 task/Cycle、预算依据、当前 Gate 状态、锁与等待安排、预期结果位置），取得监察明确同意后才能派发。调整后重新确认。全量验证次数上限按适用 active M（默认 `verification-policy`）执行：autopilot 单次 goal 运行所有 change 合计最多一次全量；第二次须停止并请求用户明确批准，监察不能自动批准超过上限的请求。
 - **审查边界**：监察只关注是否符合规范，不评价任务拆分、调度分配是否最优、批次先后偏好（除非违反硬规则）、技术设计、实现质量或测试充分性；这些属于调度者、plan、act 和 review。调整以最小合规修正为限。
@@ -53,7 +53,7 @@ goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指�
 
 ## 派发
 
-默认派发子代理。实施类单元（act、通用执行者）使用 agent 派发；非实施类单元在用户明确要求 agent 派发时改用 agent 派发。流程监察始终使用 Orca 常驻 worker（默认 `pi`），不受默认子代理规则影响。agent 派发读取 [references/agent-dispatch.md](references/agent-dispatch.md)，只替换派发动作；四要素、白名单、授权、状态路由和并行规则不变。
+默认派发子代理。实施类单元（act、通用执行者）使用 agent 派发；非实施类单元在用户明确要求 agent 派发时改用 agent 派发。流程监察始终使用 Orca 常驻 worker（默认 `pi`），不受默认子代理规则影响。agent 派发读取 [references/agent-dispatch.md](references/agent-dispatch.md)，只替换派发动作；四要素、白名单、授权、状态路由和并行规则不变。每个 Orca worker 的 spec 必须写入完成信号约定，见该文件的“双向通信与结果”。
 
 每个派发单元是全新上下文，派发指令固定包含四要素：
 
