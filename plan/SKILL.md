@@ -20,14 +20,14 @@ description: 为新功能、Bug 修复或重构完成需求与 BDD、方案选�
 ## 前置规则
 
 1. 按公共规则 › 读取顺序 复用体系上下文，只补读当前模式缺失的体系文档；独立调用时按需建立。
-2. 新计划先消费当前会话中的 Explorer 结论、相关 Analysis、模块条目，以及后继 Iteration 对应的前一 Iteration 最终 Act Response 和 accepted Review；检查捕获 revision、工作区变化、适用范围和未知项，只补查缺失或失效的实现事实。没有可沿用的输入时由 Plan 完成所需调查。
+2. 新计划先消费当前会话中的 Explorer 结论、相关 Analysis、模块条目，以及后继 Iteration 对应的前一 Iteration 最终 Act Response 和 accepted Review；检查捕获 revision、工作区变化、适用范围和未知项，只补查缺失或失效的实现事实。没有可沿用的输入时由 Plan 完成所需调查。已完成或归档 change 的 proposal、design、tasks、Cycle、Review 只作历史记录和解释，不作为新计划的输入约束、前提或执行依据；新计划只基于当前需求、当前代码/测试实际、active M 和模块当前行为边界。引用历史产物时须用当前代码和需求重新核实，不复制为其前提或 Preserve。
 3. Review 模式只读取当前 Cycle、实际代码、diff、Act Response 和要求的 Evidence；发现涉及体系约束时才补读对应权威文档，不执行新计划模式的全量恢复。
 4. 若项目缺少 `AGENTS.md` 或 `.agents/` 结构，先使用 `init`。
 5. 使用当前环境的任务追踪能力记录 Phase、Gate 和跳过项。
 6. change 用目录与文件表达：创建目录、写文件即完成 change 创建和检查，结构检查由本技能的步骤与自检项执行。
 7. 不因任务小而裁剪用户需求；篇幅随任务伸缩，不取消需求扫描、完整性检查或变更追踪。
 8. Skill 完成不构成下一阶段授权（公共规则 › 路由）。输出交接信息后终止，等待用户决定。
-9. 用户或派发指令要求把新需求或已登记 Issue 并入活跃 change 时：更新 proposal、design 与 change `tasks.md` 的未完成 Iteration Plan，为并入工作建立 requirement 映射并规划新 Iteration；当前 Cycle 与已交接 Cycle 不改写，新 Iteration 按依赖顺序展开并通过 Gate 2。
+9. 用户或派发指令要求把新需求或已登记 Issue 并入活跃 change 时：更新 proposal、design 与 change `tasks.md` 的未完成 Iteration Plan，为并入工作建立 requirement 映射并规划新 Iteration；当前 Cycle 与已交接 Cycle 不改写，新 Iteration 按依赖顺序展开并通过 Gate 2。需求变更时重新核对受影响 design 选择的成立前提；前提不再成立或不再符合当前需求的选择重新评估，不默认继承旧选择。
 
 ## Phase 1：CLARIFY
 
@@ -78,10 +78,10 @@ Gate 1 通过或显式跳过后，把 change 产物提交到 change 分支（Cyc
 - 存在 Lean 验证时，`formal/README.md` 中的目标映射、契约、假设、实现对齐和验证命令。
 - 追踪动态调用边，记录状态所有权，检查取消、超时和资源生命周期。
 - 读取适用的 active M 工作流行为约束、相关模块条目（以实际代码核实）和 I 条目；检查 references 外部指针、活跃 change 和兼容性约束。
-- 修复已登记 Issue 时，调查包含同类排查（公共规则 › 缺陷）：按根因模式检索全部出现点并逐个判定，结论记入 Current-State Evidence。
+- 修复已登记 Issue 时，按适用 active M（默认 `defect-policy`）执行同类排查：按根因模式检索全部出现点并逐个判定，结论记入 Current-State Evidence。
 - 列出影响实现的未知项；只有实质未知项才阻塞（公共规则 › 实质问题）。
 
-已有验证结果按公共规则 › 验证 沿用，只在缺少可沿用的结论时运行变更前验证，并记录命令与实际结果。
+已有验证结果按适用 active M（默认 `verification-policy`）和公共规则 › 验证 沿用，只在缺少可沿用的结论时运行变更前验证，并记录命令与实际结果。
 
 不得无条件重复 Explorer 已完成且仍有效的调用链或影响面调查。调查深度以支持本次修改为限；计划不得把定位必要调用者、判断实质影响范围、选择测试策略或决定接口语义留给 Act。
 
@@ -101,13 +101,13 @@ Gate 1 通过或显式跳过后，把 change 产物提交到 change 分支（Cyc
 - 明确输入、输出、状态、错误和兼容性语义。
 - 列出需要修改、保持和明确禁止修改的责任边界。
 - 行为或职责边界变化时，写明受影响的模块条目及边界变化，供收尾同步。
-- 记录需要写明前提的选择：成立前提、备选方案和取舍理由。前提写明该选择依赖的目标、约束或事实；后续工作发现前提不成立时，既有选择不保留，新计划重新选择方案，执行中的 change 走 replan。选择及其前提随 change 归档。
+- 记录需要写明前提的选择：成立前提、备选方案和取舍理由。前提写明该选择依赖的目标、约束或事实，且只对当前 change 有效；需求变更或新需求并入时重新核对受影响选择的前提，前提不成立时既有选择不保留，新计划重新选择方案，执行中的 change 走 replan。已完成或归档 change 的选择和前提只作历史记录，不继承为新计划前提。选择及其前提随 change 归档。
 - design 推荐骨架：背景 / 目标与非目标 / 选择及前提 / 风险 / 回滚；结构随任务伸缩，不强制。
 - 按条件处理并发、数据迁移、安全、性能和多平台风险。
 - 接口、数据、测试策略、Lean 形式化建模或高风险领域需要领域判断时，按专家咨询规则咨询对应专家；专家结论作为设计输入，采纳的选择和依据写入 design。
 - 新增或修改用户可见界面时，按界面设计参考出方案；视觉、动效、可访问性、Web 性能和框架细节按专家咨询规则咨询 `frontend` 专家。界面方案作为 design 的一部分，经用户确认后再拆任务。
 - 给出实现顺序及其依赖原因。
-- 验证设计直接观察目标状态、输出或错误结果，逐 scenario 选择最简直接判定（公共规则 › 验证），不建立身份证明机制或判定层（公共规则 › 行为约束）。
+- 验证设计直接观察目标状态、输出或错误结果，逐 scenario 选择最简直接判定（公共规则 › 验证与适用 active M，默认 `verification-policy`），不建立身份证明机制或判定层（公共规则 › 行为约束）。
 - 需要 Lean 形式化验证时，写明模块契约、定理范围、假设、实现对齐方式、受影响 Lean 目标和验证命令；没有形式化义务时写明 `None`。
 
 影响接口或错误语义的选择不得留作 TBD。非实质选择可留给 Act；无法通过只读调查解决的实质问题才阻塞 Gate 2 并请求用户决定。
@@ -204,7 +204,7 @@ Gate 2 全部 `PASS`，或用户明确承担全部 `SKIPPED` 项的风险并批�
 1. 读取 `reported` 或 `blocked` Cycle 的 `Plan Context` 和 `Act Response`，确认其所属逻辑 Iteration 和 `Review Result` 仍为 `pending`。若中断前已写入后继 Cycle 或 Iteration，先验证并复用，不重复创建。
 2. 独立阅读实际代码和 diff，diff 以 change 分支的 merge-base 到 HEAD 为界，核对 Act Response、自检和计划要求的 Evidence。
 3. 按 review › 清单 的完整评审执行，覆盖 Gate 3 留下的命名、死代码、局部结构等表面检查。
-4. Act 已报告且覆盖范围未失效的验证结论直接沿用并注明来源，Plan 只补跑 Act 未覆盖的检查；出现重查情形时重跑（公共规则 › 验证、act › 验证规则），并把差异记入 Findings。Act 的自检只作为输入，不得代替 Plan 对代码和 Acceptance 的独立检查。
+4. Act 已报告且覆盖范围未失效的验证结论直接沿用并注明来源，Plan 只补跑 Act 未覆盖的检查；出现重查情形时按适用 active M（默认 `verification-policy`）和 act › 验证规则重跑，并把差异记入 Findings。Act 的自检只作为输入，不得代替 Plan 对代码和 Acceptance 的独立检查。
 5. 状态为 `blocked` 时，已完成且验证结论未失效的任务直接沿用；审查集中在阻塞交接、部分实现、工作区状态和按需存在的 BLOCKED Evidence。
 6. `required` 时检查 `evidence/<iteration>/<cycle>/README.md` 和所列文件；`none` 时不得仅因 Evidence 目录不存在提出问题。
 7. 在 Findings 记录偏差原因：Plan 遗漏、Plan 错误、Act 偏离、现状变化或新证据。

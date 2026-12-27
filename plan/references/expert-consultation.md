@@ -2,25 +2,26 @@
 
 专家是对项目和工作区只读的技术顾问，不是工作流角色。专家只返回建议；调用方负责核实建议、做决定，并把采纳的结论和理由写入自己的现有产物。咨询不新增 Gate、状态或中间产物。
 
-## 默认映射
+## 统一专家技能与默认映射
 
-专家技能由环境按技能名称解析，不写绝对路径。默认 agent 全部为 `omp`：
+专家统一存放在用户级 `expert` 技能中：`expert/SKILL.md` 是只读路由壳，各专家正文在 `references/<key>/SKILL.md`。默认 agent 全部为 `omp`：
 
-| 专家键 | 默认技能 | 默认 agent | 适用范围 |
+| 专家键 | reference | 默认 agent | 适用范围 |
 |---|---|---|---|
-| `backend` | `backend` | `omp` | API 契约、Fastify、Prisma、Postgres |
-| `frontend` | `frontend` | `omp` | 视觉与交互、动效、Web 质量与可访问性、React 组合和性能 |
-| `testing` | `testing` | `omp` | 测试设计、mock 边界、property-based testing、Playwright、flaky 调试 |
-| `lean` | `lean` | `omp` | 模块级形式化验证、Lean 模型与契约、定理证明、Lake 构建和证明审查 |
-| `code-review` | `code-review` | `omp` | 深度代码评审、误报确认、影响面分析、安全/性能清单、严格可维护性审查 |
-| `comments` | `comments` | `omp` | 注释、docstring、语言风格 |
-| `slop` | `slop` | `omp` | 已有文稿的 AI 模式检测/重写、diff 代码 slop 清理 |
+| `backend` | `references/backend/SKILL.md` | `omp` | API 契约、Fastify、Prisma、Postgres |
+| `frontend` | `references/frontend/SKILL.md` | `omp` | 视觉与交互、动效、Web 质量与可访问性、React 组合和性能 |
+| `testing` | `references/testing/SKILL.md` | `omp` | 测试设计、mock 边界、property-based testing、Playwright、flaky 调试 |
+| `lean` | `references/lean/SKILL.md` | `omp` | 模块级形式化验证、Lean 模型与契约、定理证明、Lake 构建和证明审查 |
+| `code-review` | `references/code-review/SKILL.md` | `omp` | 深度代码评审、误报确认、影响面分析、安全/性能清单、严格可维护性审查 |
+| `language` | `references/language/SKILL.md` | `omp` | 统一语言管理：输出与文档规范、代码注释与语言风格、AI 写作模式与 diff 代码 slop 清理 |
+
+原 `betteroutput`、`comments`、`slop` 已合并为 `language` reference；输出规范不再由 assistant 默认读取，只在按需咨询语言专家时使用。
 
 ## M 条目覆盖
 
 项目可以用 `.agents/memory/project-model/` 中 `状态` 为 `active` 的 M 条目覆盖或新增映射；映射写在 M 的现有自由文本字段中，不规定机器语法，不为专家映射新增字段或模板。
 
-- M 条目可以指定专家使用的技能和 agent，也可以新增专家及其咨询条件。新增专家的使用条件写在现有 `范围` 或 `规则` 中。
+- M 条目可以指定专家键使用的 reference 路径和 agent，也可以新增专家键及其 reference 与咨询条件。新增专家的使用条件写在现有 `范围` 或 `规则` 中；引用必须指向统一 `expert` 技能下的 reference 或明确可用的技能路径。
 - M 与默认表冲突时，M 优先；没有相关 M 条目时使用默认表。
 - 同一专家存在多个冲突的 active M 条目，或表述无法确定时，不自行猜测，按公共规则询问用户。
 - M 条目只改变咨询目标，不改变只读约束、输出要求和调用方责任。
@@ -46,13 +47,13 @@
 
 专家 spec 固定包含以下内容：
 
-1. 装载：读取项目 `AGENTS.md`、指定专家的 `SKILL.md` 及其必读引用。
+1. 装载：读取项目 `AGENTS.md`、统一 `expert` 技能的 `SKILL.md`、指定专家的 reference（`references/<key>/SKILL.md`）及其必读引用。
 2. 角色约束：对项目和 worktree 只读；唯一允许的写入是本次派发指定的临时报告文件，不写项目文件、不提交、不改产物、不批准 Gate、不调用其他技能、专家或外部复核 agent，不派发第二意见流程，不直接向用户提问，不推进流程。
 3. 问题与决策：要回答的问题，以及答案影响哪个设计、测试、评审或实现选择。
 4. 上下文：worktree、revision、相关路径/符号/diff、需求或计划摘录、不变量、Non-goals 和调用方已有假设。
 5. 输出：完整报告写入指定的临时报告文件，包含结论、依据（路径、符号或命令）、备选方案、风险、验证方法、未知项和假设；对话只回传完成确认。
 
-传专家技能名称和本次问题，不粘贴整个技能正文；专家自行读取当前 worktree 中的相关文件。
+传专家键和本次问题，不粘贴整个技能正文；专家自行读取统一 `expert` 技能、对应 reference 和当前 worktree 中的相关文件。
 
 ## 结果处理
 

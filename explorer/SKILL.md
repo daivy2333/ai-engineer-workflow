@@ -23,7 +23,7 @@ description: 深度阅读整个项目、模块、调用链或子系统，按宏�
 1. 按公共规则 › 读取顺序 复用体系上下文，读取与目标相关的模块条目和适用的 active M，只补读目标所需的缺失内容；模块条目与代码不一致时以代码为事实并在报告中指出。
 2. 检查 `.agents/analysis/` 是否已有同主题文档。
 3. 检查活跃 change。
-4. 调查涉及实施结论时，读取相关 Iteration、Cycle、Act Response 和已有 Evidence。
+4. 调查涉及实施结论时，读取相关 Iteration、Cycle、Act Response 和已有 Evidence；已完成或归档 change 的 design/历史产物只作解释和溯源，不作为当前约束或设计前提。
 5. 明确目标、范围和 3-8 个需要回答的问题。
 6. 调查需要跨领域判断时，按 `plan` 技能的 `references/expert-consultation.md` 咨询专家；专家建议只用于确定调查问题，代码事实仍自行验证。
 

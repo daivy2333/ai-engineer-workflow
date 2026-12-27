@@ -1,6 +1,6 @@
 ---
 name: act
-description: 按已批准的计划和当前 Cycle 上下文执行 TDD、Gate 验证、任务自检、全量 diff Review，并记录实现反馈和工程经验候选。用于存在获批 change 和待执行 Cycle，且用户要求实现或验证本次执行时；不归档、不维护全局状态。
+description: 按已批准的计划和当前 Cycle 上下文执行先行测试、Gate 验证、任务自检、全量 diff Review，并记录实现反馈和工程经验候选。用于存在获批 change 和待执行 Cycle，且用户要求实现或验证本次执行时；不归档、不维护全局状态。
 ---
 
 # Act
@@ -34,7 +34,7 @@ Plan Review 明确要求当前 Cycle 修复时，Act 恢复当前 Cycle，只消
 `Plan Context: ready` 即执行授权。Act 不制定或复核计划，直接按 ready 的 Plan Context 建立先行测试并实施。对每个 task 或 repair item 执行：
 
 1. 标记任务进行中。
-2. 按 Task Definition 的 Test 建立先行测试（按任务类型观察 RED 或变更前 GREEN，公共规则 › TDD）；形式化验证先写定理陈述并确认未证明状态失败，再完成证明。
+2. 按 Task Definition 的 Test 和适用 active M（默认 `verification-policy`）的测试政策建立先行测试（按任务类型观察 RED 或变更前 GREEN）；形式化验证先写定理陈述并确认未证明状态失败，再完成证明。
 3. 遇到当前执行依据未覆盖的框架、工具或实现机制问题，按专家咨询规则咨询专家（Lean 模型或证明问题咨询 `lean` 专家）；建议不得改变当前 Task Definition、不变量或 Acceptance。
 4. 按 Task Definition 做满足当前任务的最小改动。
 5. 运行并验证 GREEN，必要时重构并保持 GREEN。
@@ -56,7 +56,7 @@ Plan Review 明确要求当前 Cycle 修复时，Act 恢复当前 Cycle，只消
 
 ## Gate 4：Verified Completion
 
-Gate 4 的判据：Task Definition 的 Test 和 Additional verification 全部满足，完成声明基于真实运行或沿用未失效结论（公共规则 › 验证）。
+Gate 4 的判据：Task Definition 的 Test 和 Additional verification 全部满足，完成声明基于真实运行或沿用未失效结论（公共规则 › 验证与适用 active M，默认 `verification-policy`）。
 
 任一验证失败或无法运行时，任务不得标记完成；可修复的回到 Phase 3 循环，其余按 Gate 5 处理。
 
@@ -89,16 +89,16 @@ Gate 数量、以后可能有用、便于审计、输出较长或 Plan 单纯写
 
 遇到以下情况停止当前路径并记录：
 
-- 缺失依赖：可按项目声明的方式本地补齐（lockfile、包管理器、项目文档步骤）时，先本地修复一次；补齐失败，或涉及系统状态、全局工具链、项目未声明的依赖时才阻塞。
+- 缺失依赖：按适用 active M（默认 `stop-policy`）处理；可按项目声明的方式本地补齐（lockfile、包管理器、项目文档步骤）时先补一次，补齐失败或涉及系统状态、全局工具链、项目未声明的依赖时阻塞。
 - 当前状态验证失败，完成定向排查后原因仍未知。
 - Task Definition 无法覆盖达到既有 Acceptance 所需的工作。
 - 实际代码与 Task Definition 存在实质冲突，或继续实施会构成实质问题。
 - 专家建议要求改变当前 Task Definition、不变量或 Acceptance。
 - `required` Evidence 不再满足白名单要求、必要性不成立或当前采集不到。
-- 同一验证点连续失败 3 次。
-- 同一问题连续修复 3 次仍未解决。
+- 达到适用 active M（默认 `stop-policy`）的同一验证点连续失败次数阈值。
+- 达到适用 active M（默认 `stop-policy`）的同一问题连续修复次数阈值。
 
-三次失败后按公共规则 › 停止条件 反思，不开始第四次同类尝试。
+达到阈值后按公共规则 › 停止条件和适用 active M（默认 `stop-policy`）反思，不开始下一次同类尝试。
 
 非实质差异不命中 Gate 5。Act 在执行依据范围内处理并记录，不建立阻塞交接。
 
@@ -134,7 +134,7 @@ blocked 的常规出路是 Plan Review（rework/replan）。仅当用户直接�
 1. 对照当前 Cycle 的 requirements、scenarios、Task Definitions、Invariants 和 Non-goals。
 2. 修复计划范围内的 Critical 和 Important 问题；对每项修复重跑受影响的 Gate 3 和 Gate 4，未受影响且覆盖范围未变化的验证结论引用上一轮 Response。
 3. 实质问题按 Gate 5 阻塞并返回 Plan；其他局部问题在执行依据范围内处理或记录。
-4. Cycle 级验证按公共规则 › 验证 和验证规则 执行：单元与受影响范围随时，高开销验证只按 Iteration Plan 记录的档位执行；全量或同等高开销验证先按验证规则获取仓库级锁，等待策略或无法加锁按 Gate 5 处理；覆盖未变化的既有结论直接沿用。
+4. Cycle 级验证按公共规则 › 验证、适用 active M（默认 `verification-policy`）和验证规则执行：默认受影响回归集，单元与受影响范围随时，高开销验证只按 Iteration Plan 记录的档位执行；全量或同等高开销验证遵守适用的次数上限和仓库级锁，等待策略或无法加锁按 Gate 5 处理；覆盖未变化的既有结论直接沿用。autopilot 流程中高成本验证在派发前由调度者取得流程监察同意。
 5. 按验证规则 › 结构自检 检查 change 结构。
 6. initial 或 replan Cycle 在 Act Response 中列出完成的 task；rework Cycle 列出完成的 repair item。不新增计划外 task，不维护独立的 Iteration 状态。
 7. 首次报告填写当前 Cycle 的 `Act Response`；当前 Cycle 修复后覆盖整个 Response，使其成为包含原实施和最新修复的完整当前状态，不追加逐轮历史：
@@ -154,7 +154,7 @@ blocked 的常规出路是 Plan Review（rework/replan）。仅当用户直接�
 Experience Candidates 只记录可能满足以下条件的实施经验：
 
 - Runbook：已经端到端验证成功，且可重复或风险较高的操作路径。
-- Issue：当前 change 范围外、有证据的实质缺陷（公共规则 › 缺陷）。
+- Issue：当前 change 范围外、有证据的实质缺陷（公共规则 › 缺陷与适用 active M，默认 `defect-policy`）。
 
 候选必须引用 Act Response 或 Evidence。普通测试失败、预期 RED、一次性命令和未验证建议不构成候选。Act 不创建持久化产物；用户可以随后调用 `experience-recorder`，或预先明确授权串联执行。
 

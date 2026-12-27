@@ -11,6 +11,7 @@ description: 初始化项目规则、状态文档、模块条目目录和项目�
 
 - 生成或刷新 `AGENTS.md` 前完整读取 [references/agents-template.md](references/agents-template.md)。
 - 创建项目文档骨架前完整读取 [references/memory-templates.md](references/memory-templates.md)。
+- 首次初始化生成默认 M 前完整读取 [references/default-m-policies.md](references/default-m-policies.md)。
 
 ## Phase 0：环境检查
 
@@ -34,8 +35,9 @@ description: 初始化项目规则、状态文档、模块条目目录和项目�
    - `.agents/docs/SNAPSHOT.md`：固定三节模板。
    - `.agents/docs/tasks.md`：固定四节骨架；候选池可选，不预填。
    - `.agents/memory/references.md`：以 `# References` 开头的空文档，不创建占位 R 条目。
-4. 不读取项目代码、README 或历史文档，不生成项目描述、M/I 条目或模块条目，不规划里程碑。
-5. 已有 M/I/R、里程碑、模块条目和 change 内容保留，不覆盖，不重新编号。
+4. 首次初始化（Phase 0 检测到 `.agents/` 与 `AGENTS.md` 均不存在）时，按 [references/default-m-policies.md](references/default-m-policies.md) 生成五个默认 M 条目，topic 固定为 `verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`；文件名 `<Mxx>-<topic>.md`，编号按现有文件名和 git 历史的最大编号递增，正文标题中的 `<Mxx>` 替换为分配编号，`状态` 写 `active`。生成后即为普通 M，不添加来源标记。项目已存在时不生成或补建默认 M。
+5. 不读取项目代码、README 或历史文档，不生成项目描述、用户自定义 M/I 条目或模块条目，不规划里程碑。
+6. 已有 M/I/R、里程碑、模块条目和 change 内容保留，不覆盖、不合并、不重新编号；用户修改、`disabled` 或删除的 M 条目不恢复。
 
 `.agents/analysis/`、`.agents/runbooks/` 和 `.agents/issues/` 是按需产物目录；没有内容时不创建占位文件。change 位于 `.agents/changes/<change>/`，Evidence 在 change 内按 Iteration/Cycle 分层并由 Act 按需创建；初始化时不创建占位目录。
 
@@ -48,23 +50,25 @@ Cycle 文件由 `plan` 按其技能内模板创建，`.agents/docs/` 下不设 t
 - `AGENTS.md` 为最新模板的完整生成结果，章节与模板目录一致，无旧项目内容残留。
 - `AGENTS.md` 不包含项目名称、技术栈、分支、路径现状或项目专属的构建、测试、部署命令。
 - 公共读取规则要求复用当前会话中来源明确且未变化的体系上下文，并明确 Assistant 不替代代码调查或实际操作对象检查。
-- 默认工作模式已生成：默认直接执行，需要用户确认的四种情形齐全；直接执行包含模块行为边界变化时同步模块条目的规则。
+- 默认工作模式已生成：默认直接执行；进入 plan-act 的两种来源、需确认情形和最小成本路径引用适用 active M（默认 `confirmation-policy`）；直接执行包含模块行为边界变化时同步模块条目的规则。
 - 路由表包含 `review`，界面设计指向 `plan`。
-- 行为约束包含专家咨询原则和直接执行限制，并指向可定位的专家咨询规则。
+- 行为约束包含只读专家咨询原则、统一 `expert` 引用和直接执行限制，并指向可定位的专家咨询规则。
 - `AGENTS.md` 里的规则引用都能定位：`公共规则 › 小节` 对应模板里的章节名。
 - 缺失时创建的 SNAPSHOT 只含项目身份、技术栈及版本、支持的平台和交付形态三节；已有文件未被覆盖。
 - 模块条目目录存在；初始化不生成模块条目占位文件。
 - 缺失时创建的 tasks 只含模板定义的固定小节；已有 tasks 未被覆盖；里程碑目录存在。
 - 固定模板文档只用模板定义的小节和字段；design、proposal 等伸缩型文档按对应技能定义的结构展开。
+- 首次初始化按 [references/default-m-policies.md](references/default-m-policies.md) 生成五个固定 topic 的默认 M 条目；已有项目不生成或补建，不覆盖已有条目或恢复用户 `disabled`/删除的条目；M 条目无默认/用户来源区分。
+- 可调工作流政策只写默认 M 或用户 M，不在 AGENTS 重复正文；`AGENTS.md` 只含角色职责、路由、产物权威、状态/授权语义和不可削弱的底线。
 - 活跃项目记忆使用 `M`、`R`、`I` 编号：M 和 I 为目录下的条目文件，R 为 references.md 的条目行。
-- 记忆目录与 references.md 存在；references.md 只含标题或合法 R 条目，无占位条目；`ls` 与 `grep` 可检索条目。
+- 记忆目录与 references.md 存在；references.md 只含标题或合法 R 条目，无占位条目；`ls` 与 `grep` 可检索条目；M 模板包含 `disabled` 状态。
 - Cycle 文件由 plan 按技能内模板创建，`.agents/docs/` 下无 templates 目录。
 - change 目录支持逻辑 Iteration Plan；`rework-required` 和 `replan-required` 在同一 Iteration 内创建对应后继 Cycle，只有后者修改未完成计划。
 - tasks 承载路线叙述、依赖图和同步规则，milestone 条目各自成文，且 milestone 与 change 数量不绑定。
 - Cycle 格式默认省略 Persisted Evidence 节，设 `required` 须满足白名单并回答 Evidence 规则的四问；Evidence 按需创建且不登记 R，无效 `required` 进入 blocked Plan Review。
 - 身份证明机制的禁令已生成，Gate 只由目标行为、状态、输出或错误结果通过。
-- AGENTS 的验证规则包含全量验证的仓库级串行锁和无法加锁时的停止处理。
-- Issue 同类排查规则已生成。
+- 默认 M `verification-policy` 包含全量验证条件、次数上限、仓库级串行锁和无法加锁时的停止处理；AGENTS 只保留真实验证底线并引用适用 M。
+- 默认 M `defect-policy` 包含 Issue 登记门槛、同类排查与跨模块确认；AGENTS 保留 Recorder 权责。
 - Cycle 的 Findings 和 Follow-up Decision 能记录 `Review Result: pending → accepted | rework-required | replan-required`、Acceptance gap 和收敛判断。
 - Cycle 格式能记录 Experience Candidates，没有候选时写 `None`，且候选不构成 Recorder 授权。
 - 活跃 change 通过 `.agents/changes/` 目录存在性表达。
@@ -80,10 +84,12 @@ Cycle 文件由 `plan` 按其技能内模板创建，`.agents/docs/` 下不设 t
 
 ## 禁止
 
-- 在初始化时分析项目、读取项目代码或文档、生成里程碑或填充模块条目。
+- 在初始化时分析项目、读取项目代码或文档、生成用户自定义 M/I 条目、生成里程碑或填充模块条目。
 - 合并旧 `AGENTS.md` 内容而不是替换为最新模板。
 - 覆盖用户无关的已有文档；`AGENTS.md` 的模板刷新除外。
+- 覆盖已有 M 条目，或补建/恢复被用户删除或 `disabled` 的默认 M。
 - 创建重复规则文件。
 - 只检查一个目录就推断初始化完成。
+- 把可调工作流政策正文写进 AGENTS 或在 AGENTS 与 M 重复保存。
 - 使用某个平台专属 frontmatter 破坏其他平台解析。
 - 把平台专属任务 API、agent 配置或工具名写成唯一合法实现。

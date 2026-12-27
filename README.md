@@ -26,7 +26,7 @@
 
 技能组是用户级资产，项目仓库只承载 `.agents/` 下的数据：`docs/`（SNAPSHOT、tasks、milestones、modules）、`memory/`（项目记忆）、`changes/`（变更，含 change 内 Evidence）、`analysis/`、`runbooks/`、`issues/`。初始化不向项目写入技能或模板副本；能运行体系技能即证明技能组已装载。
 
-目标项目以 `AGENTS.md` 保存公共规则。change 的创建、验证和归档用目录与 git 操作完成；专家咨询和 autopilot agent 派发共用 Orca 派发后端，默认可用。
+目标项目以 `AGENTS.md` 保存公共规则，首次初始化同时生成固定 topic 的默认 M 规范。change 的创建、验证和归档用目录与 git 操作完成；专家咨询、autopilot agent 派发和常驻流程监察共用 Orca 派发后端，默认可用。
 
 参考：
 
@@ -40,7 +40,7 @@
 
 | Skill | 职责 |
 |---|---|
-| `init` | 初始化规则、状态文档、模块条目目录和项目记忆结构；重新触发时按最新模板刷新 AGENTS.md |
+| `init` | 初始化规则、状态文档、模块条目目录、项目记忆结构和首次默认 M 规范；重新触发时按最新模板刷新 AGENTS.md |
 | `assistant` | 只读查询规则、状态、项目记忆、模块条目和 active changes |
 | `milestone-planner` | 规划工作量适中、可独立验证和排障的里程碑路线 |
 | `plan` | 需求与 BDD、方案选择、实现调查、设计、逻辑 Iteration 规划、Cycle 创建和实施反馈 Review |
@@ -50,18 +50,17 @@
 | `explorer` | 宏观或微观探索，输出即时回答或分析文档 |
 | `compressor` | 活跃文档原地压缩，不改变状态 |
 | `archivist` | 生命周期判断、无法正常收尾的 change 清理、归档、删除和墓碑 |
-| `autopilot` | 接收 goal 指令，读产物状态并派发白名单子代理或 agent worker 自动推进工作流 |
+| `autopilot` | 接收 goal 指令，读产物状态并派发白名单子代理或 agent worker 自动推进工作流；以常驻流程监察审查 change 调度和高成本操作 |
 
 ### 专项技能
 
 | Skill | 职责 |
 |---|---|
-| `review` | 技术代码评审与质量/安全审查：对照需求和计划检查代码与 diff，输出阻断项和建议项；同时检查过度实现、过度防御、权限、冗余、安全与易用性；只读 |
-| `lean` | 模块级 Lean 形式化验证专家：建模、契约、定理与证明、Lake 构建和证明审查；只读 |
+| `review` | 技术代码评审与质量/安全审查：对照需求和计划检查代码与 diff，判断技术正确性与质量/安全，输出阻断项和建议项；只读，不承担流程与 M 合规检查 |
 
-act 每个任务后用 review 的任务级短表自检。plan 评审实现结果时用 review › 清单 的完整评审；设计用户可见界面时按 plan 的界面设计参考执行，视觉和交互细节咨询 frontend 专家。
+act 每个任务后用 review 的任务级短表自检。plan 评审实现结果时用 review › 清单 的完整评审；设计用户可见界面时按 plan 的界面设计参考执行，视觉和交互细节咨询 frontend 专家。流程与 M 规范合规由 autopilot 的流程监察角色检查，非 autopilot 流程由执行角色 Gate 自检和用户审计负责。
 
-专家技能位于用户级技能环境，由需要领域判断的角色按 `plan` 技能的 `references/expert-consultation.md` 只读咨询；默认映射为 backend、frontend、testing、lean、code-review、comments、slop，默认 agent 为 `omp`。项目 active M 条目可用自由文本覆盖或新增映射，不要求固定语法。
+专家统一存放在用户级技能目录的 `expert` 技能中：`SKILL.md` 是只读路由壳，具体专家位于 `references/<key>/`：`backend`、`frontend`、`testing`、`lean`、`code-review`、`language`。由需要领域判断的角色按 `plan` 技能的 `references/expert-consultation.md` 只读咨询；默认 agent 为 `omp`。`language` 合并原 betteroutput、comments、slop；输出规范不再由 assistant 默认读取，仅在按需咨询语言专家时使用。项目 active M 条目可用自由文本覆盖或新增映射，不要求固定语法。
 
 职责规则：
 
@@ -75,9 +74,12 @@ compressor 只改表达密度
 archivist 只处理生命周期
 plan/act 维护当前 change
 autopilot 只读状态并派发子代理或 agent worker，goal 指令即范围内阶段推进授权
-review 只读审查
-专家只读咨询，不写产物、不推进流程
-默认直接执行；用户指定或命中需要用户确认的情形才进入 plan-act
+流程监察（autopilot 派生）只读审查调度计划与流程/M 规范，不写项目产物、不评技术设计
+review 只读技术审查，不承担流程及 M 合规
+统一 expert 技能只读咨询，不写产物、不推进流程
+默认直接执行；用户指定或命中适用 active M（默认 confirmation-policy）的需确认情形才进入 plan-act
+init 首次生成固定 topic 默认 M 规范，生成后与用户 M 同等，不覆盖、不补建已关闭或删除条目
+历史 change/design 只作历史记录和解释，不作为新计划约束
 实质缺陷登记后按最小成本修复：需 change 时同域并入活跃 change、异域入 fix-batch change
 ```
 
@@ -92,7 +94,7 @@ milestone-planner
   → 终止，不创建 change
 
 plan
-  → 复用 Explorer 已完成的代码调查，只补查缺失或失效事实
+  → 复用 Explorer 已完成的代码调查，只补查缺失或失效事实；历史 change/design 只作历史记录，不作为新计划约束
   → 创建 change，同步建立并切换到 changes/<change-name> 分支
   → Gate 1：需求与 BDD
   → 调查实际代码、调用链、状态、测试和影响面
@@ -105,7 +107,7 @@ plan
   → 终止，等待用户审计
 act
   → 直接消费 Plan Context，不重新建立计划
-  → 每任务先行测试（公共规则 › TDD）
+  → 每任务按适用 active M（默认 verification-policy）的测试政策先行测试
   → Gate 3：每任务即时 Review（需求符合 + 会蔓延的缺陷）
   → Gate 4：Task Definition 验证全部满足
   → Gate 5：阻塞与三次失败反思
@@ -129,6 +131,12 @@ plan
   → accepted：完成当前逻辑 Iteration，按 Map 展开下一 Iteration
   → rework-required：需要新执行依据时，在同一 Iteration 目录创建 rework Cycle，不修改 Map
   → replan-required：更新 change 和 Iteration Plan，在同一 Iteration 创建 replan Cycle
+autopilot
+  → 解析 goal 与工作单元，启动每个 goal 一个常驻流程监察 worker（Orca --keep-open，默认 agent pi）
+  → 向监察提交每个 change 的初步调度计划（临时文件 + Orca 通知），按意见调整
+  → 高成本操作（全量/全量构建/端到端/全量 Lean、change 收尾合并、重大或越界调度）派发前取得监察同意
+  → 其余按状态路由派发；goal 完成或终止时释放监察并删除临时文件
+  → 全量验证严格限额：默认受影响测试；单 change 最多一次，autopilot 单次 goal 全局最多一次，第二次须用户明确批准
 docs-maintainer
   → 仅按用户指令同步或收尾
   → 收尾在 change 分支提交后，以 merge 合回主分支、删除分支，change 目录随 merge 退出主分支
@@ -143,7 +151,7 @@ Assistant 只恢复项目体系文档上下文。当前会话已读取且未变�
 | 类型 | 职责 | 编号或路径 |
 |---|---|---|
 | SNAPSHOT | 项目身份、技术栈及版本、支持的平台和交付形态等入口信息 | `.agents/docs/SNAPSHOT.md` |
-| Project Model | 当前有效的工作流行为约束，一条目一文件 | `.agents/memory/project-model/Mxx-<topic>.md` |
+| Project Model | 当前有效的工作流行为约束（含 init 首次生成的固定 topic 默认规范），一条目一文件 | `.agents/memory/project-model/Mxx-<topic>.md` |
 | References | 只保存目录树之外的外部指针 | `.agents/memory/references.md` |
 | Improvements | 用户提供的未来工作方向，一条目一文件 | `.agents/memory/improvements/Ixx-<topic>.md` |
 | Milestones | 项目路线、稳定结果和阶段边界，一条目一文件 | `.agents/docs/milestones/MSxx-<topic>.md` |
@@ -155,6 +163,8 @@ Assistant 只恢复项目体系文档上下文。当前会话已读取且未变�
 | Evidence | 按需保存某次 Cycle 无法充分摘要的决定性产物 | `.agents/changes/<change>/evidence/` |
 
 条目文件标题后紧跟固定字段行，目录内容用 `ls` 列出，按主题和状态用 `grep`；归档即删除文件，git 历史保全全文。references 只保存目录树之外的外部指针，项目内产物不登记 R。
+
+M 条目无来源区分：init 首次初始化生成固定 topic 后缀 `verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`；用户可修改、标为 `disabled` 或删除，技能只读取 active 条目，缺失或 disabled 不设隐藏默认回退，后续 init 不补建。
 
 Evidence 属于 change，不登记 R。普通验证结果写在 Act Response，保留能判断结果的部分。只有用户要求、结果无法重新采集（含一次性环境）或摘要会丢失决定性结构（含 Issue/Blocker 现场）才允许持久化；禁止完整日志目录、源码副本和完整测试输出。Evidence 随 change 归档，不创建空占位目录。
 
@@ -183,17 +193,19 @@ OpenCode 官方要求技能名在所有发现目录中保持唯一。同一台�
 - 在职责边界清晰、功能正确的前提下，以最少必要的上下文、指令和流程表达目标。更新技能体系时优先合并、替换或删除重复内容，不叠加等价指令、Gate 或中间产物。
 - 更新体系前按四类问题审计，任一无法回答不合并：职责——被改规则的触发情形是否仍有适用规则，被移除职责是否有承接者；文件——留存文件是否仍有不可替代职能和读取者；权责——规则正文是否只有一个权威位置且指针可检索；能力——被削弱的检查是否有其他角色检查点作为后备，语义变化是否与去重分离并声明损失。
 - 体系更新按可独立回滚的批次提交；发现执行退化时，优先把检查点指针恢复为局部规则，不整体回退。
-- change 的创建、验证和归档用目录与 git 操作完成，结构检查由技能内自检项执行；专家咨询和 autopilot agent 派发共用 Orca 派发后端，默认可用；autopilot 实施类单元使用 `pi`，非实施类单元与专家咨询默认使用 `omp`，不传模型和 effort。
-- 专家是只读顾问，不进入 autopilot 派发白名单，不新增 Gate、状态或中间产物；默认映射和咨询规则在 `plan` 技能的 `references/expert-consultation.md`，项目 active M 条目可用现有自由文本字段覆盖或新增映射。
-- 分支与合并、验证和身份证明机制的规则正文在 `init/references/agents-template.md`，本文件不重复。
-- `AGENTS.md` 只保存公共执行规范，不记录项目现状；由 `init` 按最新模板生成或刷新，其他流程不写。
+- change 的创建、验证和归档用目录与 git 操作完成，结构检查由技能内自检项执行；专家咨询、autopilot agent 派发和常驻流程监察共用 Orca 派发后端，默认可用；autopilot 实施类单元与流程监察默认使用 `pi`，非实施类单元与专家咨询默认使用 `omp`，不传模型和 effort。
+- 专家统一存放在用户级 `expert` 技能路由壳中，按专家键读取 `references/<key>/`；`language` 合并原 betteroutput、comments、slop，取消 assistant 默认读取输出规范。专家是只读顾问，不进入 autopilot 派发白名单，不新增 Gate、状态或中间产物；默认映射和咨询规则在 `plan` 技能的 `references/expert-consultation.md`，项目 active M 条目可用现有自由文本字段覆盖或新增映射。
+- 分支与合并、身份证明机制的规则正文在 `init/references/agents-template.md`；工作流政策（验证、停止、确认、缺陷、执行范围与方案）正文在默认 M 规范，`init` 首次初始化按 `init/references/default-m-policies.md` 生成；本文件不重复正文。
+- `AGENTS.md` 只保存角色职责、路由、产物权威、状态与授权语义和不可削弱的底线，不记录项目现状；由 `init` 按最新模板生成或刷新，其他流程不写。
+- 历史 change 的 proposal、design、tasks、Cycle、Review 只作历史记录和解释，不作为新计划的输入约束、前提或执行依据；活跃 change 内的 design 仍是当前执行依据。
 - SNAPSHOT 只记录项目身份、技术栈及版本、支持的平台和交付形态；模块职责与行为边界写模块条目；工作流行为约束写 M；工作状态写入 milestone 条目与活跃 change。
-- `init` 不分析项目或规划路线，只生成或刷新要求的持久化产物；再次触发时用最新模板整体刷新 `AGENTS.md`，已有 SNAPSHOT、tasks、M/I 和模块条目保留。
+- `init` 不分析项目或规划路线；首次初始化按固定 topic 生成默认 M 规范，再次触发时用最新模板整体刷新 `AGENTS.md`，已有 SNAPSHOT、tasks、M/I 和模块条目保留，不覆盖、不补建用户 `disabled` 或删除的 M 条目。
 - 模块条目一条目一模块，只写当前职责、路径与行为边界，不写实现细节、需求场景、测试结果或历史；实现细节留在代码、README、design 或 analysis。
-- M 只记录工作流行为约束，是项目级覆盖或补充工作流默认行为的地方；工程约束与模块行为描述不进 M。
+- 所有 M 条目同等，无默认/用户来源区分；M 承载工作流政策，工程约束与模块行为描述不进 M；技能只读取 active 条目，`disabled` 或缺失视为未设置。
 - 可复用的构建、测试和其他命令行操作流程写入 Runbook。
 - 项目 Lean 代码与 Lake 配置统一放在仓库根目录 `formal/`；模块、目标、契约、假设和实现对齐的索引写 `formal/README.md`，不新增 `.agents` 文档类型；Lean 验证遵守现有测试的受影响集、并行度和全量验证锁规则。
-- 全量验证的仓库级串行锁是运行时资源，不进入产物、Evidence 或提交；锁规则正文在 AGENTS 的验证小节。
+- 全量验证严格限额：默认受影响回归集；全量仅在三类高成本情形预算，单 change 最多一次，autopilot 单次 goal 全局最多一次，第二次须用户明确批准；autopilot 高成本操作派发前须流程监察同意。全量验证的仓库级串行锁是运行时资源，不进入产物、Evidence 或提交；预算、上限和锁规则正文在默认 M `verification-policy`，流程细则在 `act/references/verification.md`。
+- `review` 只做需求、代码、测试、质量、安全和易用性等技术评审；流程与 M 规范合规由 autopilot 的流程监察负责，非 autopilot 流程由执行角色 Gate 自检和用户审计负责，不新增持久化产物、状态或 Gate。
 - 里程碑条目写入 `.agents/docs/milestones/`，一条目一文件，使用 `MSxx`，不与 change 数量绑定；路线叙述与依赖图写 tasks。
 - change 的 `tasks.md` 预先规划全部逻辑 Iteration，Map 不记录执行尝试次数。
 - 每个逻辑 Iteration 使用 `iterations/<III-title>/` 目录；首次执行写入 `000-initial.md`，后继执行写入同目录的 rework 或 replan Cycle。
@@ -202,7 +214,7 @@ OpenCode 官方要求技能名在所有发现目录中保持唯一。同一台�
 - `SKILL.md` 只保留自身流程和不可违反的差异。
 - 长阈值表、模板和协议放入 `references/`，按需读取。
 - 平台专属 frontmatter 不写入通用技能。
-- 核心流程用能力语义描述，不写平台工具名；Orca 派发命令只放在 `autopilot` 技能的 `references/agent-dispatch.md`，作为专家咨询和 agent 派发的共同后端。
+- 核心流程用能力语义描述，不写平台工具名；Orca 派发命令只放在 `autopilot` 技能的 `references/agent-dispatch.md`，作为专家咨询、agent 派发和常驻流程监察的共同后端；监察通过临时计划/报告文件与调度者交流，经 Orca 通知，不写项目产物。
 - 技能正文用能力语义描述流程，不写平台工具名：
   - 任务追踪
   - 用户决策
@@ -211,7 +223,7 @@ OpenCode 官方要求技能名在所有发现目录中保持唯一。同一台�
   - 命令执行
   - 并行委托
   - 变更文件操作：用目录与 git 操作完成
-- 不把 AI 工具写入 Git co-author。
+- Git 署名偏好默认由 M `execution-policy` 承载；禁止 rebase、force-push 等历史改写正文在 AGENTS 任务与文件。
 
 ## License
 

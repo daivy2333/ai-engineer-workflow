@@ -55,6 +55,7 @@
 **project-model**
 
 - 当前有效的工作流行为约束：Keep。
+- `disabled`：用户显式关闭的条目，Keep 保留用户决定，不重新启用；用户明确要求清理时按 Archive-File 处理。
 - 已失效或被替代：归档。
 - 工程约束、产品行为或需求描述：不保留在 M，提示交 Maintainer 按模块条目、README、design 或归档处理。
 - 与当前用户指令或工作流冲突但无法判定：Stale。

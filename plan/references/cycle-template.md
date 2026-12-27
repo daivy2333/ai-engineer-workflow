@@ -64,7 +64,7 @@ Task Definition 是 Act 的任务级执行依据，其 Targets、Current/Require
 
 **Verification**
 
-<只写跨任务或端到端 scenario 的最简直接判定：自动命令或人工步骤与通过依据，行为类 scenario 优先、跨特性或跨接口 scenario 必须走真实入口（公共规则 › 验证）；任务内 scenario 由 Task Definition 的 Test 覆盖，不重复；不得使用身份证明机制或判定层替代行为验证>
+<只写跨任务或端到端 scenario 的最简直接判定：自动命令或人工步骤与通过依据，行为类 scenario 优先、跨特性或跨接口 scenario 必须走真实入口（公共规则 › 验证与适用 active M，默认 `verification-policy`）；任务内 scenario 由 Task Definition 的 Test 覆盖，不重复；不得使用身份证明机制或判定层替代行为验证>
 
 **Gate 2 Readiness**
 
