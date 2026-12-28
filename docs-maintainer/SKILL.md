@@ -58,7 +58,7 @@ description: 维护 SNAPSHOT、模块条目、milestone 状态、M/I 条目和�
 - 参考：只登记外部指针的类型、路径或 URL、版本或日期、用途和状态；项目内产物不登记。
 - 改进：记录用户提供的方向、依据、影响和状态。
 - change 同步：仅在用户明确要求时，同步指定 propose、apply 或 archive 结果。
-- change 收尾：用户明确要求收尾或归档即构成该动作授权。只处理全部 tasks 完成、Iteration Plan 无剩余任务，最新 Cycle 同时满足 `Plan Context Status: ready`、`Act Response Status: reported`、`Review Result: accepted`、`Next Cycle: None` 和 `Next Iteration: None`，且按 `act` 技能验证规则分级的收尾验证已通过或档位调整已记入 Iteration Plan 的正常完成 change；其他 change 清理由 `archivist` 判断。收尾前确认该 change 的 worktree 已移除，change 分支未被其他 worktree 检出。确认全部合法 `required` Evidence 存在后，在主工作区检出该 change 分支，同步 tasks、milestones、SNAPSHOT，并更新受影响的模块条目（无行为边界变化则不改）后提交收尾改动，再 `git rm -r .agents/changes/<name>` 提交删除；随后以 `--no-ff` merge 合回主分支并删除该分支，收尾授权覆盖 merge 动作。change 目录由此退出主分支：删除提交在 change 分支上，merge 的第二父是删除提交，全文保留在第二父的父提交中（`git show <merge>^2^:.agents/changes/<name>/<file>`）。Evidence 随 change 删除，不单独移动或登记 R。
+- change 收尾：用户明确要求收尾或归档即构成该动作授权。只处理全部 tasks 完成、Iteration Plan 无剩余任务，最新 Cycle 同时满足 `Plan Context Status: ready`、`Act Response Status: reported`、`Review Result: accepted`、`Next Cycle: None` 和 `Next Iteration: None`，且按 `act` 技能验证规则分级的收尾验证已通过或档位调整已记入 Iteration Plan 的正常完成 change；其他 change 清理由 `archivist` 判断。收尾前确认该 change 的 worktree 已移除，change 分支未被其他 worktree 检出。确认全部合法 `required` Evidence 存在后，在主工作区检出该 change 分支，同步 tasks、milestones、SNAPSHOT，并更新受影响的模块条目（无行为边界变化则不改）后提交收尾改动，再 `git rm -r .agents/changes/<name>` 提交删除；随后以 `--no-ff` merge 合回主分支并删除该分支，收尾授权覆盖 merge 动作。change 目录由此退出主分支：删除提交在 change 分支上，merge 的第二父是删除提交，全文保留在第二父的父提交中（`git show <merge>^2^:.agents/changes/<name>/<file>`）。Evidence 随 change 删除，不单独移动或登记 R。前置条件不满足或任一 git 操作失败（worktree 仍被检出、分支不符、合法 `required` Evidence 缺失、merge 冲突、分支受保护或删除分支失败）时停止收尾，不使用 force 或绕过保护，中止未完成的 merge（如 `git merge --abort`），保留当前分支和现场并向用户报告，由用户决定或交 `archivist` 处理。
 
 路由规则：
 
@@ -119,3 +119,4 @@ Runbook 和 Issue 的正文恢复交给 `experience-recorder`。
 - 用户只要求归档时顺带清理分支或无关文档。
 - 为 change 内 Evidence 创建 R、独立归档或补写实际证据。
 - 在持久化文档里新增模板之外的小节。
+- 在收尾前提不满足或 git 操作失败时强行合并、使用 force 删除分支或绕过分支保护。

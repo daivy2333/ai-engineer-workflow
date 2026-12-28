@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Review code changes and run specialized quality/security reviews. Use when asked to review a PR/diff/commit, evaluate whether a suspected bug or vulnerability is real, assess blast radius, get a second opinion from Codex/Antigravity/Gemini, perform a strict maintainability audit, scan an agent skill for security issues, or turn repeated operator corrections into enforced checks. Triggers on "review this PR", "review my changes", "code review", "is this bug real", "blast radius", "second opinion", "thermo-nuclear review", "scan a skill".
+description: Review code changes and run specialized quality/security reviews. Use when asked to review a PR/diff/commit, evaluate whether a suspected bug or vulnerability is real, assess blast radius, perform a strict maintainability audit, or scan an agent skill for security issues. Triggers on "review this PR", "review my changes", "code review", "is this bug real", "blast radius", "thermo-nuclear review", "scan a skill".
 ---
 
 # Review
@@ -17,7 +17,7 @@ Understand what the change is trying to accomplish, the spec/task it implements,
 
 - Do tests exist? Do they test behavior through public interfaces rather than implementation details?
 - Are edge cases and error paths covered? Are names descriptive?
-- **Would the tests catch a regression?** Answer by experiment: invert a condition the change adds (drop a negation, swap `&&`/`||`), run the suite, then restore the file from a copy. A mutation that stays green is a finding: name the missing test case.
+- **Would the tests catch a regression?** Judge without editing the worktree: ask whether inverting a condition the change adds (dropping a negation, swapping `&&`/`||`) would fail a test. If a mutation check is worth running, recommend it to the caller (invert, run the suite, restore from a copy) instead of modifying files yourself. A mutation that stays green is a finding: name the missing test case.
 
 ### 3. Five axes
 
@@ -53,7 +53,7 @@ Every change needs a standalone description: imperative first line that makes se
 
 ### 6. Tests and checkout state
 
-Check what tests, build, and manual checks the author ran. When running targeted probes yourself, use a clean checkout on the reviewed revision so uncommitted edits from another session do not contaminate the results.
+Check what tests, build, and manual checks the author ran. Do not modify the worktree or create checkouts to run probes yourself; when a targeted probe is needed, specify the command and the clean revision for the caller to run.
 
 ### 7. Dead code, dependencies, disagreements
 
@@ -75,7 +75,7 @@ One line per finding: `L<line>: <problem>. <fix>.` or `<file>:L<line>: ...` for 
 
 ### Two-axis standards and spec review
 
-Review changes since a fixed point on two independent axes: **Standards** (documented repo standards + Fowler smell baseline) and **Spec** (does it implement the originating issue/spec?). Resolve the fixed point and include untracked files (`git ls-files --others --exclude-standard`). Identify the spec from issue references, a user path, or `docs/`/`specs/`/`.scratch/`; ask if missing. Search for standards files (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, etc.). The smell baseline applies unless repo standards override it: Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest. Run both axes as parallel fresh-context sub-agents, present `## Standards` and `## Spec` separately without merging/reranking, and end with per-axis counts and worst issue. Full guide: [references/modes/two-axis-review.md](references/modes/two-axis-review.md).
+Review changes since a fixed point on two independent axes: **Standards** (documented repo standards + Fowler smell baseline) and **Spec** (does it implement the originating issue/spec?). Resolve the fixed point and include untracked files (`git ls-files --others --exclude-standard`). Identify the spec from issue references, a user path, or `docs/`/`specs/`/`.scratch/`; ask if missing. Search for standards files (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, etc.). The smell baseline applies unless repo standards override it: Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest. Run both axes sequentially in the current context without sub-agents, present `## Standards` and `## Spec` separately without merging/reranking, and end with per-axis counts and worst issue. Full guide: [references/modes/two-axis-review.md](references/modes/two-axis-review.md).
 
 ### Blast radius
 
@@ -89,22 +89,13 @@ Use when asked whether a specific suspected bug is real, exploitable, or a false
 
 "Thermo-nuclear" audit: be ambitious about structure and seek code-judo moves that make whole branches, helpers, modes, or layers disappear while preserving behavior. Do not let a PR push a file from under 1k lines to over 1k without a strong reason; treat new ad-hoc conditionals in unrelated flows, one-off flags, feature logic in shared modules, magical generic handling, thin wrappers, casts/optionality hiding invariants, copy-paste, wrong-layer logic, unnecessary sequential orchestration, and non-atomic partial updates as design smells. Flag opportunities to delete complexity rather than rearrange it. Focus on structural regressions, missed simplifications, file-size growth, branching complexity, and leaky or redundant abstractions. Full guide: [references/modes/strict-maintainability-review.md](references/modes/strict-maintainability-review.md).
 
-### Second opinion from external CLIs
-
-Get an independent review from Codex (`codex exec`), Antigravity (`agy`), or both (use Gemini CLI only if explicitly requested and the account supports it). Use the user's provider/scope/model/focus; ask only for missing choices. Scope is uncommitted changes, a branch diff against a named base, or a specific commit. Capture the same diff for both providers, include untracked files, preserve Git errors, and never silently truncate oversized input — describe the limit and ask for a narrower scope. Keep prompts/outputs/diagnostics in `mktemp` files outside the checkout, use literal data without shell expansion, set up to 10-minute timeout on foreground Bash, and keep the review read-only without automatic write approvals. If a CLI exits nonzero, returns invalid output, loses permissions, or stops at a plan prompt, report the failure and any partial output; retry only for a diagnosed recoverable cause. Present provider + actual model + severity + file/line + impact + fix; sort Codex findings high→low; keep low severity visible. For two reviews, summarize agreements and disagreements without treating agreement as validation. Full workflow and invocation references: [references/second-opinion/workflow.md](references/second-opinion/workflow.md), plus [codex-invocation.md](references/second-opinion/codex-invocation.md), [codex-review-schema.json](references/second-opinion/codex-review-schema.json), [antigravity-invocation.md](references/second-opinion/antigravity-invocation.md), [gemini-invocation.md](references/second-opinion/gemini-invocation.md), [review-input.md](references/second-opinion/review-input.md).
-
 ### Skill security scan
 
 Scan agent skills for prompt injection, malicious code, excessive permissions, secret exposure, and supply-chain risk. Run the bundled scanner from the code-review skill root: `uv run references/skill-scanner/scripts/scan_skill.py <skill-directory>` (fallback to manual analysis if it fails). Then validate frontmatter (`name` matches dir, justified `allowed-tools`, accurate description), analyze injection findings with intent awareness (a security skill documenting patterns is not an attack), check behavioral alignment/config poisoning/scope creep/structural attacks (symlinks, hooks, `!command`, test files, npm lifecycle hooks, image metadata), read scripts fully for exfiltration/credential theft/eval/config changes, assess supply chain URLs, and rate permissions by least privilege. Report findings with severity, confidence, location, evidence, risk, remediation; distinguish "Needs Verification" from confirmed findings; never flag legitimate security documentation at face value. Full workflow: [references/skill-scanner/workflow.md](references/skill-scanner/workflow.md); references: [prompt-injection-patterns.md](references/skill-scanner/prompt-injection-patterns.md), [dangerous-code-patterns.md](references/skill-scanner/dangerous-code-patterns.md), [permission-analysis.md](references/skill-scanner/permission-analysis.md).
 
-### Prevent repeat mistakes
-
-When the operator corrects the same class of mistake, change the repo so the next agent cannot repeat it. A class counts after two occurrences; read recent commits, reverts, review comments, agent instructions, and workaround comments. Fix at the highest level that works: (1) architecture (single owner/path, hide internals, delete old ways) → (2) types so bad state can't compile, else lint/CI whose error names the fix → (3) test the behavior; fix/delete tests that pass when behavior breaks or fail on internal refactors → (4) docs/agent rules last, only for judgment calls. Fix the most frequent classes one commit each; check that each new check catches a real past mistake; run the same command locally and in CI; record exceptions on the offending line with reason and expiry date. Maintain a rule table pairing each rule with its enforcement; drop rules once the mistake is impossible. Full guide: [references/modes/prevent-repeat-mistakes.md](references/modes/prevent-repeat-mistakes.md).
-
 ## Reference index
 
 - Checklists: [security-checklist.md](references/checklists/security-checklist.md), [performance-checklist.md](references/checklists/performance-checklist.md), [agent-first-clis.md](references/checklists/agent-first-clis.md)
-- Modes: [terse-review.md](references/modes/terse-review.md), [two-axis-review.md](references/modes/two-axis-review.md), [blast-radius.md](references/modes/blast-radius.md), [strict-maintainability-review.md](references/modes/strict-maintainability-review.md), [prevent-repeat-mistakes.md](references/modes/prevent-repeat-mistakes.md)
+- Modes: [terse-review.md](references/modes/terse-review.md), [two-axis-review.md](references/modes/two-axis-review.md), [blast-radius.md](references/modes/blast-radius.md), [strict-maintainability-review.md](references/modes/strict-maintainability-review.md)
 - False-positive check: [workflow.md](references/fp-check/workflow.md), [bug-class-verification.md](references/fp-check/bug-class-verification.md), [false-positive-patterns.md](references/fp-check/false-positive-patterns.md)
-- Second opinion: [workflow.md](references/second-opinion/workflow.md)
 - Skill scanning: [workflow.md](references/skill-scanner/workflow.md)

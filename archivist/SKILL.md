@@ -103,8 +103,8 @@ Assistant 的既有上下文可以缩小候选范围，但不能代替归档前�
 按顺序执行：
 
 1. 处理用户批准且无法满足正常收尾条件的 change。
-2. Promote。
-3. Merge。
+2. Promote：只报告已获批准实施的 I 条目和建议承接的 change 或 milestone，不改写 I 条目或目标文档；状态与纳入写入交给 Maintainer。
+3. Merge：按判断规则选定保留条目并并入独有信息；被合并的文件内条目按以下 Archive 步骤移除并留墓碑，被合并的条目文件按以下 Archive-File 步骤删除。无法确定保留条目时交用户判定。
 4. 预检活跃 changes。
 5. Archive（文件内条目）：确认条目内容与最近提交一致，精准移除 references 行或 tasks 段落，原位追加墓碑 `<!-- arc: <短hash> -->`，hash 取移除前包含该条目的最近提交。
 6. Archive-File（条目文件）：删除文件。git 历史保全全文，主分支不再出现该条目。

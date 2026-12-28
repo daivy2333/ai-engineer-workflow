@@ -31,7 +31,7 @@ For the full rule list per category (all 141 UX guidelines with rationale), read
 
 ## Running the search tool
 
-Run these examples from the frontend skill root (the directory containing `frontend/SKILL.md`). To keep your shell in the project, replace `references/ui-ux-pro-max/scripts/search.py` with its quoted absolute path inside the installed skill. When saving results with `--persist` or `--output-dir`, pass the absolute project output directory.
+Run these examples from the frontend skill root (the directory containing `frontend/SKILL.md`). To keep your shell in the project, replace `references/ui-ux-pro-max/scripts/search.py` with its quoted absolute path inside the installed skill. Read-only expert constraint: do not run commands that write files (`--persist`, `--preview`, `--output-dir`, `--force`); those options are for the caller. Only run queries that print to stdout.
 
 ```bash
 python references/ui-ux-pro-max/scripts/search.py "<query>" --domain <domain>
@@ -83,6 +83,8 @@ python references/ui-ux-pro-max/scripts/search.py "beauty spa wellness service" 
 ```
 
 ### Step 2b: Persist Design System (Master + Overrides Pattern)
+
+**Caller-only:** this expert is read-only and does not run the commands in this section; the caller runs them when persisting a design system.
 
 To save the design system for retrieval across sessions, add `--persist` **and always pass `--output-dir` pointed at the project root** — without it, files are written relative to whatever directory the tool happens to run from:
 

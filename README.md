@@ -60,7 +60,7 @@
 
 act 每个任务后用 review 的任务级短表自检。plan 评审实现结果时用 review › 清单 的完整评审；设计用户可见界面时按 plan 的界面设计参考执行，视觉和交互细节咨询 frontend 专家。流程与 M 规范合规由 autopilot 的流程监察角色检查，非 autopilot 流程由执行角色 Gate 自检和用户审计负责。
 
-专家统一存放在用户级技能目录的 `expert` 技能中：`SKILL.md` 是只读路由壳，具体专家位于 `references/<key>/`：`backend`、`frontend`、`testing`、`lean`、`code-review`、`language`。由需要领域判断的角色按 `plan` 技能的 `references/expert-consultation.md` 只读咨询；默认 agent 为 `omp`。`language` 合并原 betteroutput、comments、slop；输出规范不再由 assistant 默认读取，仅在按需咨询语言专家时使用。项目 active M 条目可用自由文本覆盖或新增映射，不要求固定语法。
+专家统一存放在用户级技能目录的 `expert` 技能中：`SKILL.md` 是只读路由壳，具体专家位于 `references/<key>/`：`backend`、`frontend`、`middleware`、`testing`、`lean`、`code-review`、`language`。由需要领域判断的角色按 `plan` 技能的 `references/expert-consultation.md` 只读咨询；默认 agent 为 `omp`。`middleware` 负责跨前端/后端场景的中间件与基础设施组件选型。`language` 合并原 betteroutput、comments、slop；输出规范不再由 assistant 默认读取，仅在按需咨询语言专家时使用。项目 active M 条目可用自由文本覆盖或新增映射，不要求固定语法。
 
 职责规则：
 

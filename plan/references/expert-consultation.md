@@ -10,9 +10,10 @@
 |---|---|---|---|
 | `backend` | `references/backend/SKILL.md` | `omp` | API 契约、Fastify、Prisma、Postgres |
 | `frontend` | `references/frontend/SKILL.md` | `omp` | 视觉与交互、动效、Web 质量与可访问性、React 组合和性能 |
+| `middleware` | `references/middleware/SKILL.md` | `omp` | 中间件与基础设施组件选型：入口代理/CDN/API 网关、缓存、数据库与存储、消息队列、搜索、认证、可观测性与部署组件 |
 | `testing` | `references/testing/SKILL.md` | `omp` | 测试设计、mock 边界、property-based testing、Playwright、flaky 调试 |
 | `lean` | `references/lean/SKILL.md` | `omp` | 模块级形式化验证、Lean 模型与契约、定理证明、Lake 构建和证明审查 |
-| `code-review` | `references/code-review/SKILL.md` | `omp` | 深度代码评审、误报确认、影响面分析、安全/性能清单、严格可维护性审查 |
+| `code-review` | `references/code-review/SKILL.md` | `omp` | 深度代码评审、误报确认、影响面分析、安全/性能清单、技能安全扫描、严格可维护性审查 |
 | `language` | `references/language/SKILL.md` | `omp` | 统一语言管理：输出与文档规范、代码注释与语言风格、AI 写作模式与 diff 代码 slop 清理 |
 
 原 `betteroutput`、`comments`、`slop` 已合并为 `language` reference；输出规范不再由 assistant 默认读取，只在按需咨询语言专家时使用。
