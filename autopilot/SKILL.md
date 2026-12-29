@@ -53,16 +53,16 @@ goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指�
 
 ## 派发
 
-默认派发子代理。实施类单元（act、通用执行者）使用 agent 派发；非实施类单元在用户明确要求 agent 派发时改用 agent 派发。流程监察始终使用 Orca 常驻 worker（默认 `pi`），不受默认子代理规则影响。agent 派发读取 [references/agent-dispatch.md](references/agent-dispatch.md)，只替换派发动作；四要素、白名单、授权、状态路由和并行规则不变。每个 Orca worker 的 spec 必须写入完成信号约定，见该文件的“双向通信与结果”。
+默认派发子代理。实施类单元（act、通用执行者）使用 agent 派发；非实施类单元在用户明确要求 agent 派发时改用 agent 派发。流程监察始终使用 Orca 常驻 worker（默认 `pi`），不受默认子代理规则影响。agent 派发读取 [references/agent-dispatch.md](references/agent-dispatch.md)，只替换派发动作；派发指令内容、白名单、授权、状态路由和并行规则不变。每个 Orca worker 的 spec 必须写入完成信号约定，见该文件的“双向通信与结果”。
 
-每个派发单元是全新上下文，派发指令固定包含四要素：
+每个派发单元是全新上下文，派发指令固定包含以下四项：
 
 1. 装载指令：读取用户级技能目录中对应技能的 `SKILL.md` 及其必读引用（含其他技能的 references），按其执行。
 2. goal 注入：goal 原文与授权声明。
 3. 状态定位：该 change 的 worktree 路径或主仓库路径、change 路径、当前 Iteration/Cycle、产物路径等本次执行所需定位。
 4. 并行事实：同批存在其他派发单元时注入必要事实（如"另一 change 正在实施中"，供 plan 检查工作区变化）。
 
-派发指令只包含四要素。目标技能和适用 active M 未要求的测试、复核或审批不写入派发指令，也不得把“独立评审/独立复核”改写为重新运行验证；覆盖未变化的既有结论按适用 active M 沿用。只有 goal 原文明确要求额外检查时，才原样写入并标注来自 goal。调度者不代替目标技能判断验证是否充分。
+派发指令只包含以上四项。目标技能和适用 active M 未要求的测试、复核或审批不写入派发指令，也不得把“独立评审/独立复核”改写为重新运行验证；覆盖未变化的既有结论按适用 active M 沿用。只有 goal 原文明确要求额外检查时，才原样写入并标注来自 goal。调度者不代替目标技能判断验证是否充分。
 
 goal 中没有命中适用 active M（默认 `confirmation-policy`）所列需确认情形的工作项派发通用执行者，按 executor-template.md 注入，不经 change。
 

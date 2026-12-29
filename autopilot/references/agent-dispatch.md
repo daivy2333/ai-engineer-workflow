@@ -28,7 +28,7 @@ autopilot 派发单元按工作类型路由 agent ID：
 
 ## 启动
 
-把 `SKILL.md` 的四要素写成自包含 spec 文件（位于项目和工作区之外）；spec 内容遵守 `SKILL.md` 派发节，四要素之外不追加要求。然后启动（spec 参数按已安装 Orca CLI 使用 `--spec-file <临时文件>` 或等价的 `--spec` 形式；以下示例使用 `--spec-file`）：
+把 `SKILL.md` 规定的派发指令内容写成自包含 spec 文件（位于项目和工作区之外）；spec 遵守 `SKILL.md` 派发节要求，不追加额外要求。然后启动（spec 参数按已安装 Orca CLI 使用 `--spec-file <临时文件>` 或等价的 `--spec` 形式；以下示例使用 `--spec-file`）：
 
 ```text
 orca orchestration worker-start --environment local --spec-file <临时文件> --worktree <current|path:<change-worktree>> --agent <id> --task-title <工作单元> --json
