@@ -74,7 +74,7 @@ compressor 只改表达密度
 archivist 只处理生命周期
 plan/act 维护当前 change
 autopilot 只读状态并派发子代理或 agent worker，goal 指令即范围内阶段推进授权
-流程监察（autopilot 派生）只读审查调度计划与流程/M 规范，不写项目产物、不评技术设计
+流程监察（autopilot 派生）只读审查调度计划与流程/M 规范（含重复验证与重复复核），不写项目产物、不评技术设计
 review 只读技术审查，不承担流程及 M 合规
 统一 expert 技能只读咨询，不写产物、不推进流程
 默认直接执行；用户指定或命中适用 active M（默认 confirmation-policy）的需确认情形才进入 plan-act
@@ -132,9 +132,9 @@ plan
   → rework-required：需要新执行依据时，在同一 Iteration 目录创建 rework Cycle，不修改 Map
   → replan-required：更新 change 和 Iteration Plan，在同一 Iteration 创建 replan Cycle
 autopilot
-  → 解析 goal 与工作单元，启动每个 goal 一个常驻流程监察 worker（Orca --keep-open，默认 agent pi）
+  → 解析 goal 与工作单元，涉及 change 或预计高成本操作时启动一个常驻流程监察 worker（Orca --keep-open，默认 agent pi）
   → 向监察提交每个 change 的初步调度计划（临时文件 + Orca 通知），按意见调整
-  → 高成本操作（全量/全量构建/端到端/全量 Lean、change 收尾合并、重大或越界调度）派发前取得监察同意
+  → 高成本操作（全量验证、change 收尾合并、重大或越界调度）派发前取得监察同意
   → 其余按状态路由派发；goal 完成或终止时释放监察并删除临时文件
   → 全量验证严格限额：默认受影响测试；单 change 最多一次，autopilot 单次 goal 全局最多一次，第二次须用户明确批准
 docs-maintainer

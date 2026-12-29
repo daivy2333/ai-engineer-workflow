@@ -28,14 +28,14 @@ autopilot 派发单元按工作类型路由 agent ID：
 
 ## 启动
 
-把 `SKILL.md` 的四要素写成自包含 spec 文件（位于项目和工作区之外），然后启动（spec 参数按已安装 Orca CLI 使用 `--spec-file <临时文件>` 或等价的 `--spec` 形式；以下示例使用 `--spec-file`）：
+把 `SKILL.md` 的四要素写成自包含 spec 文件（位于项目和工作区之外）；spec 内容遵守 `SKILL.md` 派发节，四要素之外不追加要求。然后启动（spec 参数按已安装 Orca CLI 使用 `--spec-file <临时文件>` 或等价的 `--spec` 形式；以下示例使用 `--spec-file`）：
 
 ```text
 orca orchestration worker-start --environment local --spec-file <临时文件> --worktree <current|path:<change-worktree>> --agent <id> --task-title <工作单元> --json
 ```
 
 - change 内的 plan/act 和实施工作使用 `path:<change-worktree>`；直接执行、explorer、milestone-planner、docs-maintainer、experience-recorder 使用 `current`。
-- 流程监察使用 `current`（只读；change 产物状态可由调度者在临时计划中提供或按可访问路径读取），每个 goal 启动一个常驻 worker，追加 `--keep-open`：
+- 流程监察使用 `current`（只读；change 产物状态可由调度者在临时计划中提供或按可访问路径读取）。涉及 change 或高成本操作的 goal 启动一个常驻 worker，追加 `--keep-open`：
   `orca orchestration worker-start --environment local --spec-file <临时文件> --worktree current --agent pi --task-title 流程监察 --keep-open --json`
 - 已经启动的 worker 可用 `orca orchestration worker-keep-open --dispatch <dispatch_id>` 设为常驻；用 `--worktree new-child` 或 `--worktree new-top-level` 新建 worktree 时 worker 默认常驻（receipt 的 `keepOpenByDefault`）。不加 `--keep-open` 的 worker 报告完成后自动关闭。
 - 临时 spec 文件、流程监察的临时计划/报告文件和专家咨询的临时报告文件属于派发资源，位于项目和工作区之外，不写入项目产物；调用方读取结果后删除。

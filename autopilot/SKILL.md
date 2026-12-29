@@ -19,17 +19,17 @@ goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指�
 1. 按公共规则 › 读取顺序 复用体系上下文；读取顺序与 assistant 相同：`AGENTS.md` → SNAPSHOT → tasks → `.agents/changes/` 目录 → 相关 active M（含默认 M 政策）、模块条目和产物。
 2. 自身不写入任何文件，不创建交接产物或执行日志；所有写入由派发单元完成。worktree 目录的创建和删除、agent 派发的临时 spec 文件、流程监察的临时计划/报告文件属于派发资源操作，不视为产物写入。对话中的实时汇报和最终汇总不构成写入。
 3. 派发结果只以产物状态字段判定：Cycle 的 Plan Context、Act Response、Review Result 与 Next Cycle/Iteration，milestone 条的 Status，以及分析文档和 Runbook、Issue 文件是否存在；不以派发单元自述汇报代替。agent 派发的 `worker_done` 按 `references/agent-dispatch.md` 的完成信号规则发送和结算，仍需以产物状态判定。流程监察的结果以监察临时报告文件和明确同意/拒绝为准，并以报告为依据调整调度。
-4. 只派发这些技能：explorer、milestone-planner、plan、act、docs-maintainer、experience-recorder，以及通用执行者。plan 和 act 按其必读引用装载 review 的清单；plan 在设计涉及用户可见界面时读取界面设计参考。archivist 和 compressor 永不派发。专家技能不是工作单元，不进入派发白名单；派发单元按各自技能规则进行只读专家咨询，不改变 autopilot 的依赖图、批次和状态判定。流程监察是 autopilot 派生的只读角色，不是工作单元，不进入派发白名单、依赖图、批次和失败计数；每个 goal 由一个常驻 Orca worker 执行，默认 agent 为 `pi`。
+4. 只派发这些技能：explorer、milestone-planner、plan、act、docs-maintainer、experience-recorder，以及通用执行者。plan 和 act 按其必读引用装载 review 的清单；plan 在设计涉及用户可见界面时读取界面设计参考。archivist 和 compressor 永不派发。专家技能不是工作单元，不进入派发白名单；派发单元按各自技能规则进行只读专家咨询，不改变 autopilot 的依赖图、批次和状态判定。流程监察是 autopilot 派生的只读角色，不是工作单元，不进入派发白名单、依赖图、批次和失败计数；涉及 change 或高成本操作的 goal 由一个常驻 Orca 监察 worker 执行，默认 agent 为 `pi`。
 5. 使用当前环境的任务追踪能力记录派发批次、结果、监察意见和终止原因。
 
 ## 流程监察
 
 流程监察只审查调度计划和请求是否符合 AGENTS.md、active M 与 autopilot 流程规则；不参与项目设计、分析、实现或测试，不读代码和 diff，只给出规范意见。详细角色约束和临时文件协议见 [references/process-inspector.md](references/process-inspector.md)。
 
-- **启动与生命周期**：goal 开始时由调度者通过 Orca 启动一个监察 worker（`--keep-open`，默认 `--agent pi`、`--worktree current`）；支持常驻时保持到本次 goal 完成或安全终止，结束时按 Orca `worker-release` 释放（仍在运行用 `worker-stop`，无法确认停止用 `worker-abandon`）。当前 Orca 不支持常驻时，退化为每次审查/同意请求启动一次性 worker，仍使用同一临时文件协议；worker 已关闭时可按 Orca 规则用 `send` 重新打开会话。
-- **初步调度计划**：调度者为每个涉及的 change 生成初步调度计划，写入项目和工作区之外的临时文件，经 Orca 通知监察者。计划包含目标与授权范围、计划调度的技能单元、依赖和并行批次、change worktree/分支、Gate 顺序、预计高成本操作、适用 active M（含验证政策）和预期产物路径。监察者读取流程规则、active M、计划和必要的少量持久化状态（不读代码），只判断是否存在规范违背，给出“符合/需调整及依据”意见；调度者收到意见后先调整不合规项，再开始该 change 的派发。
-- **高成本操作前置同意**：下一步派发涉及全量测试/构建/打包/端到端/全量 Lean、change 收尾合并主分支/删除分支、重大/不可逆/跨模块公共面或超出已报告计划的调度时，调度者须先提交具体请求（操作、所属 task/Cycle、预算依据、当前 Gate 状态、锁与等待安排、预期结果位置），取得监察明确同意后才能派发。调整后重新确认。全量验证次数上限按适用 active M（默认 `verification-policy`）执行：autopilot 单次 goal 运行所有 change 合计最多一次全量；第二次须停止并请求用户明确批准，监察不能自动批准超过上限的请求。
-- **审查边界**：监察只关注是否符合规范，不评价任务拆分、调度分配是否最优、批次先后偏好（除非违反硬规则）、技术设计、实现质量或测试充分性；这些属于调度者、plan、act 和 review。调整以最小合规修正为限。
+- **启动与生命周期**：goal 涉及 change 或预计高成本操作时，调度者通过 Orca 启动一个监察 worker（`--keep-open`，默认 `--agent pi`、`--worktree current`）；无 change 且无高成本操作时不启动，执行中首次出现时再启动并提交当前计划。支持常驻时保持到本次 goal 完成或安全终止，结束时按 Orca `worker-release` 释放（仍在运行用 `worker-stop`，无法确认停止用 `worker-abandon`）。当前 Orca 不支持常驻时，退化为每次审查/同意请求启动一次性 worker，仍使用同一临时文件协议；worker 已关闭时可按 Orca 规则用 `send` 重新打开会话。
+- **初步调度计划**：调度者为每个涉及的 change 生成初步调度计划，写入项目和工作区之外的临时文件，经 Orca 通知监察者。计划包含目标与授权范围、计划调度的技能单元、依赖和并行批次、change worktree/分支、Gate 顺序、预计高成本操作、适用 active M（含验证政策）和预期产物路径，并写明各技能单元对既有验证结论的沿用或重查安排及触发依据。监察者读取流程规则、active M、计划和必要的少量持久化状态（不读代码），只判断是否存在规范违背，给出“符合/需调整及依据”意见；调度者收到意见后先调整不合规项，再开始该 change 的派发。
+- **高成本操作前置同意**：下一步派发涉及全量验证（定义见适用 active M `verification-policy`）、change 收尾合并主分支/删除分支、重大/不可逆/跨模块公共面或超出已报告计划的调度时，调度者须先提交具体请求（操作、所属 task/Cycle、预算依据、当前 Gate 状态、锁与等待安排、预期结果位置），取得监察明确同意后才能派发。受影响范围的单元测试、端到端测试和局部目标构建属于默认验证档位，不触发同意或全量预算。调整后重新确认。全量验证次数上限按适用 active M（默认 `verification-policy`）执行：autopilot 单次 goal 运行所有 change 合计最多一次全量；第二次须停止并请求用户明确批准，监察不能自动批准超过上限的请求。
+- **审查边界**：监察只关注是否符合规范，不评价任务拆分、调度分配是否最优、批次先后偏好（除非违反硬规则）、技术设计、实现质量或测试充分性；这些属于调度者、plan、act 和 review。重复验证、重复复核和超出规范的审批按 [references/process-inspector.md](references/process-inspector.md) 的过度执行项检查。调整以最小合规修正为限。
 - **意见与失败处理**：监察报告不写入项目产物，也不新增 Evidence、状态或 Gate；临时文件读取后删除。监察者不可用、失联、报告缺失或无法读取，或调度者无法按规则调整时，调度者停止向用户汇报，不绕过监察。监察同意不构成用户批准，也不改变 goal 授权范围。
 
 ## goal 解析
@@ -40,7 +40,7 @@ goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指�
 4. goal 含归档、删除、墓碑等生命周期清理时拒绝该部分，提示用户单独调用 archivist。
 5. 执行中登记的实质缺陷先派通用执行者修复，修复包含同类排查（适用 active M，默认 `defect-policy`）；通用执行者回报"需要 change"时派发 plan，按适用 active M（默认 `confirmation-policy`）的最小成本路径并入或新建 change。
 6. 确定并发上限：默认 3，goal 明确要求时可覆盖。
-7. 启动常驻流程监察（见“流程监察”），为每个涉及的 change 发送初步调度计划；后续计划变化时重新提交。
+7. goal 涉及 change 或预计高成本操作时启动常驻流程监察（见“流程监察”），为每个涉及的 change 发送初步调度计划；后续计划变化或执行中首次出现 change、高成本操作时重新提交。
 
 ## 授权语义
 
@@ -61,6 +61,8 @@ goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指�
 2. goal 注入：goal 原文与授权声明。
 3. 状态定位：该 change 的 worktree 路径或主仓库路径、change 路径、当前 Iteration/Cycle、产物路径等本次执行所需定位。
 4. 并行事实：同批存在其他派发单元时注入必要事实（如"另一 change 正在实施中"，供 plan 检查工作区变化）。
+
+派发指令只包含四要素。目标技能和适用 active M 未要求的测试、复核或审批不写入派发指令，也不得把“独立评审/独立复核”改写为重新运行验证；覆盖未变化的既有结论按适用 active M 沿用。只有 goal 原文明确要求额外检查时，才原样写入并标注来自 goal。调度者不代替目标技能判断验证是否充分。
 
 goal 中没有命中适用 active M（默认 `confirmation-policy`）所列需确认情形的工作项派发通用执行者，按 executor-template.md 注入，不经 change。
 
@@ -93,7 +95,7 @@ goal 中没有命中适用 active M（默认 `confirmation-policy`）所列需�
 | Plan Review 或 Act Response 报告 Issue 候选 | experience-recorder（登记）|
 | 收尾前存在 Runbook 类 Experience Candidates | experience-recorder |
 | Issue 已修复待关（关联 change 已收尾或直接执行的修复完成）| experience-recorder（close，处置指针 fixed → change 或 fixed → 直接修复）|
-| 下一步派发涉及高成本操作（全量/大型验证、收尾合并、重大或越界调度） | 先向常驻流程监察请求同意；同意后按原状态路由派发 |
+| 下一步派发涉及高成本操作（全量验证、收尾合并、重大或越界调度） | 先向常驻流程监察请求同意；同意后按原状态路由派发 |
 
 路由条件只决定派发目标；各阶段的合法性检查由被装载技能自身执行，autopilot 不复述其检查项。同一状态命中多行时按依赖顺序处理，受并行规则约束。
 
@@ -105,7 +107,7 @@ goal 中没有命中适用 active M（默认 `confirmation-policy`）所列需�
    - explorer、recorder、milestone-planner 写项目级产物，在主仓库工作区执行（plan › Cycle 协议）；产物文件互不相同时可并行。
    - 通用执行者（主分支直接执行）与 docs-maintainer 共用主分支工作区，全局串行执行。
    - docs-maintainer 的写入（tasks、milestones、SNAPSHOT、模块条目、M/R/I）合并到批次边界串行执行。
-   - 常驻流程监察 worker 使用 `current` worktree、只读、不写项目产物，每个 goal 一个；不占并发上限，不进入派发单元计数，需与调度者的临时请求/报告文件通过 Orca 协调。
+   - 常驻流程监察 worker 使用 `current` worktree、只读、不写项目产物，每个涉及 change 或高成本操作的 goal 一个；不占并发上限，不进入派发单元计数，需与调度者的临时请求/报告文件通过 Orca 协调。
 3. 批次循环：读状态 → 派一批（不超过并发上限）→ 等整批完成 → 重读状态再派。不因批内局部结果中途加派。
 4. 派发后产物无变化视为无效派发，计入失败计数；agent 派发时，运行中的 worker 除外。全量验证等待仓库级锁期间，派发单元仍在运行，不计入无效派发。流程监察的回复以临时报告文件为结果，不以产物变化判定；无效或缺失报告按失败停止处理。
 
