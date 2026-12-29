@@ -13,11 +13,12 @@ autopilot 派发单元按工作类型路由 agent ID：
 
 | 派发单元 | agent ID |
 |---|---|
-| 实施类：act、通用执行者 | `pi` |
+| act、通用执行者 | `pi` |
 | 流程监察（autopilot 派生，只读常驻） | `pi` |
 | `plan`（含 Review） | `codex` |
-| 非实施类：explorer、milestone-planner、docs-maintainer、experience-recorder | `omp` |
-| 其他未列出情况（默认） | `omp` |
+| explorer、milestone-planner | `omp` |
+| 其他未列出情况（默认） | `mcode` |
+| docs-maintainer、experience-recorder | `mcode` |
 
 专家咨询仍使用专家映射中的 agent（默认 `omp`）。均只传 `--agent`，不传 `--model` 和 `--effort`；模型和 effort 由 agent 自身配置决定。
 
