@@ -42,7 +42,7 @@ Task Definition 是 Act 的任务级执行依据，其 Targets、Current/Require
 
 ### <Task/Repair ID>: <可验证结果>
 
-- Requirement: <映射；适用需求政策要求场景时一并写场景>
+- Requirement: <映射；适用需求规范要求场景时一并写场景>
 - Depends on: <依赖或 None>
 - Targets: <path::symbol，可多项>
 - Current behavior: <当前可观察行为>
@@ -60,7 +60,7 @@ Task Definition 是 Act 的任务级执行依据，其 Targets、Current/Require
 
 **Acceptance**
 
-<可观察验收条件及对应的 requirement（及适用需求政策要求的场景）；task、代码和测试的映射由 Task Definition 和需求映射承载；跨任务判定由 Verification 承载，不在这里重复；跨任务行为语义写在此处或 Invariants>
+<可观察验收条件及对应的 requirement（及适用需求规范要求的场景）；task、代码和测试的映射由 Task Definition 和需求映射承载；跨任务判定由 Verification 承载，不在这里重复；跨任务行为语义写在此处或 Invariants>
 
 **Verification**
 

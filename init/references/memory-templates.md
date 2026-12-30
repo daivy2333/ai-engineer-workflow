@@ -23,19 +23,19 @@ M、I、里程碑和模块条目各用一个文件，字段行使文件可被 gr
 
 路径：`.agents/memory/project-model/Mxx-<topic>.md`
 
-工作流行为约束：本项目中工作流行为的规则，包括 `init` 首次初始化生成的默认规范和用户建立或修改的条目（如测试与验证政策、停止阈值、需确认情形、缺陷排查、方案范围、需求分析与方案选择、设计与界面设计、评审政策）。所有 M 条目同等，不区分默认或用户来源；生成后由用户决定修改、标为 `disabled` 或删除。`init` 的默认生成使用固定 topic 后缀：`verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`，正文见 `init` 技能的 `references/default-m-policies.md`。后续 init 不覆盖已有条目，也不补建被删除或 `disabled` 的条目。
+工作流行为约束：本项目中工作流行为的规则，包括 `init` 首次初始化生成的默认规范和用户建立或修改的条目（如测试与验证规范、停止阈值、需确认情形、缺陷排查、方案范围、需求分析与方案选择、设计与界面设计、评审规范）。所有 M 条目同等，不区分默认或用户来源；生成后由用户决定修改、标为 `disabled` 或删除。`init` 的默认生成使用固定 topic 后缀：`verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`，正文见 `init` 技能的 `references/default-m-policies.md`。后续 init 不覆盖已有条目，也不补建被删除或 `disabled` 的条目。
 
 用户通过 `docs-maintainer` 按用户指令建立、修改或关闭 M；agent 只在结果中列候选（`init` 首次默认生成除外）。M 不保存模块行为描述、接口 schema、产品需求、选择历史或项目事实；速查路径和路径表属 R，不设 M。
 
-M 承载本项目的公共工作流政策；与当前用户明确指令冲突时以用户指令为准；多条 active M 冲突或无法确定时询问用户。各 skill 只读取与当前阶段或场景匹配的 active M；`disabled` 条目忽略；缺失或 `disabled` 视为该政策未设置，不设隐藏默认回退，核心流程按 skill 的最小职责执行。
+M 承载本项目的公共工作流规范；与当前用户明确指令冲突时以用户指令为准；多条 active M 冲突或无法确定时询问用户。各 skill 只读取与当前阶段或场景匹配的 active M；`disabled` 条目忽略；缺失或 `disabled` 视为该规范未设置，不设隐藏默认回退，核心流程按 skill 的最小职责执行。
 
-M 条目可附带可选的 `## 模板` 节，用于承载伸缩型文档的骨架，其下每个 `### <模板名>` 对应一个模板。技能只读取适用 active M 中对应名称的模板；模板缺失或对应 M 被 `disabled` 时使用核心最小产物骨架，不设隐藏默认模板。多个 active M 提供同名模板且内容冲突时，按用户指令或用户决定处理。模板只作用于 `proposal`、`design`、评审检查表等伸缩型文档，不改变 Cycle、tasks、Act Response、Review Result 等协议文件的结构和字段。
+M 条目可附带可选的 `## 模板` 节，用于承载伸缩型文档的骨架，其下每个 `### <模板名>` 对应一个模板。技能只读取适用 active M 中对应名称的模板；模板缺失或对应 M 被 `disabled` 时使用核心最小产物骨架，不设隐藏默认模板。多个 active M 提供同名模板且内容冲突时，按用户指令处理；仍无法确定时询问用户。模板只作用于 `proposal`、`design`、评审检查表等伸缩型文档，不改变 Cycle、tasks、Act Response、Review Result 等协议文件的结构和字段。
 
 ````markdown
 # Mxx <标题>
 
 - **范围**：<适用的 skill、流程阶段或工作场景>
-- **规则**：<工作流行为政策或规范>
+- **规则**：<工作流行为规范>
 - **依据**：<用户指令、证据或原因>
 - **状态**：active | disabled | superseded-by <Mxx>
 

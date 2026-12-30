@@ -1,6 +1,6 @@
 # AGENTS.md 模板
 
-此模板生成项目公共规范。模板只保留不随项目调整的角色职责、路由、产物权威、状态与授权语义、安全与正确性底线。可调的工作流政策、阈值和偏好由首次初始化生成的默认 M 规范承载，由用户通过 `docs-maintainer` 修改或关闭。项目入口信息写入 SNAPSHOT，模块职责与行为边界写入模块条目，工作状态写入 milestone 条目、tasks 或 change。
+此模板生成项目公共规范。模板只保留不随项目调整的角色职责、路由、产物权威、状态与授权语义、安全与正确性底线。可调的工作流规范、阈值和偏好由首次初始化生成的默认 M 规范承载，由用户通过 `docs-maintainer` 修改或关闭。项目入口信息写入 SNAPSHOT，模块职责与行为边界写入模块条目，工作状态写入 milestone 条目、tasks 或 change。
 
 ## 模板目录
 
@@ -49,7 +49,7 @@
 ## 读取顺序
 
 - 新会话：assistant 读取 AGENTS.md → SNAPSHOT → tasks 与 milestones → active changes，并按问题补充相关模块条目、M/I、references 和持久化产物。
-- 每个阶段或 skill 开始前，按当前 skill、阶段或场景读取适用的 active M 工作流行为约束；M 承载本项目工作流行为规则（含 init 默认生成及可选模板节），与当前用户明确指令冲突时以用户指令为准，多条 active M 冲突时询问用户。`disabled` 的 M 条目忽略；政策缺失时按当前 skill 的最小职责执行，不设隐藏方法回退。
+- 每个阶段或 skill 开始前，按当前 skill、阶段或场景读取适用的 active M 工作流行为约束；M 承载本项目工作流行为规则（含 init 默认生成及可选 `## 模板` 节），与当前用户明确指令冲突时以用户指令为准，多条 active M 冲突时询问用户。`disabled` 的 M 条目忽略；规范缺失时按当前 skill 的最小职责执行，不设隐藏方法回退。
 - 当前会话中来源明确、细节仍可用且读取后未变化的信息直接复用；Skill 切换本身不触发重复读取。
 - 后续 Skill 只补读当前任务缺失的信息和实际操作对象。只有概括而缺少所需细节、来源可能变化或需要新的运行证据时，才重新读取对应权威来源。
 - Assistant 只恢复体系文档上下文，不替代 Explorer 的代码调查、Plan 的实现调查或各 Skill 对实际操作对象的检查。
@@ -61,7 +61,7 @@
 
 - 默认直接执行：不建 change、不开分支，在主分支完成并提交；用户请求即为授权。按适用 active M 执行验证、范围与提交要求；测试未通过不提交。
 - 代码改动提交前，按适用 active M（默认 `execution-policy`、`review-policy`）和公共规则 › 行为约束逐个改动块自查。
-- 新增或改变行为时，按适用 active M（默认 `verification-policy`）的测试与验证政策执行。
+- 新增或改变行为时，按适用 active M（默认 `verification-policy`）的测试与验证规范执行。
 - 改变模块职责或对外行为边界时，同步创建或更新 `.agents/docs/modules/MODxx-<topic>.md`（模板见 `init` 技能的 `references/memory-templates.md`）；只调整实现、未改变行为边界时不动模块条目。
 - 进入 plan-act 流程（建 change、开分支）只有两种来源：用户明确要求，或命中适用 active M（默认 `confirmation-policy`）定义的需用户确认情形后，向用户说明并取得确认。
 - 用户确认、用户坚持直接执行时的记录和进入 change 的最小成本路径按适用 active M（默认 `confirmation-policy`）。
@@ -91,7 +91,7 @@
 | 实施变更的当前轮次，填写执行反馈 | `act` |
 | 评审实现结果，决定接受、返工或重新规划 | `plan` |
 | 技术代码评审与质量/安全审查 | `review` |
-| 界面设计 | `plan`（按适用 active M 的设计政策执行） |
+| 界面设计 | `plan`（按适用 active M 的设计规范执行） |
 | 创建、更新或恢复 Runbook、Issue | `experience-recorder` |
 | 更新状态、项目记忆、模块条目，同步指定 change 结果，或收尾 change | `docs-maintainer` |
 | 宏观或微观探索 | `explorer` |
@@ -110,7 +110,7 @@
 - SNAPSHOT 不保存模块、目录、功能清单、工作状态、操作流程、工作流约束、原因或历史记录，不复制其他文档的内容概要，不记录仓库现场。
 - 模块职责、路径与对外行为边界写模块条目，编号 `MODxx`，路径 `.agents/docs/modules/MODxx-<topic>.md`；一条目一模块，只写当前行为边界，不写实现细节、需求场景、接口 schema、测试结果或变更历史。
 - 产品能力、使用说明和示例写 README 或对应产品文档；模块内部实现和调查结论留在代码、design 或 analysis。
-- 工作流行为约束写 project-model 的条目文件，编号 `Mxx`：承载本项目工作流行为规则，包括 `init` 首次初始化生成的默认规范（固定 topic：`verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`）和用户建立或修改的条目。所有 M 条目同等，不区分默认或用户来源；用户可修改、标为 `disabled` 或删除，技能只读取 active 条目，缺失或被 `disabled` 视为未设置，不设隐藏默认回退。M 不保存选择历史、模块行为、接口 schema 或产品需求描述；需要骨架的规范由 M 条目的可选 `## 模板` 节承载；速查路径和路径表属 R。
+- 工作流行为约束写 project-model 的条目文件，编号 `Mxx`：承载本项目工作流行为规则，包括 `init` 首次初始化生成的默认规范（固定 topic：`verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`）和用户建立或修改的条目。所有 M 条目同等，不区分默认或用户来源；用户可修改、标为 `disabled` 或删除，技能只读取 active 条目，缺失或被 `disabled` 视为未设置，不设隐藏默认回退。M 不保存选择历史、模块行为描述、接口 schema、产品需求或项目事实；需要骨架的规范由 M 条目的可选 `## 模板` 节承载；速查路径和路径表属 R。
 - 其他文档只引用 SNAPSHOT 或模块条目，不复制其正文。
 - 项目路线、稳定结果和阶段边界写 milestones 的单条目文件，编号 `MSxx`，路线叙述与依赖图写 tasks；完成叙事只写对应 `MSxx` 的 Status 一处，不设文件级汇总段。
 - tasks 的进行中、待办和阻塞由 milestone 条目的 Status 与活跃 change 表达，不设独立状态段。

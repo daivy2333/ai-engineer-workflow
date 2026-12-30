@@ -57,7 +57,7 @@
 - 当前有效的工作流行为约束：Keep。
 - `disabled`：用户显式关闭的条目，Keep 保留用户决定，不重新启用；用户明确要求清理时按 Archive-File 处理。
 - 已失效或被替代：归档。
-- 模块行为、接口 schema、产品需求、项目事实或其他不是工作流规范的内容：不保留在 M，提示交 Maintainer 按模块条目、README、design 或归档处理。
+- 模块行为描述、接口 schema、产品需求、选择历史、项目事实或其他不是工作流规范的内容：不保留在 M，提示交 Maintainer 按模块条目、README、design 或归档处理。
 - 与当前用户指令或工作流冲突但无法判定：Stale。
 
 **references**

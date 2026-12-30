@@ -24,7 +24,7 @@ description: 按已批准的计划和当前 Cycle 上下文执行任务、Gate �
 5. 按 Task Definition 读取目标代码和测试所需的局部上下文；不重新调查调用链、影响范围或 Current-State Evidence。
 6. 读取 `Persisted Evidence` 模式和全部 `required` 项；`none` 时不读取 Evidence 规则，除非计划新增证据。
 7. 使用当前环境的任务追踪能力记录每个 Phase、Task、Gate 和跳过项。
-8. 修改产品代码前按适用 active M（默认 `verification-policy`）的测试政策执行测试与验证。
+8. 按适用 active M（默认 `verification-policy`）的测试与验证规范执行。
 9. Skill 完成不构成下一阶段授权（公共规则 › 路由）。写入反馈后终止。
 
 Plan Review 明确要求当前 Cycle 修复时，Act 恢复当前 Cycle，只消费最新 Review，不恢复已被覆盖的文字历史。缺少具体修复目标、Acceptance gap、证据或验证依据时不恢复，返回 Plan 补全 Review。
@@ -34,7 +34,7 @@ Plan Review 明确要求当前 Cycle 修复时，Act 恢复当前 Cycle，只消
 `Plan Context: ready` 即执行授权。Act 不制定或复核计划，直接按 ready 的 Plan Context 与适用 active M 实施并验证。对每个 task 或 repair item 执行：
 
 1. 标记任务进行中。
-2. 按 Task Definition 的验证要求和适用 active M（默认 `verification-policy`）的测试政策执行验证；形式化验证按该政策执行。
+2. 按 Task Definition 的验证要求和适用 active M（默认 `verification-policy`）的测试规范执行验证；形式化验证按该规范执行。
 3. 遇到当前执行依据未覆盖的框架、工具或实现机制问题，按专家咨询规则咨询专家（Lean 模型或证明问题咨询 `lean` 专家）；建议不得改变当前 Task Definition、不变量或 Acceptance。
 4. 按 Task Definition 做满足当前任务的最小改动。
 5. 运行验证，必要时按要求重构并复验。

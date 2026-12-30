@@ -58,7 +58,7 @@
 |---|---|
 | `review` | 技术代码评审与质量/安全审查：对照需求和计划检查代码与 diff，判断技术正确性与质量/安全，输出阻断项和建议项；只读，不承担流程与 M 合规检查 |
 
-act 每个任务后按适用 active M（默认 review-policy）的任务级检查表自检。plan 评审实现结果时使用该政策的完整评审；设计用户可见界面时按适用 active M（默认 design-policy）的界面设计方法执行，视觉和交互细节咨询 frontend 专家。流程与 M 规范合规由 autopilot 的流程监察角色检查，非 autopilot 流程由执行角色 Gate 自检和用户审计负责。
+act 每个任务后按适用 active M（默认 review-policy）的任务级检查表自检。plan 评审实现结果时使用 `review-policy` 的完整评审；设计用户可见界面时按适用 active M（默认 design-policy）的界面设计方法执行，视觉和交互细节咨询 frontend 专家。流程与 M 规范合规由 autopilot 的流程监察角色检查，非 autopilot 流程由执行角色 Gate 自检和用户审计负责。
 
 专家统一存放在用户级技能目录的 `expert` 技能中：`SKILL.md` 是只读路由壳，具体专家位于 `references/<key>/`：`backend`、`frontend`、`middleware`、`testing`、`lean`、`code-review`、`language`。由需要领域判断的角色按 `plan` 技能的 `references/expert-consultation.md` 只读咨询；默认 agent 为 `omp`。`middleware` 负责跨前端/后端场景的中间件与基础设施组件选型。`language` 合并原 betteroutput、comments、slop；输出规范不再由 assistant 默认读取，仅在按需咨询语言专家时使用。项目 active M 条目可用自由文本覆盖或新增映射，不要求固定语法。
 
@@ -78,7 +78,7 @@ autopilot 只读状态并派发子代理或 agent worker，goal 指令即范围�
 review 只读技术审查，不承担流程及 M 合规
 统一 expert 技能只读咨询，不写产物、不推进流程
 默认直接执行；用户指定或命中适用 active M（默认 confirmation-policy）的需确认情形才进入 plan-act
-init 首次生成固定 topic 默认 M 规范（可按条目附带可选模板节），生成后与用户 M 同等，不覆盖、不补建已关闭或删除条目
+init 首次生成固定 topic 默认 M 规范（可按条目附带可选 `## 模板` 节），生成后与用户 M 同等，不覆盖、不补建已关闭或删除条目
 历史 change/design 只作历史记录和解释，不作为新计划约束
 实质缺陷登记后按最小成本修复：需 change 时同域并入活跃 change、异域入 fix-batch change
 ```
@@ -151,7 +151,7 @@ Assistant 只恢复项目体系文档上下文。当前会话已读取且未变�
 | 类型 | 职责 | 编号或路径 |
 |---|---|---|
 | SNAPSHOT | 项目身份、技术栈及版本、支持的平台和交付形态等入口信息 | `.agents/docs/SNAPSHOT.md` |
-| Project Model | 当前有效的工作流行为约束（含 init 首次生成的固定 topic 默认规范及可选模板节），一条目一文件 | `.agents/memory/project-model/Mxx-<topic>.md` |
+| Project Model | 当前有效的工作流行为约束（含 init 首次生成的固定 topic 默认规范及可选 `## 模板` 节），一条目一文件 | `.agents/memory/project-model/Mxx-<topic>.md` |
 | References | 只保存目录树之外的外部指针 | `.agents/memory/references.md` |
 | Improvements | 用户提供的未来工作方向，一条目一文件 | `.agents/memory/improvements/Ixx-<topic>.md` |
 | Milestones | 项目路线、稳定结果和阶段边界，一条目一文件 | `.agents/docs/milestones/MSxx-<topic>.md` |
@@ -195,13 +195,13 @@ OpenCode 官方要求技能名在所有发现目录中保持唯一。同一台�
 - 体系更新按可独立回滚的批次提交；发现执行退化时，优先把检查点指针恢复为局部规则，不整体回退。
 - change 的创建、验证和归档用目录与 git 操作完成，结构检查由技能内自检项执行；专家咨询、autopilot agent 派发和常驻流程监察共用 Orca 派发后端，默认可用；autopilot 实施类单元与流程监察默认使用 `pi`，`plan` 使用 `codex`，其余非实施类单元、未列出情况的默认派发与专家咨询默认使用 `omp`，不传模型和 effort。
 - 专家统一存放在用户级 `expert` 技能路由壳中，按专家键读取 `references/<key>/`；`language` 合并原 betteroutput、comments、slop，取消 assistant 默认读取输出规范。专家是只读顾问，不进入 autopilot 派发白名单，不新增 Gate、状态或中间产物；默认映射和咨询规则在 `plan` 技能的 `references/expert-consultation.md`，项目 active M 条目可用现有自由文本字段覆盖或新增映射。
-- 分支与合并、身份证明机制的规则正文在 `init/references/agents-template.md`；工作流政策（验证、停止、确认、缺陷、执行范围与方案、需求与方案选择、设计与界面设计、评审）正文及可选模板节在默认 M 规范，`init` 首次初始化按 `init/references/default-m-policies.md` 生成；本文件不重复正文。
+- 分支与合并、身份证明机制的规则正文在 `init/references/agents-template.md`；工作流规范（验证、停止、确认、缺陷、执行范围与方案、需求与方案选择、设计与界面设计、评审）正文及可选 `## 模板` 节在默认 M 规范，`init` 首次初始化按 `init/references/default-m-policies.md` 生成；本文件不重复正文。
 - `AGENTS.md` 只保存角色职责、路由、产物权威、状态与授权语义和不可削弱的底线，不记录项目现状；由 `init` 按最新模板生成或刷新，其他流程不写。
 - 历史 change 的 proposal、design、tasks、Cycle、Review 只作历史记录和解释，不作为新计划的输入约束、前提或执行依据；活跃 change 内的 design 仍是当前执行依据。
 - SNAPSHOT 只记录项目身份、技术栈及版本、支持的平台和交付形态；模块职责与行为边界写模块条目；工作流行为约束写 M；工作状态写入 milestone 条目与活跃 change。
-- `init` 不分析项目或规划路线；首次初始化按固定 topic 生成默认 M 规范（含默认模板节），再次触发时用最新模板整体刷新 `AGENTS.md`，已有 SNAPSHOT、tasks、M/I 和模块条目保留，不覆盖、不补建用户 `disabled` 或删除的 M 条目。
+- `init` 不分析项目或规划路线；首次初始化按固定 topic 生成默认 M 规范（含默认 `## 模板` 节），再次触发时用最新模板整体刷新 `AGENTS.md`，已有 SNAPSHOT、tasks、M/I 和模块条目保留，不覆盖、不补建用户 `disabled` 或删除的 M 条目。
 - 模块条目一条目一模块，只写当前职责、路径与行为边界，不写实现细节、需求场景、测试结果或历史；实现细节留在代码、README、design 或 analysis。
-- 所有 M 条目同等，无默认/用户来源区分；M 承载工作流政策、需求/设计/验证/评审等可调规范，不写模块行为、接口 schema 或产品需求；需要骨架的规范随 M 条目附带可选 `## 模板` 节；技能只读取 active 条目，`disabled` 或缺失视为未设置，核心角色保留最小职责，不设隐藏方法回退。
+- 所有 M 条目同等，无默认/用户来源区分；M 承载工作流、需求、设计、验证与评审等可调规范，不写模块行为描述、接口 schema、产品需求、选择历史或项目事实；需要骨架的规范随 M 条目附带可选 `## 模板` 节；技能只读取 active 条目，`disabled` 或缺失视为未设置，核心角色保留最小职责，不设隐藏方法回退。
 - 可复用的构建、测试和其他命令行操作流程写入 Runbook。
 - 项目 Lean 代码与 Lake 配置统一放在仓库根目录 `formal/`；模块、目标、契约、假设和实现对齐的索引写 `formal/README.md`，不新增 `.agents` 文档类型；Lean 验证遵守现有测试的受影响集、并行度和全量验证锁规则。
 - 全量验证严格限额：默认受影响回归集；全量仅在三类高成本情形预算，单 change 最多一次，autopilot 单次 goal 全局最多一次，第二次须用户明确批准；autopilot 高成本操作派发前须流程监察同意。全量验证的仓库级串行锁是运行时资源，不进入产物、Evidence 或提交；预算、上限和锁规则正文在默认 M `verification-policy`，流程细则在 `act/references/verification.md`。

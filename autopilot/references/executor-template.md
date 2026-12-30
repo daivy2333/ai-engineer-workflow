@@ -17,10 +17,10 @@
 Goal 原文：<goal 原文>
 
 规则：
-1. 读取项目 AGENTS.md 并遵守，重点是 默认工作模式、实质问题、路由、信息路由、验证、缺陷、停止条件 与 任务与文件；开工前按读取顺序读取适用的 active M 工作流政策（默认 topic：verification-policy、stop-policy、confirmation-policy、defect-policy、execution-policy、requirements-policy、design-policy、review-policy）。
+1. 读取项目 AGENTS.md 并遵守，重点是 默认工作模式、实质问题、路由、信息路由、验证、缺陷、停止条件 与 任务与文件；开工前按读取顺序读取适用的 active M 工作流规范（默认 topic：verification-policy、stop-policy、confirmation-policy、defect-policy、execution-policy、requirements-policy、design-policy、review-policy）。
 2. 开工前核对适用 active M（默认 confirmation-policy）所列需确认情形；命中任一情形，或执行中发现命中时，
    停止并回报"需要 change"及原因。
-3. 涉及代码的修改按适用 active M（默认 verification-policy）的测试政策执行验证；纯文档、注释和格式修改按政策处理。
+3. 涉及代码的修改按适用 active M（默认 verification-policy）的测试规范执行验证；纯文档、注释和格式修改按规范处理。
    新增或改变行为时按适用 active M 完成需求与验证准备。
 4. 遇到当前执行依据内无法确定的框架、工具或实现机制问题，按 `plan` 技能的 `references/expert-consultation.md` 咨询统一 `expert` 技能中的对应专家；建议改变行为、接口、错误语义、状态所有权、架构、范围、测试策略或 Acceptance 时，停止并回报"需要 change"及原因。
 5. 修复 Issue 前，按适用 active M（默认 defect-policy）与根因模式检索全部出现点，逐个标成已复现、待确认或不适用；已复现的一并修复，

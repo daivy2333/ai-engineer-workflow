@@ -59,7 +59,7 @@ Cycle 文件由 `plan` 按其技能内模板创建，`.agents/docs/` 下不设 t
 - 缺失时创建的 tasks 只含模板定义的固定小节；已有 tasks 未被覆盖；里程碑目录存在。
 - 固定模板文档只用模板定义的小节和字段；design、proposal 等伸缩型文档按对应技能和适用 active M 模板定义的结构展开。
 - 首次初始化按 [references/default-m-policies.md](references/default-m-policies.md) 生成八个固定 topic 的默认 M 条目（含文件定义的条目内 `## 模板` 节）；已有项目不生成或补建，不覆盖已有条目或恢复用户 `disabled`/删除的条目；M 条目无默认/用户来源区分。
-- 可调工作流政策只写默认 M 或用户 M，不在 AGENTS 重复正文；`AGENTS.md` 只含角色职责、路由、产物权威、状态/授权语义和不可削弱的底线。
+- 可调工作流规范只写默认 M 或用户 M，不在 AGENTS 重复正文；`AGENTS.md` 只含角色职责、路由、产物权威、状态/授权语义和不可削弱的底线。
 - 活跃项目记忆使用 `M`、`R`、`I` 编号：M 和 I 为目录下的条目文件，R 为 references.md 的条目行。
 - 记忆目录与 references.md 存在；references.md 只含标题或合法 R 条目，无占位条目；`ls` 与 `grep` 可检索条目；M 模板包含 `disabled` 状态。
 - Cycle 文件由 plan 按技能内模板创建，`.agents/docs/` 下无 templates 目录。
@@ -69,7 +69,7 @@ Cycle 文件由 `plan` 按其技能内模板创建，`.agents/docs/` 下不设 t
 - 身份证明机制的禁令已生成，Gate 只由目标行为、状态、输出或错误结果通过。
 - 默认 M `verification-policy` 包含全量验证条件、次数上限、仓库级串行锁和无法加锁时的停止处理；AGENTS 只保留真实验证底线并引用适用 M。
 - 默认 M `defect-policy` 包含 Issue 登记门槛、同类排查与跨模块确认；AGENTS 保留 Recorder 权责。
-- 默认 M `requirements-policy`、`design-policy`、`review-policy` 分别包含需求与方案选择、设计与界面设计、评审与检查表及各自模板节；对应 M 缺失或 `disabled` 时，核心流程按最小职责仍可运行。
+- 默认 M `requirements-policy`、`design-policy`、`review-policy` 分别包含需求与方案选择、设计与界面设计、评审与检查表及各自 `## 模板` 节；对应 M 缺失或 `disabled` 时，核心流程按最小职责仍可运行。
 - Cycle 的 Findings 和 Follow-up Decision 能记录 `Review Result: pending → accepted | rework-required | replan-required`、Acceptance gap 和收敛判断。
 - Cycle 格式能记录 Experience Candidates，没有候选时写 `None`，且候选不构成 Recorder 授权。
 - 活跃 change 通过 `.agents/changes/` 目录存在性表达。
@@ -91,6 +91,6 @@ Cycle 文件由 `plan` 按其技能内模板创建，`.agents/docs/` 下不设 t
 - 覆盖已有 M 条目，或补建/恢复被用户删除或 `disabled` 的默认 M。
 - 创建重复规则文件。
 - 只检查一个目录就推断初始化完成。
-- 把可调工作流政策正文写进 AGENTS 或在 AGENTS 与 M 重复保存。
+- 把可调工作流规范正文写进 AGENTS 或在 AGENTS 与 M 重复保存。
 - 使用某个平台专属 frontmatter 破坏其他平台解析。
 - 把平台专属任务 API、agent 配置或工具名写成唯一合法实现。

@@ -13,7 +13,7 @@ description: 为新功能、Bug 修复或重构完成需求确认、方案选择
 - 创建 Cycle 文件前，完整读取 [references/cycle-template.md](references/cycle-template.md)。
 - 完成需求分析与 proposal 前读取适用 active M（默认 `requirements-policy`）及其模板；完成设计与界面设计前读取适用 active M（默认 `design-policy`）及其模板。
 - 规划验证分级或声明 Persisted Evidence 前，读取 `act` 技能的 `references/verification.md`（下文“act › 验证规则”）和 `references/evidence-format.md`（下文“act › Evidence 规则”）。
-- Review 模式读取适用 active M（默认 `review-policy`）的评审政策与 `review-checklist` 模板。
+- Review 模式读取适用 active M（默认 `review-policy`）的评审规范与 `review-checklist` 模板。
 - 需要专家咨询时读取 [references/expert-consultation.md](references/expert-consultation.md)，下文“专家咨询规则”指它。
 
 ## 前置规则
@@ -30,7 +30,7 @@ description: 为新功能、Bug 修复或重构完成需求确认、方案选择
 
 ## Phase 1：CLARIFY
 
-按适用 active M（默认 `requirements-policy`）完成需求分析并形成 proposal；没有适用政策时至少确认目标、需求、范围和明确不做的内容。需要用户决策的需求缺口一次集中提交。
+按适用 active M（默认 `requirements-policy`）完成需求分析并形成 proposal；没有适用规范时至少确认目标、需求、范围和明确不做的内容。需要用户决策的需求缺口一次集中提交。
 
 ### 确认需求并创建 change
 
@@ -38,7 +38,7 @@ description: 为新功能、Bug 修复或重构完成需求确认、方案选择
 
 创建 `.agents/changes/<change-name>/`，写入：
 
-- `proposal.md`：目标、需求、范围和明确不做的内容；适用 active M（默认 `requirements-policy`）有 `proposal` 模板时按该模板组织，并纳入政策要求的分析内容。
+- `proposal.md`：目标、需求、范围和明确不做的内容；适用 active M（默认 `requirements-policy`）有 `proposal` 模板时按该模板组织，并纳入规范要求的分析内容。
 - `design.md` 与 `tasks.md` 此时只视为草稿。完成实现调查前，不得把设计、任务或 Gate 2 标记为 ready。
 
 不要同步全局 tasks、milestones、SNAPSHOT 或模块条目，也不要调用 `docs-maintainer`。change 获批不等于用户授权更新项目现状。
@@ -60,7 +60,7 @@ Gate 1 通过或显式跳过后，把 change 产物提交到 change 分支（Cyc
 
 ### Step 1：初拟方案
 
-按适用 active M（默认 `requirements-policy`）的方案选择政策完成初拟方案；政策未要求时跳过。适用政策要求初拟方案时，在调查现有实现之前只根据目标和政策要求的分析内容写方案，不读现有实现。
+按适用 active M（默认 `requirements-policy`）的方案选择规范完成初拟方案；规范要求初拟方案时，在调查现有实现之前只根据目标和规范要求的分析内容写方案，不读现有实现；规范未要求时跳过。
 
 ### Step 2：调查当前实现
 
@@ -78,11 +78,11 @@ Gate 1 通过或显式跳过后，把 change 产物提交到 change 分支（Cyc
 
 ### Step 3：选择方案
 
-按适用 active M（默认 `requirements-policy`）完成方案选择；政策要求用户选择时，用户选定后才拆任务。调查中发现既有结构不适合当前目标时，按该政策处理。
+按适用 active M（默认 `requirements-policy`）完成方案选择；规范要求用户选择时，用户选定后才拆任务。调查中发现既有结构不适合当前目标时，按该规范处理。
 
 ### Step 4：写设计
 
-按适用 active M（默认 `design-policy`）把调查结论写入 design，并按其 `design`、`ui-design` 模板（如有）组织内容；没有适用政策时至少写明当前与目标行为、受影响边界、选择及成立前提、风险和验证方式。
+按适用 active M（默认 `design-policy`）把调查结论写入 design，并按其 `design`、`ui-design` 模板（如有）组织内容；没有适用规范时至少写明当前与目标行为、受影响边界、选择及成立前提、风险和验证方式。
 
 - 记录需要写明前提的选择：成立前提、备选方案和取舍理由。前提写明该选择依赖的目标、约束或事实，且只对当前 change 有效；需求变更或新需求并入时重新核对受影响选择的前提，前提不成立时既有选择不保留，新计划重新选择方案，执行中的 change 走 replan。已完成或归档 change 的选择和前提只作历史记录，不继承为新计划前提。选择及其前提随 change 归档。
 - 涉及界面、领域判断或形式化验证的设计按适用 active M 和专家咨询规则完成。
@@ -91,11 +91,11 @@ Gate 1 通过或显式跳过后，把 change 产物提交到 change 分支（Cyc
 
 ### Step 5：制定任务和 Iteration Plan
 
-按 Cycle 模板为每个单一范围的任务填写 Task Definition：映射 requirement（适用需求政策要求的场景一并映射），明确依赖、目标位置、当前与目标行为、必须保持和禁止修改的边界、验证要求（按适用 active M 默认 `verification-policy` 填写验证位置、命令、通过条件和失败含义；形式化验证与附加验证适用时一并写明）和共享停止条件。默认用 Act Response 保存 Gate 结果；Gate、测试或 Review 的数量不能成为创建 Evidence 的理由。
+按 Cycle 模板为每个单一范围的任务填写 Task Definition：映射 requirement（适用需求规范要求的场景一并映射），明确依赖、目标位置、当前与目标行为、必须保持和禁止修改的边界、验证要求和共享停止条件。验证要求按适用 active M（默认 `verification-policy`）填写验证位置、命令、通过条件和失败含义；形式化验证与附加验证适用时一并写明。默认用 Act Response 保存 Gate 结果；Gate、测试或 Review 的数量不能成为创建 Evidence 的理由。
 
 执行依据只写一次：`tasks.md` 的任务只写编号、标题和 requirement 映射，Task Definition 只写在当前 Cycle。背景、调查证据和 Implementation Guidance 不得给出与 Task Definition 冲突的指令，也不规定非实质实现选择。
 
-不得规划身份证明机制或判定层（公共规则 › 行为约束）。产品 requirement 明确要求的认证、完整性校验或多会话协议作为目标行为进入 requirement、适用需求政策要求的场景和 Acceptance。
+不得规划身份证明机制或判定层（公共规则 › 行为约束）。产品 requirement 明确要求的认证、完整性校验或多会话协议作为目标行为进入 requirement、适用需求规范要求的场景和 Acceptance。
 
 把全部任务写入 change 的 `tasks.md`，再规划逻辑 Iteration：
 
@@ -108,7 +108,7 @@ Gate 1 通过或显式跳过后，把 change 产物提交到 change 分支（Cyc
 
 ### Step 6：完整性检查
 
-按适用 active M（默认 `requirements-policy`）完成需求、任务与验证的映射；适用政策有 `rtm` 模板时按该模板记录。
+按适用 active M（默认 `requirements-policy`）完成需求、任务与验证的映射；适用规范有 `rtm` 模板时按该模板记录。
 
 Design、代码位置和 Iteration 分别由 design、Task Definition 的 Targets 和 change `tasks.md` 承载，不重复写入映射。需要 Lean 验证的 requirement，映射中写对应定理或 Lean 目标，并在 Task Definition 写明命令、假设和实现对齐方式。
 
