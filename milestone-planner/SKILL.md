@@ -20,7 +20,7 @@ description: 将项目目标规划为工作量适中、可独立验证和排障�
 - 只在用户批准后写入 `.agents/docs/milestones/` 与 `.agents/docs/tasks.md` 的路线叙述。
 - 不要求 Explorer、Plan、Act 或 Maintainer 生成专用交接。
 - 不调用其他 skill，不创建 change，不修改产品代码。
-- 不替代 `plan` 的 BDD、实现调查、设计和 Task Definition。
+- 不替代 `plan` 的需求分析、实现调查、设计和 Task Definition。
 - 不替代 `docs-maintainer` 同步运行状态和 change 结果。
 - 不替代 `archivist` 处理已完成或被替代条目的生命周期。
 

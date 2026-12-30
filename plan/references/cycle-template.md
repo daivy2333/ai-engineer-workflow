@@ -17,7 +17,7 @@ Plan 创建 Cycle 文件时使用本模板。每个 Cycle 文件位于 change �
 - Repair items: <仅 rework 写：T2-R1 等本地 repair item；initial 和 replan 省略本行>
 - Inherited scope: <继续有效的 requirement、task 和约束>
 - Excluded scope: <不属于当前 Iteration 的新需求、清理或其他工作>
-- Applicable M: <本 Cycle 必须遵守的 active M 编号与规则正文；没有则写 None>
+- Applicable M: <本 Cycle 必须遵守的 active M 编号与规则正文；Act 执行所需的模板内容（如任务级检查表）一并写入；没有则写 None>
 
 **Objective**
 
@@ -42,14 +42,14 @@ Task Definition 是 Act 的任务级执行依据，其 Targets、Current/Require
 
 ### <Task/Repair ID>: <可验证结果>
 
-- Requirement/Scenario: <映射>
+- Requirement: <映射；适用需求政策要求场景时一并写场景>
 - Depends on: <依赖或 None>
 - Targets: <path::symbol，可多项>
 - Current behavior: <当前可观察行为>
 - Required behavior: <完成后可观察行为，含必须完成的接口、状态或错误语义变化>
 - Preserve: <必须保持的约束>
 - Forbidden: <不得修改或扩大的范围>
-- Test: <位置；RED 命令与预期结果（重构类写变更前 GREEN）；GREEN 命令与通过条件；失败含义>
+- Test: <验证位置、命令与通过条件；失败含义；适用 active M 要求的先行观察、形式化验证或附加步骤一并写明>
 - Additional verification: <仅写 Test 未覆盖的人工步骤、边界或端到端检查；没有则省略>
 
 变量名、辅助函数拆分和等价局部控制流不写入 Task Definition，除非它们影响可观察行为或责任边界。
@@ -60,11 +60,11 @@ Task Definition 是 Act 的任务级执行依据，其 Targets、Current/Require
 
 **Acceptance**
 
-<可观察验收条件及对应的 requirement 和 scenario；task、代码和测试的映射由 Task Definition 和 RTM 承载；跨任务判定由 Verification 承载，不在这里重复；跨任务行为语义写在此处或 Invariants>
+<可观察验收条件及对应的 requirement（及适用需求政策要求的场景）；task、代码和测试的映射由 Task Definition 和需求映射承载；跨任务判定由 Verification 承载，不在这里重复；跨任务行为语义写在此处或 Invariants>
 
 **Verification**
 
-<只写跨任务或端到端 scenario 的最简直接判定：自动命令或人工步骤与通过依据，行为类 scenario 优先、跨特性或跨接口 scenario 必须走真实入口（公共规则 › 验证与适用 active M，默认 `verification-policy`）；任务内 scenario 由 Task Definition 的 Test 覆盖，不重复；不得使用身份证明机制或判定层替代行为验证>
+<按适用 active M（默认 `verification-policy`）写跨任务或端到端的验证判定：自动命令或人工步骤与通过依据；任务内验证由 Task Definition 的 Test 覆盖，不重复；不得使用身份证明机制或判定层替代行为验证>
 
 **Gate 2 Readiness**
 
@@ -166,6 +166,6 @@ Task Definition 是 Act 的任务级执行依据，其 Targets、Current/Require
 - Plan 创建 Iteration 目录和 Cycle 文件；Iteration 目录使用 `<III-title>/`，Cycle 文件使用 `<CCC-title>.md`，两级编号都从 `000` 递增。
 - Plan 创建文件时把 `Plan Context` 状态设为 `draft`；Gate 2 全部通过或被用户明确跳过且计划获批后，最后改为 `ready`。未通过时保持 `draft`，不得交给 Act。
 - Plan 在 change `tasks.md` 中规划全部逻辑 Iteration，但只展开当前 Iteration 和当前 Cycle。
-- Plan Context 必须自包含 Act 所需的实现事实和执行依据，不以 Assistant、Explorer、Analysis 或前序 Cycle 的引用代替必要正文；引用可以保留证据来源，但 Act 不得被要求沿引用链回读。适用的 active M 工作流行为约束写入 `Applicable M`，Act 以 Plan Context 为准，不要求回读 M 条目。
+- Plan Context 必须自包含 Act 所需的实现事实和执行依据，不以 Assistant、Explorer、Analysis 或前序 Cycle 的引用代替必要正文；引用可以保留证据来源，但 Act 不得被要求沿引用链回读。适用的 active M 工作流行为约束及 Act 执行所需的模板内容写入 `Applicable M`，Act 以 Plan Context 为准，不要求回读 M 条目。
 
 Cycle 的状态迁移、覆盖与冻结、Review Result 最终结论与重入、rework 与 replan 边界，按 [iteration-planning.md](iteration-planning.md) 执行；阻塞恢复和 Experience Candidates 授权见 `act` 技能正文；Persisted Evidence 规则见 `act` 技能的 `references/evidence-format.md`。本文件不重复协议正文。

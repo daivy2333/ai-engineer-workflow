@@ -53,7 +53,7 @@ description: 维护 SNAPSHOT、模块条目、milestone 状态、M/I 条目和�
 - 任务：维护 MSxx 运行状态和 change 来源；完成叙事只写对应 `MSxx` 文件的 Status。
 - Milestone 状态：按用户指令同步 `active`、`completed`、`superseded` 和已有 change 引用，不拆分、合并或重写路线。
 - 快照：只刷新项目身份、技术栈及版本、支持的平台和交付形态三个固定小节；不写模块、目录、功能清单、操作流程、工作流约束、状态、历史、仓库现场或同步时间。
-- 工作流行为约束：按用户指令创建、修改或关闭 M 条目，记录范围、规则、依据和状态；`init` 首次生成的默认 M 与用户条目同等，无来源区分，不覆盖已有或补建被 `disabled`/删除的条目；不写工程约束或模块行为描述。
+- 工作流行为约束：按用户指令创建、修改或关闭 M 条目，记录范围、规则、依据和状态；可按用户指令保留或修改条目内的 `## 模板` 节；`init` 首次生成的默认 M 与用户条目同等，无来源区分，不覆盖已有或补建被 `disabled`/删除的条目；不写模块行为描述、接口 schema、产品需求或项目事实。
 - 模块条目：按用户指令或 change 收尾创建或更新受影响条目，写清状态、路径、职责、行为和边界；路径指向实际代码，只有行为边界变化才更新，纯实现调整不改。
 - 参考：只登记外部指针的类型、路径或 URL、版本或日期、用途和状态；项目内产物不登记。
 - 改进：记录用户提供的方向、依据、影响和状态。
@@ -64,7 +64,7 @@ description: 维护 SNAPSHOT、模块条目、milestone 状态、M/I 条目和�
 
 - 当前项目描述写 SNAPSHOT，只包括项目身份、技术栈及版本、支持的平台和交付形态，不复制其他文档的内容概要。
 - 已承诺工作写 tasks 或 change。
-- 工作流行为约束写 M；工程约束和模块行为不写 M。
+- 工作流、需求、设计、验证与评审政策写 M；模块行为、接口 schema、产品需求和项目事实不写 M。
 - 模块职责、路径与对外行为边界写模块条目（MODxx）；同一模块只保留一个条目。
 - 选择及其成立前提保留在 change 的 design，随 change 归档。
 - 目录树之外的外部指针写 R。
@@ -80,7 +80,7 @@ description: 维护 SNAPSHOT、模块条目、milestone 状态、M/I 条目和�
 - 检查编号唯一且与 git 历史不冲突。
 - 检查 I 与 tasks/change 没有重复活跃工作。
 - 检查 references 只登记外部指针，没有登记项目内产物。
-- 对照模板检查小节和字段，确认没有模板之外的小节：M/I 条目、MOD 条目、SNAPSHOT 和 tasks 对照 `init` 技能的 `references/memory-templates.md`，`MSxx` 对照 `milestone-planner` 技能的 `references/milestone-template.md`；M 状态只为 `active`、`disabled` 或 `superseded-by <Mxx>`。
+- 对照模板检查小节和字段，确认没有模板之外的小节：M/I 条目、MOD 条目、SNAPSHOT 和 tasks 对照 `init` 技能的 `references/memory-templates.md`，`MSxx` 对照 `milestone-planner` 技能的 `references/milestone-template.md`；M 条目可含可选的 `## 模板` 节及命名模板，除此之外不得新增小节；M 状态只为 `active`、`disabled` 或 `superseded-by <Mxx>`。
 - 收尾 change 的 Plan Review 或 Act Response 存在未处理 Issue 候选时报告（不阻塞、不写入）。
 - 检查每个仍有效的 `required` Iteration/Cycle Evidence 目录和 Cycle README 可定位。被后续 `replan-required` Review 明确替代的无效 `required` 不要求 Evidence 目录，但必须能从父 Cycle 定位偏差分类和 `Next Cycle`。`none` 的 Cycle 不要求 Evidence 目录。
 - 收尾后检查 change 分支已删除，`.agents/changes/` 下不再有该 change 目录。
