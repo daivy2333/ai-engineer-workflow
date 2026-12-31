@@ -49,7 +49,7 @@ Task Definition 是 Act 的任务级执行依据，其 Targets、Current/Require
 - Required behavior: <完成后可观察行为，含必须完成的接口、状态或错误语义变化>
 - Preserve: <必须保持的约束>
 - Forbidden: <不得修改或扩大的范围>
-- Test: <验证位置、命令与通过条件；失败含义；适用 active M 要求的先行观察、形式化验证或附加步骤一并写明>
+- Test: <需新写的测试（类型、位置、最小用例集）或复用的既有测试，或明确不新增测试及替代验证方式；验证位置、命令与通过条件；失败含义；适用 active M 要求的先行观察、形式化验证或附加步骤一并写明>
 - Additional verification: <仅写 Test 未覆盖的人工步骤、边界或端到端检查；没有则省略>
 
 变量名、辅助函数拆分和等价局部控制流不写入 Task Definition，除非它们影响可观察行为或责任边界。
@@ -90,7 +90,7 @@ Task Definition 是 Act 的任务级执行依据，其 Targets、Current/Require
 
 ### 与计划的偏差
 
-<偏差、原因和影响；没有则整节省略>
+<偏差、原因和影响；计划外新增的测试及必要性写在此处；没有则整节省略>
 
 ### 阻塞交接
 

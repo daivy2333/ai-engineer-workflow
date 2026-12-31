@@ -34,7 +34,7 @@ Plan Review 明确要求当前 Cycle 修复时，Act 恢复当前 Cycle，只消
 `Plan Context: ready` 即执行授权。Act 不制定或复核计划，直接按 ready 的 Plan Context 与适用 active M 实施并验证。对每个 task 或 repair item 执行：
 
 1. 标记任务进行中。
-2. 按 Task Definition 的验证要求和适用 active M（默认 `verification-policy`）的测试规范执行验证；形式化验证按该规范执行。
+2. 按 Task Definition 的验证要求和适用 active M（默认 `verification-policy`）的测试规范执行验证；只编写 Task Definition 安排的测试，计划外确需新增时在 Act Response 说明必要性；形式化验证按该规范执行。
 3. 遇到当前执行依据未覆盖的框架、工具或实现机制问题，按专家咨询规则咨询专家（Lean 模型或证明问题咨询 `lean` 专家）；建议不得改变当前 Task Definition、不变量或 Acceptance。
 4. 按 Task Definition 做满足当前任务的最小改动。
 5. 运行验证，必要时按要求重构并复验。
@@ -128,7 +128,7 @@ blocked 的常规出路是 Plan Review（rework/replan）。仅当用户直接�
 6. initial 或 replan Cycle 在 Act Response 中列出完成的 task；rework Cycle 列出完成的 repair item。不新增计划外 task，不维护独立的 Iteration 状态。
 7. 首次报告填写当前 Cycle 的 `Act Response`；当前 Cycle 修复后覆盖整个 Response，使其成为包含原实施和最新修复的完整当前状态，不追加逐轮历史：
    - 实际改动，含文件和符号。
-   - 与计划的偏差及原因。
+   - 与计划的偏差及原因（含计划外新增测试的必要性）。
    - 自检发现、已修复内容和遗留 Minor 问题。
    - 验证命令与实际结果。
    - Persisted Evidence 路径；未设 required 时整节省略。

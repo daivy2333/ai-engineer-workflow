@@ -91,7 +91,7 @@ Gate 1 通过或显式跳过后，把 change 产物提交到 change 分支（Cyc
 
 ### Step 5：制定任务和 Iteration Plan
 
-按 Cycle 模板为每个单一范围的任务填写 Task Definition：映射 requirement（适用需求规范要求的场景一并映射），明确依赖、目标位置、当前与目标行为、必须保持和禁止修改的边界、验证要求和共享停止条件。验证要求按适用 active M（默认 `verification-policy`）填写验证位置、命令、通过条件和失败含义；形式化验证与附加验证适用时一并写明。默认用 Act Response 保存 Gate 结果；Gate、测试或 Review 的数量不能成为创建 Evidence 的理由。
+按 Cycle 模板为每个单一范围的任务填写 Task Definition：映射 requirement（适用需求规范要求的场景一并映射），明确依赖、目标位置、当前与目标行为、必须保持和禁止修改的边界、验证要求和共享停止条件。验证要求按适用 active M（默认 `verification-policy`）填写并明确测试编写范围：哪些位置要新写测试（类型与最小用例集）、复用哪些既有测试，或明确不新增测试及替代验证方式；同时写验证位置、命令、通过条件和失败含义；形式化验证与附加验证适用时一并写明。默认用 Act Response 保存 Gate 结果；Gate、测试或 Review 的数量不能成为创建 Evidence 的理由。
 
 执行依据只写一次：`tasks.md` 的任务只写编号、标题和 requirement 映射，Task Definition 只写在当前 Cycle。背景、调查证据和 Implementation Guidance 不得给出与 Task Definition 冲突的指令，也不规定非实质实现选择。
 
@@ -129,7 +129,7 @@ Design、代码位置和 Iteration 分别由 design、Task Definition 的 Target
 9. 只读取公共规则和当前 Cycle 的新 Act，是否无需回读 Assistant、Explorer、Analysis、前序 Cycle 或其他规划资料，无需重新调查或设计，就能建立第一个验证并执行。
 10. 适用 active M 要求的用户选择是否已完成（如适用 requirements-policy 的方案选择）。
 11. 非实质未知项是否留在 Risks and Notes，且不会迫使 Act 决定接口或错误语义。
-12. 验证设计是否符合适用 active M（默认 `verification-policy`，含直接证明目标行为和真实入口要求），且没有身份证明机制、判定层或自引用验证，也没有为测试工具而写的工具测试。
+12. 验证设计是否符合适用 active M（默认 `verification-policy`，含直接证明目标行为），测试编写范围已在 Task Definition 中明确（计划内测试、复用既有测试或不新增测试的替代验证），且没有身份证明机制、判定层、自引用验证或为测试工具而写的工具测试。
 13. 涉及形式化验证时，按适用 active M（默认 `verification-policy`）核对定理范围、假设、实现对齐、受影响目标和验证命令；没有形式化义务时写明 `None`。
 
 ### Step 8：创建首个 Iteration 和 Cycle
@@ -175,7 +175,7 @@ Gate 2 全部 `PASS`，或用户明确承担全部 `SKIPPED` 项的风险并批�
 用户要求检查 Act 结果时：
 
 1. 读取 `reported` 或 `blocked` Cycle 的 `Plan Context` 和 `Act Response`，确认其所属逻辑 Iteration 和 `Review Result` 仍为 `pending`。若中断前已写入后继 Cycle 或 Iteration，先验证并复用，不重复创建。
-2. 独立阅读实际代码和 diff，diff 以 change 分支的 merge-base 到 HEAD 为界，核对 Act Response、自检和计划要求的 Evidence。
+2. 独立阅读实际代码和 diff，diff 以 change 分支的 merge-base 到 HEAD 为界，核对 Act Response、自检和计划要求的 Evidence，并核对测试是否都在计划范围内、计划外测试的必要性是否成立。
 3. 按适用 active M（默认 `review-policy`）的完整评审及其 `review-checklist` 模板执行，覆盖 Gate 3 留下的命名、死代码、局部结构等表面检查。
 4. Act 已报告且覆盖范围未失效的验证结论直接沿用并注明来源，Plan 只补跑 Act 未覆盖的检查；出现重查情形时按适用 active M（默认 `verification-policy`）和 act › 验证规则重跑，并把差异记入 Findings。Act 的自检只作为输入，不得代替 Plan 对代码和 Acceptance 的独立检查。
 5. 状态为 `blocked` 时，已完成且验证结论未失效的任务直接沿用；审查集中在阻塞交接、部分实现、工作区状态和按需存在的 BLOCKED Evidence。
