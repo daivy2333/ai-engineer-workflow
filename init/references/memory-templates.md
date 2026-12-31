@@ -82,7 +82,7 @@ M 条目可附带可选的 `## 模板` 节，用于承载伸缩型文档的骨�
 
 路径：`.agents/docs/milestones/MSxx-<topic>.md`
 
-单条目模板与拆分规则见 `milestone-planner` 技能的 `references/milestone-template.md`。`tasks.md` 只保留路线叙述、依赖图、平衡审计和同步规则。
+单条目模板与拆分规则见 `milestone-planner` 技能的 `references/milestone-template.md`。Milestone 条目只使用该模板的字段，不新增跨条目汇总段。
 
 ## Modules
 
@@ -129,28 +129,12 @@ M 条目可附带可选的 `## 模板` 节，用于承载伸缩型文档的骨�
 - **支持平台**：<操作系统或运行环境>
 ```
 
-SNAPSHOT 不保存模块、目录、功能清单、工作状态、操作流程、工作流约束、原因、历史记录、仓库现场或文档地图。这些内容按类型写入对应产物：模块职责与路径写模块条目，工作流行为约束写 M，产品能力与使用写 README 或产品文档，操作流程写 Runbook，工作状态写 milestones、tasks 或 change。SNAPSHOT 只在项目身份、技术栈或交付形态变化时刷新。
+SNAPSHOT 不保存模块、目录、功能清单、工作状态、操作流程、工作流约束、原因、历史记录、仓库现场或文档地图。这些内容按类型写入对应产物：模块职责与路径写模块条目，工作流行为约束写 M，产品能力与使用写 README 或产品文档，操作流程写 Runbook，工作状态写 milestones 或 change。SNAPSHOT 只在项目身份、技术栈或交付形态变化时刷新。
 
 默认 M 条目使用固定 topic 后缀，编号 `Mxx` 按现有文件名和 git 历史的最大编号递增；默认条目和用户条目使用同一模板（含可选 `## 模板` 节），不添加来源字段。
 
-`tasks.md` 只设四个小节和可选的候选池：
-
-```markdown
-# Tasks
-
-## 路线叙述
-
-## 依赖关系图
-
-## 平衡与拆分审计
-
-## 与 change 的同步规则
-```
-
-候选池（D-candidates）：不归入任何 milestone 的候选，写法见 `milestone-planner` 技能的 `references/milestone-template.md`。
-
-`MSxx` 条目本身在 `.agents/docs/milestones/` 下各自成文，不进 tasks。
+`MSxx` 条目本身在 `.agents/docs/milestones/` 下各自成文。
 
 Milestone 与 change 数量不绑定。路线规划由 `milestone-planner` 负责，运行状态由 `docs-maintainer` 按用户指令同步。
 
-未批准的想法不进入 tasks。AGENTS.md 不记录项目事实，由 `init` 按最新模板生成或刷新。
+未批准的想法不进入持久化产物。AGENTS.md 不记录项目事实，由 `init` 按最新模板生成或刷新。

@@ -41,7 +41,7 @@ description: 为新功能、Bug 修复或重构完成需求确认、方案选择
 - `proposal.md`：目标、需求、范围和明确不做的内容；适用 active M（默认 `requirements-policy`）有 `proposal` 模板时按该模板组织，并纳入规范要求的分析内容。
 - `design.md` 与 `tasks.md` 此时只视为草稿。完成实现调查前，不得把设计、任务或 Gate 2 标记为 ready。
 
-不要同步全局 tasks、milestones、SNAPSHOT 或模块条目，也不要调用 `docs-maintainer`。change 获批不等于用户授权更新项目现状。
+不要同步全局 milestones、SNAPSHOT 或模块条目，也不要调用 `docs-maintainer`。change 获批不等于用户授权更新项目现状。
 
 ## Gate 1：Requirements and Scope Approval
 

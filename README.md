@@ -24,7 +24,7 @@
 | Codex | `~/.agents/skills/` |
 | OpenCode | `~/.config/opencode/skills/`，或复用上述任一目录 |
 
-技能组是用户级资产，项目仓库只承载 `.agents/` 下的数据：`docs/`（SNAPSHOT、tasks、milestones、modules）、`memory/`（项目记忆）、`changes/`（变更，含 change 内 Evidence）、`analysis/`、`runbooks/`、`issues/`。初始化不向项目写入技能或模板副本；能运行体系技能即证明技能组已装载。
+技能组是用户级资产，项目仓库只承载 `.agents/` 下的数据：`docs/`（SNAPSHOT、milestones、modules）、`memory/`（项目记忆）、`changes/`（变更，含 change 内 Evidence）、`analysis/`、`runbooks/`、`issues/`。初始化不向项目写入技能或模板副本；能运行体系技能即证明技能组已装载。
 
 目标项目以 `AGENTS.md` 保存公共规则，首次初始化同时生成固定 topic 的默认 M 规范。change 的创建、验证和归档用目录与 git 操作完成；专家咨询、autopilot agent 派发和常驻流程监察共用 Orca 派发后端，默认可用。
 
@@ -90,7 +90,7 @@ milestone-planner
   → 读取项目目标、状态和已有分析
   → 建立阶段成果、依赖、稳定结果和故障边界
   → 聚合过细阶段，拆分过重阶段
-  → 用户批准后写入 tasks 的 MSxx
+  → 用户批准后写入 milestones 的 MSxx
   → 终止，不创建 change
 
 plan
@@ -156,7 +156,6 @@ Assistant 只恢复项目体系文档上下文。当前会话已读取且未变�
 | Improvements | 用户提供的未来工作方向，一条目一文件 | `.agents/memory/improvements/Ixx-<topic>.md` |
 | Milestones | 项目路线、稳定结果和阶段边界，一条目一文件 | `.agents/docs/milestones/MSxx-<topic>.md` |
 | Modules | 模块职责与行为边界，一条目一模块 | `.agents/docs/modules/MODxx-<topic>.md` |
-| Tasks | 路线叙述、依赖图、平衡审计与同步规则 | `.agents/docs/tasks.md` |
 | Analysis | 调查、实验和评估正文 | `.agents/analysis/` |
 | Runbooks | 已验证、可重复或高风险的操作 | `.agents/runbooks/` |
 | Issues | 缺陷记录：发现、事件、处置与关闭 | `.agents/issues/` |
@@ -199,14 +198,14 @@ OpenCode 官方要求技能名在所有发现目录中保持唯一。同一台�
 - `AGENTS.md` 只保存角色职责、路由、产物权威、状态与授权语义和不可削弱的底线，不记录项目现状；由 `init` 按最新模板生成或刷新，其他流程不写。
 - 历史 change 的 proposal、design、tasks、Cycle、Review 只作历史记录和解释，不作为新计划的输入约束、前提或执行依据；活跃 change 内的 design 仍是当前执行依据。
 - SNAPSHOT 只记录项目身份、技术栈及版本、支持的平台和交付形态；模块职责与行为边界写模块条目；工作流行为约束写 M；工作状态写入 milestone 条目与活跃 change。
-- `init` 不分析项目或规划路线；首次初始化按固定 topic 生成默认 M 规范（含默认 `## 模板` 节），再次触发时用最新模板整体刷新 `AGENTS.md`，已有 SNAPSHOT、tasks、M/I 和模块条目保留，不覆盖、不补建用户 `disabled` 或删除的 M 条目。
+- `init` 不分析项目或规划路线；首次初始化按固定 topic 生成默认 M 规范（含默认 `## 模板` 节），再次触发时用最新模板整体刷新 `AGENTS.md`，已有 SNAPSHOT、M/I 和模块条目保留，不覆盖、不补建用户 `disabled` 或删除的 M 条目。
 - 模块条目一条目一模块，只写当前职责、路径与行为边界，不写实现细节、需求场景、测试结果或历史；实现细节留在代码、README、design 或 analysis。
 - 所有 M 条目同等，无默认/用户来源区分；M 承载工作流、需求、设计、验证与评审等可调规范，不写模块行为描述、接口 schema、产品需求、选择历史或项目事实；需要骨架的规范随 M 条目附带可选 `## 模板` 节；技能只读取 active 条目，`disabled` 或缺失视为未设置，核心角色保留最小职责，不设隐藏方法回退。
 - 可复用的构建、测试和其他命令行操作流程写入 Runbook。
 - 项目 Lean 代码与 Lake 配置统一放在仓库根目录 `formal/`；模块、目标、契约、假设和实现对齐的索引写 `formal/README.md`，不新增 `.agents` 文档类型；Lean 验证遵守现有测试的受影响集、并行度和全量验证锁规则。
 - 全量验证严格限额：默认受影响回归集；全量仅在三类高成本情形预算，单 change 最多一次，autopilot 单次 goal 全局最多一次，第二次须用户明确批准；autopilot 高成本操作派发前须流程监察同意。全量验证的仓库级串行锁是运行时资源，不进入产物、Evidence 或提交；预算、上限和锁规则正文在默认 M `verification-policy`，流程细则在 `act/references/verification.md`。
 - `review` 只做需求、代码、测试、质量、安全和易用性等技术评审；流程与 M 规范合规由 autopilot 的流程监察负责，非 autopilot 流程由执行角色 Gate 自检和用户审计负责，不新增持久化产物、状态或 Gate。
-- 里程碑条目写入 `.agents/docs/milestones/`，一条目一文件，使用 `MSxx`，不与 change 数量绑定；路线叙述与依赖图写 tasks。
+- 里程碑条目写入 `.agents/docs/milestones/`，一条目一文件，使用 `MSxx`，不与 change 数量绑定。
 - change 的 `tasks.md` 预先规划全部逻辑 Iteration，Map 不记录执行尝试次数。
 - 每个逻辑 Iteration 使用 `iterations/<III-title>/` 目录；首次执行写入 `000-initial.md`，后继执行写入同目录的 rework 或 replan Cycle。
 - 有限修复沿用当前执行依据和 Cycle；需要新执行依据时使用 `rework-required`，且不修改 Iteration Map；`replan-required` 调整目标、范围、依赖、验证方式或验收边界。

@@ -124,6 +124,6 @@ Recorder 只记录来源能够支持的内容；外部长日志只引用位置�
 - 根据计划或猜测创建 Runbook。
 - 把未确认根因写成事实。
 - 修改 Act Response、Plan Review、change tasks 或 Evidence。
-- 创建、修改或归档 M、I、tasks、SNAPSHOT、模块条目或 change。
+- 创建、修改或归档 M、I、SNAPSHOT、模块条目或 change。
 - 自动归档产物。
 - 调用 Compressor 改写 Runbook 或 Issue。

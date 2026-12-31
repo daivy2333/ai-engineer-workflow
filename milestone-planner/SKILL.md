@@ -14,10 +14,10 @@ description: 将项目目标规划为工作量适中、可独立验证和排障�
 
 ## 职责边界
 
-- 读取项目目标、SNAPSHOT、模块条目、tasks、适用的 active M、I 条目和已有 analysis。
+- 读取项目目标、SNAPSHOT、模块条目、适用的 active M、I 条目和已有 analysis。
 - 创建、拆分、合并、排序尚未执行的 `MSxx`。
 - 定义阶段成果、工作范围和稳定结果。
-- 只在用户批准后写入 `.agents/docs/milestones/` 与 `.agents/docs/tasks.md` 的路线叙述。
+- 只在用户批准后写入 `.agents/docs/milestones/`。
 - 不要求 Explorer、Plan、Act 或 Maintainer 生成专用交接。
 - 不调用其他 skill，不创建 change，不修改产品代码。
 - 不替代 `plan` 的需求分析、实现调查、设计和 Task Definition。
@@ -30,13 +30,13 @@ Milestone 与 change 不绑定数量。一个 milestone 可以由一个或多个
 
 体系上下文按公共规则 › 读取顺序 复用，只补读规划所缺的信息：
 
-1. `AGENTS.md`、`.agents/docs/SNAPSHOT.md`、`.agents/docs/modules/` 目录内容、`.agents/docs/tasks.md` 和 `.agents/docs/milestones/` 目录内容；当前上下文没有具体内容时再读取。
+1. `AGENTS.md`、`.agents/docs/SNAPSHOT.md`、`.agents/docs/modules/` 目录内容、`.agents/docs/milestones/` 目录内容；当前上下文没有具体内容时再读取。
 2. 适用于路线规划的 active M 条目、相关模块条目和 references。
 3. 已存在且与目标相关的 analysis。
 4. 未关闭的 Issue（`ls .agents/issues/` 定位）。
 5. 活跃 change 的名称、目标和状态。
 
-Analysis 是可选依据。缺少足够信息时，列出规划缺口并停止；不要求 Explorer 扩展职责，也不自行深挖代码。
+Analysis 是可选依据。缺少足够信息时，列出缺失的依据并停止；不要求 Explorer 扩展职责，也不自行深挖代码。
 
 明确本次允许调整的 roadmap 范围。默认不改写 `active`、`completed` 或 `superseded` milestone。
 
@@ -66,16 +66,15 @@ Analysis 是可选依据。缺少足够信息时，列出规划缺口并停止�
 - 稳定结果和退出标准。
 - Non-goals。
 - 合并与拆分理由。
-- 尚未解决的规划缺口。
 
-用户批准前不修改 tasks。用户可以批准全部、限制范围或要求重新平衡。
+用户批准前不写入 milestones。用户可以批准全部、限制范围或要求重新平衡。
 
 ## Phase 5：WRITE
 
-按模板新建或精准更新 milestone 文件，并同步 `.agents/docs/tasks.md` 的路线叙述：
+按模板新建或精准更新 milestone 文件：
 
 1. 读取现有最大 `MSxx` 和 git 历史后递增，不复用已删除编号。
-2. 保留现有 change 状态和用户无关内容。
+2. 保留现有 change 引用和用户无关内容。
 3. 新建 milestone 使用 `planned` 或 `ready`。
 4. 只调整用户批准范围内的 `planned` 和 `ready` 条目。
 5. milestone 条目用 Consumes 记录消耗的 ISSxx / Ixx，用 Split signals 记录执行中的拆分或并回信号。
@@ -103,7 +102,6 @@ Analysis 是可选依据。缺少足够信息时，列出规划缺口并停止�
 - 聚合审计与拆分审计结果。
 - 消耗的 ISSxx（供用户交 Recorder 关账）。
 - 修改文件。
-- 未解决的规划缺口。
 - 跳过项及原因。
 
 然后终止。不要自动进入 Explorer、Plan、Act、Maintainer 或 Archivist。
@@ -115,5 +113,5 @@ Analysis 是可选依据。缺少足够信息时，列出规划缺口并停止�
 - 把测试、观测和排障能力统一推迟到路线末端。
 - 预先规定 milestone 必须对应一个 change。
 - 为后续 Plan 编写实现细节、代码符号或测试方案。
-- 未经批准写入 milestones 或 tasks。
+- 未经批准写入 milestones。
 - 静默改写运行中或历史 milestone。

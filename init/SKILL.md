@@ -33,7 +33,6 @@ description: 初始化项目规则、状态文档、模块条目目录和项目�
    - `.agents/memory/improvements/`
 3. 以下文件缺失时按 [references/memory-templates.md](references/memory-templates.md) 创建；已存在时保留，不覆盖、不合并：
    - `.agents/docs/SNAPSHOT.md`：固定三节模板。
-   - `.agents/docs/tasks.md`：固定四节骨架；候选池可选，不预填。
    - `.agents/memory/references.md`：以 `# References` 开头的空文档，不创建占位 R 条目。
 4. 首次初始化（Phase 0 检测到 `.agents/` 与 `AGENTS.md` 均不存在）时，按 [references/default-m-policies.md](references/default-m-policies.md) 生成八个默认 M 条目，topic 固定为 `verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`；文件名 `<Mxx>-<topic>.md`，编号按现有文件名和 git 历史的最大编号递增，正文标题中的 `<Mxx>` 替换为分配编号，`状态` 写 `active`；条目内的可选 `## 模板` 节按原文生成。生成后即为普通 M，不添加来源标记。项目已存在时不生成或补建默认 M。
 5. 不读取项目代码、README 或历史文档，不生成项目描述、用户自定义 M/I 条目或模块条目，不规划里程碑。
@@ -56,7 +55,7 @@ Cycle 文件由 `plan` 按其技能内模板创建，`.agents/docs/` 下不设 t
 - `AGENTS.md` 里的规则引用都能定位：`公共规则 › 小节` 对应模板里的章节名。
 - 缺失时创建的 SNAPSHOT 只含项目身份、技术栈及版本、支持的平台和交付形态三节；已有文件未被覆盖。
 - 模块条目目录存在；初始化不生成模块条目占位文件。
-- 缺失时创建的 tasks 只含模板定义的固定小节；已有 tasks 未被覆盖；里程碑目录存在。
+- 里程碑目录存在；初始化不创建 `.agents/docs/tasks.md`。
 - 固定模板文档只用模板定义的小节和字段；design、proposal 等伸缩型文档按对应技能和适用 active M 模板定义的结构展开。
 - 首次初始化按 [references/default-m-policies.md](references/default-m-policies.md) 生成八个固定 topic 的默认 M 条目（含文件定义的条目内 `## 模板` 节）；已有项目不生成或补建，不覆盖已有条目或恢复用户 `disabled`/删除的条目；M 条目无默认/用户来源区分。
 - 可调工作流规范只写默认 M 或用户 M，不在 AGENTS 重复正文；`AGENTS.md` 只含角色职责、路由、产物权威、状态/授权语义和不可削弱的底线。
@@ -64,7 +63,7 @@ Cycle 文件由 `plan` 按其技能内模板创建，`.agents/docs/` 下不设 t
 - 记忆目录与 references.md 存在；references.md 只含标题或合法 R 条目，无占位条目；`ls` 与 `grep` 可检索条目；M 模板包含 `disabled` 状态。
 - Cycle 文件由 plan 按技能内模板创建，`.agents/docs/` 下无 templates 目录。
 - change 目录支持逻辑 Iteration Plan；`rework-required` 和 `replan-required` 在同一 Iteration 内创建对应后继 Cycle，只有后者修改未完成计划。
-- tasks 承载路线叙述、依赖图和同步规则，milestone 条目各自成文，且 milestone 与 change 数量不绑定。
+- milestone 条目各自成文，且 milestone 与 change 数量不绑定。
 - Cycle 格式默认省略 Persisted Evidence 节，设 `required` 须满足白名单并回答 Evidence 规则的四问；Evidence 按需创建且不登记 R，无效 `required` 进入 blocked Plan Review。
 - 身份证明机制的禁令已生成，Gate 只由目标行为、状态、输出或错误结果通过。
 - 默认 M `verification-policy` 包含全量验证条件、次数上限、仓库级串行锁和无法加锁时的停止处理；AGENTS 只保留真实验证底线并引用适用 M。

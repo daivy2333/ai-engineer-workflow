@@ -10,7 +10,7 @@
 
 **Archive（文件内条目）**
 
-源条目移除并留墓碑 `<!-- arc: <短hash> -->`，完整内容在被删前所在提交的 git 历史中，用 `git show <hash>:<路径>` 取回。用于 references 行和 tasks 段落。
+源条目移除并留墓碑 `<!-- arc: <短hash> -->`，完整内容在被删前所在提交的 git 历史中，用 `git show <hash>:<路径>` 取回。用于 references 行。
 
 **Archive-File（条目文件）**
 
@@ -107,12 +107,6 @@ Issue 的 M 或 Runbook 候选由 `experience-recorder` 在创建或更新时列
 - `stale` 状态：保留并交给 Maintainer 刷新。
 - 工作状态、操作流程、工作流约束、模块、目录、功能清单、原因或历史记录：不保留在 SNAPSHOT，由 Maintainer 刷新时移出并交对应权威处理。
 
-**tasks**
-
-- 路线叙述、依赖图、平衡审计和同步规则：Keep。
-- `MSxx` 条目本身按 milestones 规则判断。
-- 未批准想法：迁移到 I 或删除误录。
-
 **AGENTS.md**
 
 由 `init` 按最新模板生成或刷新；Archivist 永不修改或归档，只能报告 `SUGGEST-REVIEW`。
@@ -130,6 +124,5 @@ Issue 的 M 或 Runbook 候选由 `experience-recorder` 在创建或更新时列
 - 编号注释到下一个同类编号，包括 `MSxx`。
 - 同级条目标题到下一个同级标题。
 - 表格中每个数据行为独立条目。
-- checkbox 每行为独立任务。
 - 条目文件整个文件为一条目。
 - 编号唯一且递增；无编号条目在写入前分配编号。

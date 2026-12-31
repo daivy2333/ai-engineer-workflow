@@ -20,7 +20,7 @@ description: 按已批准的计划和当前 Cycle 上下文执行任务、Gate �
 1. 按公共规则 › 读取顺序 复用体系上下文；公共规则缺失时先读取 `AGENTS.md`。
 2. 找到当前逻辑 Iteration 中最新且 `Plan Context` 为 `ready`、`Review Result` 为 `pending`、没有后继 Cycle 的 Cycle，完整读取当前 Cycle。Act Response 应尚未填写、为有明确当前 Cycle 修复意见的 `reported`，或为已获用户恢复指令的 `blocked`。
 3. 实施在 change 分支上进行；不在该分支时先切换。派发指令指定工作区路径时以指令为准。
-4. 只执行当前 Plan Context 列出的 task、repair item，或 Plan Review 明确要求且仍受当前执行依据约束的有限修复。按 Plan Context 的 Applicable M 执行；不要为实施重新读取 SNAPSHOT、模块条目、全局 tasks、M/I 条目、references、Explorer Analysis、change 计划产物或 Cycle 模板。触发专家咨询时，只读取专家咨询规则及相关 active M 条目，不恢复其他项目记忆。
+4. 只执行当前 Plan Context 列出的 task、repair item，或 Plan Review 明确要求且仍受当前执行依据约束的有限修复。按 Plan Context 的 Applicable M 执行；不要为实施重新读取 SNAPSHOT、模块条目、M/I 条目、references、Explorer Analysis、change 计划产物或 Cycle 模板。触发专家咨询时，只读取专家咨询规则及相关 active M 条目，不恢复其他项目记忆。
 5. 按 Task Definition 读取目标代码和测试所需的局部上下文；不重新调查调用链、影响范围或 Current-State Evidence。
 6. 读取 `Persisted Evidence` 模式和全部 `required` 项；`none` 时不读取 Evidence 规则，除非计划新增证据。
 7. 使用当前环境的任务追踪能力记录每个 Phase、Task、Gate 和跳过项。
@@ -182,7 +182,7 @@ Experience Candidates 只记录可能满足以下条件的实施经验：
 
 - 自检存在未解决的阻断项时不得标记 `reported`。
 - 用户已解决阻塞并要求继续时，仅因旧状态为 `blocked` 而拒绝恢复。
-- 修改全局 tasks、SNAPSHOT、模块条目或项目记忆。
+- 修改 SNAPSHOT、模块条目或项目记忆。
 - 调用 Maintainer、Plan 或 Archivist。
 - 未经用户明确授权调用 Experience Recorder。
 - 归档 change、清理分支或执行其他生命周期收尾。

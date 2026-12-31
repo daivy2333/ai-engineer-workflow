@@ -1,6 +1,6 @@
 # AGENTS.md 模板
 
-此模板生成项目公共规范。模板只保留不随项目调整的角色职责、路由、产物权威、状态与授权语义、安全与正确性底线。可调的工作流规范、阈值和偏好由首次初始化生成的默认 M 规范承载，由用户通过 `docs-maintainer` 修改或关闭。项目入口信息写入 SNAPSHOT，模块职责与行为边界写入模块条目，工作状态写入 milestone 条目、tasks 或 change。
+此模板生成项目公共规范。模板只保留不随项目调整的角色职责、路由、产物权威、状态与授权语义、安全与正确性底线。可调的工作流规范、阈值和偏好由首次初始化生成的默认 M 规范承载，由用户通过 `docs-maintainer` 修改或关闭。项目入口信息写入 SNAPSHOT，模块职责与行为边界写入模块条目，工作状态写入 milestone 条目或 change。
 
 ## 模板目录
 
@@ -28,8 +28,7 @@
 | 项目入口信息 | `.agents/docs/SNAPSHOT.md` | `docs-maintainer` |
 | 模块条目 | `.agents/docs/modules/MODxx-<topic>.md` | `docs-maintainer`（收尾同步）、直接执行 |
 | Milestone 条目 | `.agents/docs/milestones/MSxx-<topic>.md` | `milestone-planner` |
-| 路线叙述与依赖图 | `.agents/docs/tasks.md` | `milestone-planner` |
-| 路线与项目状态 | `.agents/docs/tasks.md` 与 milestone 条目的 Status | `docs-maintainer` |
+| 路线与项目状态 | milestone 条目的 Status | `docs-maintainer` |
 | 工作流行为约束（含默认 M） | `.agents/memory/project-model/Mxx-<topic>.md` | `init`（首次初始化默认生成）、`docs-maintainer`（按用户指令） |
 | 参考（外部指针） | `.agents/memory/references.md` | `docs-maintainer` |
 | 改进 | `.agents/memory/improvements/Ixx-<topic>.md` | `docs-maintainer` |
@@ -48,7 +47,7 @@
 
 ## 读取顺序
 
-- 新会话：assistant 读取 AGENTS.md → SNAPSHOT → tasks 与 milestones → active changes，并按问题补充相关模块条目、M/I、references 和持久化产物。
+- 新会话：assistant 读取 AGENTS.md → SNAPSHOT → milestones → active changes，并按问题补充相关模块条目、M/I、references 和持久化产物。
 - 每个阶段或 skill 开始前，按当前 skill、阶段或场景读取适用的 active M 工作流行为约束；M 承载本项目工作流行为规则（含 init 默认生成及可选 `## 模板` 节），与当前用户明确指令冲突时以用户指令为准，多条 active M 冲突时询问用户。`disabled` 的 M 条目忽略；规范缺失时按当前 skill 的最小职责执行，不设隐藏方法回退。
 - 当前会话中来源明确、细节仍可用且读取后未变化的信息直接复用；Skill 切换本身不触发重复读取。
 - 后续 Skill 只补读当前任务缺失的信息和实际操作对象。只有概括而缺少所需细节、来源可能变化或需要新的运行证据时，才重新读取对应权威来源。
@@ -112,8 +111,7 @@
 - 产品能力、使用说明和示例写 README 或对应产品文档；模块内部实现和调查结论留在代码、design 或 analysis。
 - 工作流行为约束写 project-model 的条目文件，编号 `Mxx`：承载本项目工作流行为规则，包括 `init` 首次初始化生成的默认规范（固定 topic：`verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`）和用户建立或修改的条目。所有 M 条目同等，不区分默认或用户来源；用户可修改、标为 `disabled` 或删除，技能只读取 active 条目，缺失或被 `disabled` 视为未设置，不设隐藏默认回退。M 不保存选择历史、模块行为描述、接口 schema、产品需求或项目事实；需要骨架的规范由 M 条目的可选 `## 模板` 节承载；速查路径和路径表属 R。
 - 其他文档只引用 SNAPSHOT 或模块条目，不复制其正文。
-- 项目路线、稳定结果和阶段边界写 milestones 的单条目文件，编号 `MSxx`，路线叙述与依赖图写 tasks；完成叙事只写对应 `MSxx` 的 Status 一处，不设文件级汇总段。
-- tasks 的进行中、待办和阻塞由 milestone 条目的 Status 与活跃 change 表达，不设独立状态段。
+- 项目路线、稳定结果、阶段边界与依赖写 milestones 的单条目文件，编号 `MSxx`；完成叙事只写对应 `MSxx` 的 Status 一处，不设文件级汇总段、候选池或独立状态段；进行中、待办和阻塞由各 `MSxx` 的 Status 与活跃 change 表达。
 - 已承诺工作写 milestone 条目或 change。
 - 选择及其成立前提写 change 的 `design.md`，随 change 归档。已完成或归档 change 的 proposal、design、tasks、Cycle、Review 只作历史记录和解释，不作为新计划的输入约束、前提或执行依据；新计划基于当前需求、当前代码/测试实际、active M 和模块当前行为边界。活跃 change 内的 design 仍是当前执行依据，直到完成或 replan。
 - 目录树之外的外部指针写 references，编号 `Rxx`；项目内产物不登记 R。
@@ -122,7 +120,7 @@
 - 实施或探索中发现的实质缺陷由 Recorder 登记为 Issue。缺陷状态与处置的权威在 issues/，调查正文留在 analysis 和 change 产物，不复制。
 - 详细调查、实验和评估写 analysis；计划外的已验证结论也保留在 analysis。
 - Cycle 的持久化日志和数据按 Iteration/Cycle 层级写入 change 内 Evidence；普通验证结果写 Act Response。
-- 固定模板文档（M/I/R/MS、MOD、SNAPSHOT、tasks、Cycle、Runbook、Issue、analysis）只使用各自模板定义的小节和字段；design、proposal 等伸缩型文档按对应技能定义的结构展开。信息在固定模板里没有位置时，改放到对应的文档类型；确实需要新位置时先改模板，不临时加小节。
+- 固定模板文档（M/I/R/MS、MOD、SNAPSHOT、Cycle、Runbook、Issue、analysis）只使用各自模板定义的小节和字段；design、proposal 等伸缩型文档按对应技能定义的结构展开。信息在固定模板里没有位置时，改放到对应的文档类型；确实需要新位置时先改模板，不临时加小节。
 - 一项信息只有一个权威位置。其他文档使用编号或路径引用，不复制正文。
 - Analysis、Iteration、Cycle、Act Response、Evidence 与 Issue 可以保留采集时的 revision、环境和命令。这些字段属于历史现场，不是当前项目描述。
 

@@ -19,7 +19,7 @@ description: 清理项目条目、无法正常收尾的 change 和持久化产�
 - `compressor`：活跃文档原地压缩。
 - `archivist`：生命周期判断、归档、arc 墓碑和状态确认。
 
-Archivist 不日常维护 tasks、SNAPSHOT、模块条目或 M/I 条目。
+Archivist 不日常维护 SNAPSHOT、模块条目或 M/I 条目。
 
 ## 不可违反的约束
 
@@ -38,7 +38,7 @@ Archivist 不日常维护 tasks、SNAPSHOT、模块条目或 M/I 条目。
 
 体系上下文按公共规则 › 读取顺序 复用。先读取用户指定目标和判断所需的文档，再按搜索命中补读相关内容：
 
-- `.agents/memory/project-model/`、`.agents/memory/improvements/` 的条目文件，`.agents/memory/references.md`，`.agents/docs/SNAPSHOT.md`、`.agents/docs/tasks.md`、`.agents/docs/milestones/` 与 `.agents/docs/modules/`
+- `.agents/memory/project-model/`、`.agents/memory/improvements/` 的条目文件，`.agents/memory/references.md`，`.agents/docs/SNAPSHOT.md`、`.agents/docs/milestones/` 与 `.agents/docs/modules/`
 - 目标 analysis、runbook、issue 文件
 - 与目标有关的活跃 change 和 `.agents/changes/` 目录内容
 
@@ -50,8 +50,7 @@ Assistant 的既有上下文可以缩小候选范围，但不能代替归档前�
 
 - `Mxx/Rxx/Ixx/MSxx/MODxx`
 - 条目文件的字段行。
-- references 和 tasks 的表格行、段落。
-- checkbox 任务。
+- references 的表格行。
 - analysis、runbook、issue 文件。
 - 活跃 change 的 Iteration、Cycle、Act Response 和按需 Evidence。
 
@@ -106,7 +105,7 @@ Assistant 的既有上下文可以缩小候选范围，但不能代替归档前�
 2. Promote：只报告已获批准实施的 I 条目和建议承接的 change 或 milestone，不改写 I 条目或目标文档；状态与纳入写入交给 Maintainer。
 3. Merge：按判断规则选定保留条目并并入独有信息；被合并的文件内条目按以下 Archive 步骤移除并留墓碑，被合并的条目文件按以下 Archive-File 步骤删除。无法确定保留条目时交用户判定。
 4. 预检活跃 changes。
-5. Archive（文件内条目）：确认条目内容与最近提交一致，精准移除 references 行或 tasks 段落，原位追加墓碑 `<!-- arc: <短hash> -->`，hash 取移除前包含该条目的最近提交。
+5. Archive（文件内条目）：确认条目内容与最近提交一致，精准移除 references 行，原位追加墓碑 `<!-- arc: <短hash> -->`，hash 取移除前包含该条目的最近提交。
 6. Archive-File（条目文件）：删除文件。git 历史保全全文，主分支不再出现该条目。
 7. Stale：状态无法确认的条目在原位标记。
 
@@ -124,7 +123,7 @@ git 操作限定为只读命令（`rev-parse`、`diff`、`show`）、废弃 chan
 
 ## 恢复
 
-M/I/MS/MOD 条目、tasks 段落、references 行和 Analysis 的恢复请求交给 `docs-maintainer`。Runbook 和 Issue 的正文恢复交给 `experience-recorder`。
+M/I/MS/MOD 条目、references 行和 Analysis 的恢复请求交给 `docs-maintainer`。Runbook 和 Issue 的正文恢复交给 `experience-recorder`。
 
 - 条目文件：`git log --diff-filter=D --oneline -- <原路径>` 定位删除提交，`git show <提交>:<原路径>` 取回，按原路径和原编号写回，检查同名冲突。
 - 文件内条目：从 `<!-- arc:` 墓碑 hash 取回内容，按原位插回，删除墓碑行。

@@ -13,7 +13,7 @@ Cycle     = 一次执行尝试，只存在于所属 Iteration 目录
 
 - change 目录创建时同步建立并切换到分支 `changes/<change-name>`。change 的全部产物和代码只在分支上演进；基点默认主分支，依赖另一活跃 change 时由用户显式决定。派发指令已提供检出该分支的 worktree 时，直接使用该 worktree，不重复建立或切换分支。
 - 在 change 分支上写入产物的角色，交付时把本次写入提交到该分支。
-- analysis、Runbook、Issue、M/I 条目、模块条目，以及 tasks、milestones 和 SNAPSHOT 是项目级产物，独立写入发生在主分支；change 分支上只写 change 自身产物与收尾同步（含收尾更新模块条目）。
+- analysis、Runbook、Issue、M/I 条目、模块条目，以及 milestones 和 SNAPSHOT 是项目级产物，独立写入发生在主分支；change 分支上只写 change 自身产物与收尾同步（含收尾更新模块条目）。
 - Plan 只写 Cycle 的 `Plan Context` 和 `Plan Review`，Act 只写当前 Cycle 的 `Act Response`。`Plan Context` 始终不可改写。任务列表只列当前已授权且可执行的工作，完整状态以 change 产物为准。
 - Review 保持 `pending` 且没有后继 Cycle 时，Plan 和 Act 可分别覆盖自己的区域为最新完整状态；得出最终结论或创建后继 Cycle 后，Cycle 冻结。
 - 状态迁移、Review Result 最终结论与重入、rework 与 replan 边界和阻塞恢复见下文各节。
