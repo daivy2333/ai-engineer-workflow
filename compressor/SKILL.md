@@ -14,7 +14,7 @@ description: 原地压缩活跃文档，在不移动、不归档、不删除有�
 - `explorer`：生成分析文档。
 - `experience-recorder`：生成和更新 Runbook、Issue。
 - `compressor`：原地压缩表达。
-- `archivist`：归档、删除和墓碑。
+- `archivist`：归档和删除。
 
 ## Phase 1：SCAN
 

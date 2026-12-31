@@ -49,14 +49,14 @@
 | `docs-maintainer` | 维护状态、模块条目、M/I 条目、外部指针、change 结果同步和正常收尾 |
 | `explorer` | 宏观或微观探索，输出即时回答或分析文档 |
 | `compressor` | 活跃文档原地压缩，不改变状态 |
-| `archivist` | 生命周期判断、无法正常收尾的 change 清理、归档、删除和墓碑 |
+| `archivist` | 生命周期判断、无法正常收尾的 change 清理、归档和删除 |
 | `autopilot` | 接收 goal 指令，读产物状态并派发白名单子代理或 agent worker 自动推进工作流；以常驻流程监察审查 change 调度和高成本操作 |
 
 ### 专项技能
 
 | Skill | 职责 |
 |---|---|
-| `review` | 技术代码评审与质量/安全审查：对照需求和计划检查代码与 diff，判断技术正确性与质量/安全，输出阻断项和建议项；只读，不承担流程与 M 合规检查 |
+| `review` | 技术代码评审与质量/安全审查：对照需求和计划检查代码与 diff，判断技术正确性与质量/安全，输出发现与依据；只读，不承担流程与 M 合规检查 |
 
 act 每个任务后按适用 active M（默认 review-policy）的任务级检查表自检。plan 评审实现结果时使用 `review-policy` 的完整评审；设计用户可见界面时按适用 active M（默认 design-policy）的界面设计方法执行，视觉和交互细节咨询 frontend 专家。流程与 M 规范合规由 autopilot 的流程监察角色检查，非 autopilot 流程由执行角色 Gate 自检和用户审计负责。
 
@@ -144,7 +144,7 @@ docs-maintainer
 
 技能完成不构成下一阶段授权。Plan 和 Act 交付后停止，只提示下一项能力。Explorer 和 Experience Recorder 交付后终止，不调用其他技能。
 
-Assistant 只恢复项目体系文档上下文。当前会话已读取且未变化的信息由后续 Skill 复用；Explorer 调查实际代码，Plan 消化探索结论并补齐缺口，Act 只依据自包含 Plan Context、目标代码和测试实施，不沿引用链重建上游调查。非实质的局部实现差异和 Minor finding 记录后继续；只有会改变行为、接口或错误语义、状态所有权、架构、范围、测试策略或 Acceptance 的问题才阻塞。
+Assistant 只恢复项目体系文档上下文。当前会话已读取且未变化的信息由后续 Skill 复用；Explorer 调查实际代码，Plan 消化探索结论并补齐缺口，Act 只依据自包含 Plan Context、目标代码和测试实施，不沿引用链重建上游调查。发现的问题以最小成本直接修复，不设不阻塞接受的遗留级别；纯风格偏好和等价实现不列为问题。只有会改变行为、接口或错误语义、状态所有权、架构、范围、测试策略或 Acceptance 的问题才阻塞或需要新执行依据。
 
 ### 文档模型
 

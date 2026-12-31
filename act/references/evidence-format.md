@@ -47,7 +47,7 @@ Plan 设 `required` 前四问必须有答案：支持哪个 Acceptance，Act Res
 
 计划偏差可复现或可简短说明时，只写 Act Response。只有实质 Blocker 无法低成本复现，或摘要会丢失影响恢复决定的结构时，才保存 `blocker.md` 或一个最小原始片段。
 
-只有实质偏差命中 Gate 5 时才生成阻塞证据。局部路径变化、等价实现或验证调整和非阻塞 Minor finding 写入 Act Response，不生成 BLOCKED Evidence。`blocker.md` 记录发现位置、Plan 预期、实际情况、影响、部分工作、工作区状态和恢复条件；来源记 `act-added`，在 Cycle README 列入文件。
+只有实质偏差命中 Gate 5 时才生成阻塞证据。局部路径变化、等价实现或验证调整写入 Act Response，不生成 BLOCKED Evidence。`blocker.md` 记录发现位置、Plan 预期、实际情况、影响、部分工作、工作区状态和恢复条件；来源记 `act-added`，在 Cycle README 列入文件。
 
 Act Response 引用具体文件。没有保存需要时写 `None required`，不创建 Evidence 目录。
 

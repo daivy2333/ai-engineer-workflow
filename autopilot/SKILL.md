@@ -37,7 +37,7 @@ goal 驱动的调度器，衍生自 assistant 的只读身份。接收 goal 指�
 1. goal 语义不完整、无法映射到工作单元时，向用户询问一次并等待回答；目标澄清不适用自动化。
 2. 把 goal 拆成工作单元，用三处现成依赖声明构建依赖图：milestones 中 `MSxx` 的 Dependencies、change 内 Iteration Plan 的 Depends on、Task Definition 的 Depends on。调度器不发明并行，只消费依赖图。
 3. 把 goal 完成翻译成当次可检查的产物条件（如"目标主题分析文档存在、milestones 出现对应 MSxx"）。完成判定因 goal 而异，由当次解析生成，不硬编码；终止时以产物为准。
-4. goal 含归档、删除、墓碑等生命周期清理时拒绝该部分，提示用户单独调用 archivist。
+4. goal 含归档、删除等生命周期清理时拒绝该部分，提示用户单独调用 archivist。
 5. 执行中登记的实质缺陷先派通用执行者修复，修复包含同类排查（适用 active M，默认 `defect-policy`）；通用执行者回报"需要 change"时派发 plan，按适用 active M（默认 `confirmation-policy`）的最小成本路径并入或新建 change。
 6. 确定并发上限：默认 3，goal 明确要求时可覆盖。
 7. goal 涉及 change 或预计高成本操作时启动常驻流程监察（见“流程监察”），为每个涉及的 change 发送初步调度计划；后续计划变化或执行中首次出现 change、高成本操作时重新提交。

@@ -93,7 +93,7 @@ description: 维护 SNAPSHOT、模块条目、milestone 状态、M/I 条目和�
 2. `git show <提交>:<原路径>` 读回内容，写回原路径。
 3. 检查同名冲突和交叉引用。
 
-文件内条目（references 行）：从源文档的 `<!-- arc:` 墓碑定位 hash，`git show <hash>:<路径>` 读取归档前内容，按原位置精准插回并删除墓碑行。
+文件内条目（references 行）：用 `git log -S '<编号或标题>' -- .agents/memory/references.md` 定位删除提交，`git show <提交>:.agents/memory/references.md` 读取归档前内容，按原位置精准插回。
 
 Runbook 和 Issue 的正文恢复交给 `experience-recorder`。
 

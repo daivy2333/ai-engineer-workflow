@@ -50,9 +50,9 @@ Plan Review 明确要求当前 Cycle 修复时，Act 恢复当前 Cycle，只消
 
 每个任务验证通过后，按 `review` 技能与 Plan Context 所载适用评审规范（默认来自 `review-policy`）的任务级检查表执行一次评审，拦住需求偏离和会蔓延的缺陷。
 
-命名、局部结构、死代码、重复实现等不蔓延的表面问题由 Plan Review 统一终审。
+命名、局部结构、死代码、重复实现等局部问题按最小成本修复，不扩大范围；不设仅记录不处理的建议项。
 
-计划范围内的阻断项必须立即修复。修复后重跑受影响验证和 Gate 3；未受影响且覆盖范围未变化的验证结论继续有效。实质问题按 Gate 5 阻塞。建议项（Minor finding）可以记录并继续，不得伪装成已解决。
+计划和 Gate 3 范围内发现的问题必须立即修复。修复后重跑受影响验证和 Gate 3；未受影响且覆盖范围未变化的验证结论继续有效。实质问题按 Gate 5 阻塞。
 
 ## Gate 4：Verified Completion
 
@@ -122,14 +122,14 @@ blocked 的常规出路是 Plan Review（rework/replan）。仅当用户直接�
 
 1. 对照当前 Cycle 的 requirements、适用 active M 要求的需求分析与场景产物、Task Definitions、Invariants 和 Non-goals。
 2. 修复计划范围内的阻断项；对每项修复重跑受影响的 Gate 3 和 Gate 4，未受影响且覆盖范围未变化的验证结论引用上一轮 Response。
-3. 实质问题按 Gate 5 阻塞并返回 Plan；其他局部问题在执行依据范围内处理或记录。
+3. 实质问题按 Gate 5 阻塞并返回 Plan；其他局部问题在执行依据范围内按最小成本修复，不设仅记录不处理的遗留级别。
 4. Cycle 级验证按公共规则 › 验证、适用 active M（默认 `verification-policy`）和验证规则执行；高开销验证按 Iteration Plan 记录的档位和适用 active M 的预算、次数上限与仓库级锁执行，等待策略或无法加锁按 Gate 5 处理；覆盖未变化的既有结论直接沿用。autopilot 流程中高成本验证在派发前由调度者取得流程监察同意。
 5. 按验证规则 › 结构自检 检查 change 结构。
 6. initial 或 replan Cycle 在 Act Response 中列出完成的 task；rework Cycle 列出完成的 repair item。不新增计划外 task，不维护独立的 Iteration 状态。
 7. 首次报告填写当前 Cycle 的 `Act Response`；当前 Cycle 修复后覆盖整个 Response，使其成为包含原实施和最新修复的完整当前状态，不追加逐轮历史：
    - 实际改动，含文件和符号。
    - 与计划的偏差及原因（含计划外新增测试的必要性）。
-   - 自检发现、已修复内容和遗留 Minor 问题。
+   - 自检发现与已修复内容。
    - 验证命令与实际结果。
    - Persisted Evidence 路径；未设 required 时整节省略。
    - Experience Candidates；没有则写 `None`。
@@ -162,7 +162,7 @@ Experience Candidates 只记录可能满足以下条件的实施经验：
 - 已完成任务。
 - 修改文件。
 - 任务级 Review 与自检结果。
-- 已修复发现和遗留 Minor 问题。
+- 已修复发现。
 - 验证命令与实际结果摘录。
 - 当前 Iteration、Cycle 路径和 Act Response 状态。
 - `blocked` 时的阻塞交接和 Evidence，或无。

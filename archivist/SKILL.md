@@ -1,6 +1,6 @@
 ---
 name: archivist
-description: 清理项目条目、无法正常收尾的 change 和持久化产物的生命周期，判断归档、保留、提升、合并或状态确认。仅在用户明确要求生命周期清理时使用；正常完成的 change 由 docs-maintainer 收尾。
+description: 清理项目条目、无法正常收尾的 change 和持久化产物的生命周期，判断归档、保留、提升、合并或删除。仅在用户明确要求生命周期清理时使用；正常完成的 change 由 docs-maintainer 收尾。
 ---
 
 # Archivist
@@ -17,7 +17,7 @@ description: 清理项目条目、无法正常收尾的 change 和持久化产�
 - `assistant`：只读查询。
 - `docs-maintainer`：日常写入、归档恢复和正常完成的 change 收尾。
 - `compressor`：活跃文档原地压缩。
-- `archivist`：生命周期判断、归档、arc 墓碑和状态确认。
+- `archivist`：生命周期判断、归档和删除。
 
 Archivist 不日常维护 SNAPSHOT、模块条目或 M/I 条目。
 
@@ -60,7 +60,7 @@ Assistant 的既有上下文可以缩小候选范围，但不能代替归档前�
 
 1. 提取编号、路径、命令、API 或标题关键词。
 2. 搜索其他活跃文档和代码。
-3. 排除墓碑、提升标记。
+3. 排除提升标记。
 4. 记录命中位置和摘要。
 
 ### Step 4：判断
@@ -103,20 +103,19 @@ Assistant 的既有上下文可以缩小候选范围，但不能代替归档前�
 
 1. 处理用户批准且无法满足正常收尾条件的 change。
 2. Promote：只报告已获批准实施的 I 条目和建议承接的 change 或 milestone，不改写 I 条目或目标文档；状态与纳入写入交给 Maintainer。
-3. Merge：按判断规则选定保留条目并并入独有信息；被合并的文件内条目按以下 Archive 步骤移除并留墓碑，被合并的条目文件按以下 Archive-File 步骤删除。无法确定保留条目时交用户判定。
+3. Merge：按判断规则选定保留条目并并入独有信息；被合并的文件内条目按以下 Archive 步骤移除，被合并的条目文件按以下 Archive-File 步骤删除。无法确定保留条目时交用户判定。
 4. 预检活跃 changes。
-5. Archive（文件内条目）：确认条目内容与最近提交一致，精准移除 references 行，原位追加墓碑 `<!-- arc: <短hash> -->`，hash 取移除前包含该条目的最近提交。
+5. Archive（文件内条目）：确认条目内容与最近提交一致，精准移除 references 行。
 6. Archive-File（条目文件）：删除文件。git 历史保全全文，主分支不再出现该条目。
-7. Stale：状态无法确认的条目在原位标记。
 
-git 操作限定为只读命令（`rev-parse`、`diff`、`show`）、废弃 change 的文档取回和 worktree 释放；归档动作是文件删除和墓碑，不执行提交，由用户自己的提交保留在历史中。条目内容与最近提交不一致时，先请用户提交再归档。
+git 操作限定为只读命令（`rev-parse`、`diff`、`show`）、废弃 change 的文档取回和 worktree 释放；归档动作是删除文件或移除条目行，不执行提交，由用户自己的提交保留在历史中。条目内容与最近提交不一致时，先请用户提交再归档。
 
 ## Gate 2：验证
 
 确认：
 
 - 执行队列全部有结果。
-- 每条墓碑 hash 指向的提交包含被归档条目（`git show <hash>:<路径>` 抽查）。
+- 已删除条目和移除行在 git 历史中可定位（`git log` 抽查）。
 - 删除的条目文件没有活跃引用。
 - 源文档结构完整。
 - change 归档后，其已有 Evidence 随 change 可定位。
@@ -126,7 +125,7 @@ git 操作限定为只读命令（`rev-parse`、`diff`、`show`）、废弃 chan
 M/I/MS/MOD 条目、references 行和 Analysis 的恢复请求交给 `docs-maintainer`。Runbook 和 Issue 的正文恢复交给 `experience-recorder`。
 
 - 条目文件：`git log --diff-filter=D --oneline -- <原路径>` 定位删除提交，`git show <提交>:<原路径>` 取回，按原路径和原编号写回，检查同名冲突。
-- 文件内条目：从 `<!-- arc:` 墓碑 hash 取回内容，按原位插回，删除墓碑行。
+- 文件内条目：用 `git log -S '<编号或标题>' -- <原路径>` 定位删除提交，`git show <提交>:<原路径>` 读取归档前内容，按原位插回。
 
 ## 禁止
 

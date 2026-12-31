@@ -10,7 +10,7 @@
 
 **Archive（文件内条目）**
 
-源条目移除并留墓碑 `<!-- arc: <短hash> -->`，完整内容在被删前所在提交的 git 历史中，用 `git show <hash>:<路径>` 取回。用于 references 行。
+直接移除源条目，不留标记。完整内容在删除前所在提交的 git 历史中，用 `git log -S '<编号或标题>' -- <路径>` 定位删除提交后 `git show <提交>:<路径>` 取回。用于 references 行。
 
 **Archive-File（条目文件）**
 
@@ -20,17 +20,7 @@
 
 **Keep**
 
-用于活跃、未解决、当前有效或受保护内容。
-
-**Stale**
-
-状态无法确认时标记：
-
-```text
-⚠️ STALE [YYYY-MM-DD] — 状态无法确认，建议确认、更新或归档
-```
-
-状态判定依据内容、代码、活跃 change 和交叉引用，不用存在时长推断。
+用于活跃、未解决、当前有效或受保护内容。状态判定依据内容、代码、活跃 change 和交叉引用，不用存在时长推断；无法确认或介于删与不删之间的条目默认归档。
 
 **Promote**
 
@@ -42,7 +32,7 @@
 
 **Merge**
 
-两个以上条目内容重叠超过 60% 时合并：选定保留条目（优先编号较小、内容最完整者），把其余条目的独有信息并入保留条目；被合并条目按 Archive（文件内条目）或 Archive-File（条目文件）处理，并保留恢复方式。
+两个以上条目内容重叠超过 60% 时合并：选定保留条目（优先编号较小、内容最完整者），把其余条目的独有信息并入保留条目；被合并条目按 Archive（文件内条目）或 Archive-File（条目文件）处理。
 
 ## 分目录规则
 
@@ -58,34 +48,34 @@
 - `disabled`：用户显式关闭的条目，Keep 保留用户决定，不重新启用；用户明确要求清理时按 Archive-File 处理。
 - 已失效或被替代：归档。
 - 模块行为描述、接口 schema、产品需求、选择历史、项目事实或其他不是工作流规范的内容：不保留在 M，提示交 Maintainer 按模块条目、README、design 或归档处理。
-- 与当前用户指令或工作流冲突但无法判定：Stale。
+- 与当前用户指令或工作流冲突但无法判定：归档。
 
 **references**
 
 - 有效且仍使用：Keep。
-- 失效链接：Archive（删除行并留墓碑）。
+- 失效链接：Archive（删除行）。
 - 重复登记同一目标：Merge。
 - 目标路径已变化：先更新路径。
-- 登记了项目内产物：改由 `ls`/`grep` 检索，删除该行并留墓碑。
+- 登记了项目内产物：改由 `ls`/`grep` 检索，删除该行。
 
 **improvements**
 
 - 未承诺且仍相关：Keep。
 - 已批准：纳入 change 或 milestone，状态改 `promoted`。
 - 对应 change 已归档：归档。
-- 无法判断：Stale。
+- 无法判断：归档。
 
 **Runbook**
 
 - 仍可执行且验证有效：Keep。
-- 命令或环境疑似过时：Stale。
+- 命令或环境疑似过时：归档。
 - 被新版替代：归档。
 
 **Issue**
 
 - open：Keep。
 - closed 且关闭指针已记录：归档。
-- closed (scheduled) 的 MSxx 被 superseded：Stale，提示交 Recorder 重开。
+- closed (scheduled) 的 MSxx 被 superseded：归档。
 
 Issue 的 M 或 Runbook 候选由 `experience-recorder` 在创建或更新时列出。Archivist 只检查引用是否存在，不在清理阶段总结缺陷经验，也不改写 Issue 状态或执行 reopen。
 
@@ -98,13 +88,12 @@ Issue 的 M 或 Runbook 候选由 `experience-recorder` 在创建或更新时列
 
 - 路径有效且描述当前行为边界：Keep。
 - 模块已删除或被替代：归档。
-- 与代码或已接受行为不一致但无法判定：Stale，提示交 Maintainer 更新或归档。
+- 与代码或已接受行为不一致且无法判定：归档。
 - 内容重叠或同模块重复条目：Merge，保留完整条目和各自独有的行为边界。
 
 **SNAPSHOT**
 
 - 符合项目入口范围（项目身份、技术栈及版本、支持的平台和交付形态）的当前项目描述：Keep。
-- `stale` 状态：保留并交给 Maintainer 刷新。
 - 工作状态、操作流程、工作流约束、模块、目录、功能清单、原因或历史记录：不保留在 SNAPSHOT，由 Maintainer 刷新时移出并交对应权威处理。
 
 **AGENTS.md**

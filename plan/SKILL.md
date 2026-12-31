@@ -180,9 +180,10 @@ Gate 2 全部 `PASS`，或用户明确承担全部 `SKIPPED` 项的风险并批�
 4. Act 已报告且覆盖范围未失效的验证结论直接沿用并注明来源，Plan 只补跑 Act 未覆盖的检查；出现重查情形时按适用 active M（默认 `verification-policy`）和 act › 验证规则重跑，并把差异记入 Findings。Act 的自检只作为输入，不得代替 Plan 对代码和 Acceptance 的独立检查。
 5. 状态为 `blocked` 时，已完成且验证结论未失效的任务直接沿用；审查集中在阻塞交接、部分实现、工作区状态和按需存在的 BLOCKED Evidence。
 6. `required` 时检查 `evidence/<iteration>/<cycle>/README.md` 和所列文件；`none` 时不得仅因 Evidence 目录不存在提出问题。
-7. 在 Findings 记录偏差原因：Plan 遗漏、Plan 错误、Act 偏离、现状变化或新证据。
-   - 非实质 finding 不阻塞。
-   - 实质问题或既有 Acceptance 未满足才构成阻塞 finding。
+7. 在 Findings 记录发现及偏差原因：Plan 遗漏、Plan 错误、Act 偏离、现状变化或新证据。
+   - 发现的问题以最小成本修复：当前执行依据足以约束的留在当前 Cycle 修复；需要新执行依据时按分类走 rework/replan。
+   - 纯风格偏好和等价实现不列为 finding。
+   - 计划外测试逐项核对必要性：必要则接受并注明，不必要则按问题修复。
    - 当前 change 范围外的实质缺陷作为 Issue 候选报告，只报告不登记。
    - 执行中新的事实让 design 里某个选择的成立前提不再成立时，走 `replan-required`，不要求 Act 沿原选择修补。
    - 发现身份证明机制时，按公共规则 › 行为约束列为阻断项，修复目标是删除机制并以目标行为重新验证。
@@ -192,7 +193,7 @@ Gate 2 全部 `PASS`，或用户明确承担全部 `SKIPPED` 项的风险并批�
 11. 在 change 分支上提交本次 Review 与后继产物（Cycle 协议）。
 12. 输出结果后终止，等待用户审计和下一步指令。
 
-不要为风格偏好、局部命名、等价实现方式、可直接修正的路径变化或不阻塞 Acceptance 的 Minor finding 创建修复。记录 finding 并返回 `accepted`。阻塞 Acceptance 但无需新执行依据的有限修复留在当前 Cycle。
+纯风格偏好和等价实现不列为 finding，不创建修复；发现的问题按适用 active M（默认 `defect-policy`）以最小成本修复，接受前确认没有遗留的真实问题。阻塞 Acceptance 但无需新执行依据的有限修复留在当前 Cycle；需要新执行依据的按 Cycle 协议转为 rework/replan。
 
 `Plan Context` 始终不可改写。当前活跃 Cycle 的覆盖与冻结条件见 Cycle 协议。
 

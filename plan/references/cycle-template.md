@@ -108,7 +108,7 @@ Task Definition 是 Act 的任务级执行依据，其 Targets、Current/Require
 
 ### 自检
 
-<自检发现、已修复内容和遗留 Minor 问题；没有发现则整节省略>
+<自检发现与已修复内容；没有发现则整节省略>
 
 ### 验证
 
@@ -132,7 +132,7 @@ Task Definition 是 Act 的任务级执行依据，其 Targets、Current/Require
 
 **Findings**
 
-<基于代码、diff 和验证证据的发现；区分阻塞 Acceptance 与非阻塞 Minor finding，偏差原因（Plan 遗漏、Plan 错误、Act 偏离、现状变化或新证据）并入本节>
+<基于代码、diff 和验证证据的发现与处理要求；偏差原因（Plan 遗漏、Plan 错误、Act 偏离、现状变化或新证据）和计划外测试必要性判定并入本节>
 
 **Acceptance Gaps**
 
