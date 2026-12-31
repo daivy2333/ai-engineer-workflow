@@ -181,7 +181,7 @@ Gate 2 全部 `PASS`，或用户明确承担全部 `SKIPPED` 项的风险并批�
 5. 状态为 `blocked` 时，已完成且验证结论未失效的任务直接沿用；审查集中在阻塞交接、部分实现、工作区状态和按需存在的 BLOCKED Evidence。
 6. `required` 时检查 `evidence/<iteration>/<cycle>/README.md` 和所列文件；`none` 时不得仅因 Evidence 目录不存在提出问题。
 7. 在 Findings 记录发现及偏差原因：Plan 遗漏、Plan 错误、Act 偏离、现状变化或新证据。
-   - 发现的问题以最小成本修复：当前执行依据足以约束的留在当前 Cycle 修复；需要新执行依据时按分类走 rework/replan。
+   - 发现的问题按适用 active M（默认 `defect-policy`）以最小成本修复：当前执行依据足以约束的留在当前 Cycle 修复；需要新执行依据时按分类走 rework/replan。
    - 纯风格偏好和等价实现不列为 finding。
    - 计划外测试逐项核对必要性：必要则接受并注明，不必要则按问题修复。
    - 当前 change 范围外的实质缺陷作为 Issue 候选报告，只报告不登记。
@@ -193,7 +193,7 @@ Gate 2 全部 `PASS`，或用户明确承担全部 `SKIPPED` 项的风险并批�
 11. 在 change 分支上提交本次 Review 与后继产物（Cycle 协议）。
 12. 输出结果后终止，等待用户审计和下一步指令。
 
-纯风格偏好和等价实现不列为 finding，不创建修复；发现的问题按适用 active M（默认 `defect-policy`）以最小成本修复，接受前确认没有遗留的真实问题。阻塞 Acceptance 但无需新执行依据的有限修复留在当前 Cycle；需要新执行依据的按 Cycle 协议转为 rework/replan。
+返回 `accepted` 前确认没有未处理的真实问题。
 
 `Plan Context` 始终不可改写。当前活跃 Cycle 的覆盖与冻结条件见 Cycle 协议。
 

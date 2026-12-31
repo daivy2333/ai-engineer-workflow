@@ -144,8 +144,7 @@
 ## 缺陷
 
 - Issue 由 `experience-recorder` 创建、关闭与重开；修复不自动关闭。
-- 发现的问题以最小成本直接修复，不设不阻塞接受的遗留级别；纯风格偏好和等价实现不列为问题。
-- Issue 登记门槛、同类排查、出现点处理和跨模块确认按适用 active M（默认 `defect-policy`）。
+- 发现的问题处置、Issue 登记门槛、同类排查和跨模块确认按适用 active M（默认 `defect-policy`）。
 
 ## 停止条件
 
