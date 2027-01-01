@@ -144,7 +144,7 @@ Design、代码位置和 Iteration 分别由 design、Task Definition 的 Target
 
 - 状态先写为 `draft`。
 - Cycle 范围、目标和背景。
-- 适用的 active M 工作流行为约束（编号与规则正文，以及 Act 执行所需的模板内容；没有写 None），使 Act 无需回读全局 M。
+- 适用的 active M 工作流行为约束（编号与规则正文，含适用的输出与注释规范（默认 `output-policy`），以及 Act 执行所需的模板内容；没有写 None），使 Act 无需回读全局 M。
 - Investigation Facts：当前起点、Current-State Evidence（含代码与关键路径）。
 - Task Definitions（含变更范围和行为变化）、共享不变量、需求与任务/验证映射、Acceptance 和 Verification。
 - Gate 2 结论、风险、`required` Evidence（如有）和后续任务边界。

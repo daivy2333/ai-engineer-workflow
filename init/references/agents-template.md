@@ -42,7 +42,7 @@
 
 - 用 `ls` 取目录内容：`ls .agents/changes/` 取活跃 change，`ls .agents/docs/milestones/` 取里程碑，`ls .agents/docs/modules/` 取模块条目，`ls .agents/memory/project-model/ .agents/memory/improvements/` 取 M 和 I，`ls .agents/analysis/ .agents/runbooks/ .agents/issues/` 取产物。
 - 按主题和状态用 `grep`：条目文件以字段行开头，例如 `grep -l 'Status: active' .agents/docs/milestones/*.md`、`grep -rl '<关键词>' .agents/memory/`。
-- 默认 M 使用固定 topic 后缀：`verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`；按 topic 和后缀定位，不按来源区分。需要骨架的规范由 M 条目内的可选 `## 模板` 节提供。
+- 默认 M 使用固定 topic 后缀：`verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`、`output-policy`；按 topic 和后缀定位，不按来源区分。需要骨架的规范由 M 条目内的可选 `## 模板` 节提供。
 - 规则引用：`公共规则 › 小节` 指本文件；`技能 › 规则名` 指该技能 `references/` 里的文件，对应关系列在使用它的技能的必读引用里。
 
 ## 读取顺序
@@ -109,7 +109,7 @@
 - SNAPSHOT 不保存模块、目录、功能清单、工作状态、操作流程、工作流约束、原因或历史记录，不复制其他文档的内容概要，不记录仓库现场。
 - 模块职责、路径与对外行为边界写模块条目，编号 `MODxx`，路径 `.agents/docs/modules/MODxx-<topic>.md`；一条目一模块，只写当前行为边界，不写实现细节、需求场景、接口 schema、测试结果或变更历史。
 - 产品能力、使用说明和示例写 README 或对应产品文档；模块内部实现和调查结论留在代码、design 或 analysis。
-- 工作流行为约束写 project-model 的条目文件，编号 `Mxx`：承载本项目工作流行为规则，包括 `init` 首次初始化生成的默认规范（固定 topic：`verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`）和用户建立或修改的条目。所有 M 条目同等，不区分默认或用户来源；用户可修改、标为 `disabled` 或删除，技能只读取 active 条目，缺失或被 `disabled` 视为未设置，不设隐藏默认回退。M 不保存选择历史、模块行为描述、接口 schema、产品需求或项目事实；需要骨架的规范由 M 条目的可选 `## 模板` 节承载；速查路径和路径表属 R。
+- 工作流行为约束写 project-model 的条目文件，编号 `Mxx`：承载本项目工作流行为规则，包括 `init` 首次初始化生成的默认规范（固定 topic：`verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`、`output-policy`）和用户建立或修改的条目。所有 M 条目同等，不区分默认或用户来源；用户可修改、标为 `disabled` 或删除，技能只读取 active 条目，缺失或被 `disabled` 视为未设置，不设隐藏默认回退。M 不保存选择历史、模块行为描述、接口 schema、产品需求或项目事实；需要骨架的规范由 M 条目的可选 `## 模板` 节承载；速查路径和路径表属 R。
 - 其他文档只引用 SNAPSHOT 或模块条目，不复制其正文。
 - 项目路线、稳定结果、阶段边界与依赖写 milestones 的单条目文件，编号 `MSxx`；完成叙事只写对应 `MSxx` 的 Status 一处，不设文件级汇总段、候选池或独立状态段；进行中、待办和阻塞由各 `MSxx` 的 Status 与活跃 change 表达。
 - 已承诺工作写 milestone 条目或 change。
@@ -129,6 +129,7 @@
 - 改动范围、必要后果、用户要求覆盖、方案优先序、最小权限、证据足够停止和 Git 署名偏好按适用 active M（默认 `execution-policy`）执行。
 - 不可逆动作先取得用户确认；适用 active M（默认 `confirmation-policy`）规定需要进入 plan-act 的具体情形。
 - 审查、查询和监控任务默认只读；没有明确的修改授权，不改变文件或外部状态。
+- 所有会话回答、项目文档和代码注释遵守适用 active M（默认 `output-policy`）。
 - 需要领域判断时，规划、实施和评审角色可按 `plan` 技能的 `references/expert-consultation.md` 咨询统一 `expert` 技能中的只读专家；专家只返回建议，不修改项目文件、不推进流程，调用方负责核实、决定和记录结论。专家咨询不新增 Gate、状态或中间产物。专家默认映射和 M 覆盖见专家咨询规则。
 - `act` 和默认直接执行只咨询当前执行依据内的实现机制问题；建议改变行为、接口、错误语义、状态所有权、架构、范围、测试策略或 Acceptance 时，停止并交回 `plan`。
 - 验证只证明目标行为。环境、命令、版本和 revision 可以定位现场，但不得成为身份识别字段、匹配条件、拒绝条件或 Acceptance 的替代证据。

@@ -34,7 +34,7 @@ description: 初始化项目规则、状态文档、模块条目目录和项目�
 3. 以下文件缺失时按 [references/memory-templates.md](references/memory-templates.md) 创建；已存在时保留，不覆盖、不合并：
    - `.agents/docs/SNAPSHOT.md`：固定三节模板。
    - `.agents/memory/references.md`：以 `# References` 开头的空文档，不创建占位 R 条目。
-4. 首次初始化（Phase 0 检测到 `.agents/` 与 `AGENTS.md` 均不存在）时，按 [references/default-m-policies.md](references/default-m-policies.md) 生成八个默认 M 条目，topic 固定为 `verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`；文件名 `<Mxx>-<topic>.md`，编号按现有文件名和 git 历史的最大编号递增，正文标题中的 `<Mxx>` 替换为分配编号，`状态` 写 `active`；条目内的可选 `## 模板` 节按原文生成。生成后即为普通 M，不添加来源标记。项目已存在时不生成或补建默认 M。
+4. 首次初始化（Phase 0 检测到 `.agents/` 与 `AGENTS.md` 均不存在）时，按 [references/default-m-policies.md](references/default-m-policies.md) 生成九个默认 M 条目，topic 固定为 `verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`、`output-policy`；文件名 `<Mxx>-<topic>.md`，编号按现有文件名和 git 历史的最大编号递增，正文标题中的 `<Mxx>` 替换为分配编号，`状态` 写 `active`；条目内的可选 `## 模板` 节按原文生成。生成后即为普通 M，不添加来源标记。项目已存在时不生成或补建默认 M。
 5. 不读取项目代码、README 或历史文档，不生成项目描述、用户自定义 M/I 条目或模块条目，不规划里程碑。
 6. 已有 M/I/R、里程碑、模块条目和 change 内容保留，不覆盖、不合并、不重新编号；用户修改、`disabled` 或删除的 M 条目不恢复。
 
@@ -57,7 +57,7 @@ Cycle 文件由 `plan` 按其技能内模板创建，`.agents/docs/` 下不设 t
 - 模块条目目录存在；初始化不生成模块条目占位文件。
 - 里程碑目录存在；初始化不创建 `.agents/docs/tasks.md`。
 - 固定模板文档只用模板定义的小节和字段；design、proposal 等伸缩型文档按对应技能和适用 active M 模板定义的结构展开。
-- 首次初始化按 [references/default-m-policies.md](references/default-m-policies.md) 生成八个固定 topic 的默认 M 条目（含文件定义的条目内 `## 模板` 节）；已有项目不生成或补建，不覆盖已有条目或恢复用户 `disabled`/删除的条目；M 条目无默认/用户来源区分。
+- 首次初始化按 [references/default-m-policies.md](references/default-m-policies.md) 生成九个固定 topic 的默认 M 条目（含文件定义的条目内 `## 模板` 节）；已有项目不生成或补建，不覆盖已有条目或恢复用户 `disabled`/删除的条目；M 条目无默认/用户来源区分。
 - 可调工作流规范只写默认 M 或用户 M，不在 AGENTS 重复正文；`AGENTS.md` 只含角色职责、路由、产物权威、状态/授权语义和不可削弱的底线。
 - 活跃项目记忆使用 `M`、`R`、`I` 编号：M 和 I 为目录下的条目文件，R 为 references.md 的条目行。
 - 记忆目录与 references.md 存在；references.md 只含标题或合法 R 条目，无占位条目；`ls` 与 `grep` 可检索条目；M 模板包含 `disabled` 状态。
@@ -69,6 +69,7 @@ Cycle 文件由 `plan` 按其技能内模板创建，`.agents/docs/` 下不设 t
 - 默认 M `verification-policy` 包含全量验证条件、次数上限、仓库级串行锁和无法加锁时的停止处理；AGENTS 只保留真实验证底线并引用适用 M。
 - 默认 M `defect-policy` 包含 Issue 登记门槛、同类排查与跨模块确认；AGENTS 保留 Recorder 权责。
 - 默认 M `requirements-policy`、`design-policy`、`review-policy` 分别包含需求与方案选择、设计与界面设计、评审与检查表及各自 `## 模板` 节；对应 M 缺失或 `disabled` 时，核心流程按最小职责仍可运行。
+- 默认 M `output-policy` 包含核心输出规则、禁止防御性叙述和注释规则；`AGENTS.md` 行为约束包含输出与注释遵守适用 active M（默认 `output-policy`）的指针，不重复规则正文。
 - Cycle 的 Findings 和 Follow-up Decision 能记录 `Review Result: pending → accepted | rework-required | replan-required`、Acceptance gap 和收敛判断。
 - Cycle 格式能记录 Experience Candidates，没有候选时写 `None`，且候选不构成 Recorder 授权。
 - 活跃 change 通过 `.agents/changes/` 目录存在性表达。

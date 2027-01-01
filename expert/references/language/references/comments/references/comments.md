@@ -42,6 +42,10 @@ variable, split the branch. The comment disappears with the confusion.
 The same holds for a comment that narrates a block. `// Build the rows, then
 sort them` in front of twenty lines wants to be two functions with those names.
 
+Comments that defend a change's scope or a test's limits are the same failure.
+If a constraint is real and non-obvious, state it as a fact; otherwise delete
+it.
+
 ## 3. Comments to delete on sight
 
 **Restating the next line.** The comment and the code say the same thing, so one
@@ -61,6 +65,10 @@ should be a function call.
 often stays put and ends up explaining its new neighbor. Check what the comment
 claims against the code under it. If it belongs elsewhere, move it; if
 its subject is gone, delete it.
+
+**Defensive narration.** Notes about what code or tests do not prove, why a
+change stays in scope, how the code satisfies a project rule, or messages to the
+reviewer. Keep a real constraint as a plain fact.
 
 **The same block in five files.** Copied boilerplate stops being read. Cut it to
 one line at each site, or move it once to the shared thing it describes.

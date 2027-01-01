@@ -44,6 +44,7 @@ More pattern lists: [references/phrases.md](references/phrases.md). Structural p
 - **Superficial analysis:** trailing `-ing` clauses that pretend to explain ("highlighting", "underscoring", "reflecting", "showcasing"). State the actual effect.
 - **Importance puffery:** "stands as a testament", "marks a pivotal moment", "plays a vital role", "solidifies its position", "underscores its significance". State the fact.
 - **Interpretive metadiscourse:** "That last part matters", "The key point is", "As you can see", "This distinction matters", redundant "In other words". Delete if the point is clear; otherwise support it.
+- **Defensive narration:** disclaimers about trustworthiness or evidence eligibility, claims about what the text does not prove, and justifications for scope or omissions. Keep real limitations as plain facts.
 - **Weasel attribution:** "experts agree", "industry reports suggest", "many argue", "studies show". Name the source or cut the claim; ask the user instead of inventing a source.
 - **Fake-strong verbs:** prefer "is" and "has" when clearer; replace "serves as", "stands as", "boasts", "features".
 - **Synonym cycling:** repeat the clear word instead of rotating terms for style.

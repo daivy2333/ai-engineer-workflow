@@ -23,7 +23,7 @@ M、I、里程碑和模块条目各用一个文件，字段行使文件可被 gr
 
 路径：`.agents/memory/project-model/Mxx-<topic>.md`
 
-工作流行为约束：本项目中工作流行为的规则，包括 `init` 首次初始化生成的默认规范和用户建立或修改的条目（如测试与验证规范、停止阈值、需确认情形、缺陷排查、方案范围、需求分析与方案选择、设计与界面设计、评审规范）。所有 M 条目同等，不区分默认或用户来源；生成后由用户决定修改、标为 `disabled` 或删除。`init` 的默认生成使用固定 topic 后缀：`verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`，正文见 `init` 技能的 `references/default-m-policies.md`。后续 init 不覆盖已有条目，也不补建被删除或 `disabled` 的条目。
+工作流行为约束：本项目中工作流行为的规则，包括 `init` 首次初始化生成的默认规范和用户建立或修改的条目（如测试与验证规范、停止阈值、需确认情形、缺陷排查、方案范围、需求分析与方案选择、设计与界面设计、评审规范、输出与注释规范）。所有 M 条目同等，不区分默认或用户来源；生成后由用户决定修改、标为 `disabled` 或删除。`init` 的默认生成使用固定 topic 后缀：`verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`、`output-policy`，正文见 `init` 技能的 `references/default-m-policies.md`。后续 init 不覆盖已有条目，也不补建被删除或 `disabled` 的条目。
 
 用户通过 `docs-maintainer` 按用户指令建立、修改或关闭 M；agent 只在结果中列候选（`init` 首次默认生成除外）。M 不保存模块行为描述、接口 schema、产品需求、选择历史或项目事实；速查路径和路径表属 R，不设 M。
 

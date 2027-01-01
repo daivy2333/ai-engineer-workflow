@@ -60,7 +60,7 @@
 
 act 每个任务后按适用 active M（默认 review-policy）的任务级检查表自检。plan 评审实现结果时使用 `review-policy` 的完整评审；设计用户可见界面时按适用 active M（默认 design-policy）的界面设计方法执行，视觉和交互细节咨询 frontend 专家。流程与 M 规范合规由 autopilot 的流程监察角色检查，非 autopilot 流程由执行角色 Gate 自检和用户审计负责。
 
-专家统一存放在用户级技能目录的 `expert` 技能中：`SKILL.md` 是只读路由壳，具体专家位于 `references/<key>/`：`backend`、`frontend`、`middleware`、`testing`、`lean`、`code-review`、`language`。由需要领域判断的角色按 `plan` 技能的 `references/expert-consultation.md` 只读咨询；默认 agent 为 `pi`。`middleware` 负责跨前端/后端场景的中间件与基础设施组件选型。`language` 合并原 betteroutput、comments、slop；输出规范不再由 assistant 默认读取，仅在按需咨询语言专家时使用。项目 active M 条目可用自由文本覆盖或新增映射，不要求固定语法。
+专家统一存放在用户级技能目录的 `expert` 技能中：`SKILL.md` 是只读路由壳，具体专家位于 `references/<key>/`：`backend`、`frontend`、`middleware`、`testing`、`lean`、`code-review`、`language`。由需要领域判断的角色按 `plan` 技能的 `references/expert-consultation.md` 只读咨询；默认 agent 为 `pi`。`middleware` 负责跨前端/后端场景的中间件与基础设施组件选型。`language` 合并原 betteroutput、comments、slop；输出与注释规范核心由默认 M `output-policy` 承载，详细规则、句式和示例通过语言专家按需咨询。项目 active M 条目可用自由文本覆盖或新增映射，不要求固定语法。
 
 职责规则：
 
@@ -163,7 +163,7 @@ Assistant 只恢复项目体系文档上下文。当前会话已读取且未变�
 
 条目文件标题后紧跟固定字段行，目录内容用 `ls` 列出，按主题和状态用 `grep`；归档即删除文件，git 历史保全全文。references 只保存目录树之外的外部指针，项目内产物不登记 R。
 
-M 条目无来源区分：init 首次初始化生成固定 topic 后缀 `verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`；需要骨架的规范可在条目内附带可选 `## 模板` 节。用户可修改、标为 `disabled` 或删除，技能只读取 active 条目，缺失或 disabled 不设隐藏默认回退（核心角色保留最小职责），后续 init 不补建。
+M 条目无来源区分：init 首次初始化生成固定 topic 后缀 `verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`、`output-policy`；需要骨架的规范可在条目内附带可选 `## 模板` 节。用户可修改、标为 `disabled` 或删除，技能只读取 active 条目，缺失或 disabled 不设隐藏默认回退（核心角色保留最小职责），后续 init 不补建。
 
 Evidence 属于 change，不登记 R。普通验证结果写在 Act Response，保留能判断结果的部分。只有用户要求、结果无法重新采集（含一次性环境）或摘要会丢失决定性结构（含 Issue/Blocker 现场）才允许持久化；禁止完整日志目录、源码副本和完整测试输出。Evidence 随 change 归档，不创建空占位目录。
 
@@ -193,8 +193,8 @@ OpenCode 官方要求技能名在所有发现目录中保持唯一。同一台�
 - 更新体系前按四类问题审计，任一无法回答不合并：职责——被改规则的触发情形是否仍有适用规则，被移除职责是否有承接者；文件——留存文件是否仍有不可替代职能和读取者；权责——规则正文是否只有一个权威位置且指针可检索；能力——被削弱的检查是否有其他角色检查点作为后备，语义变化是否与去重分离并声明损失。
 - 体系更新按可独立回滚的批次提交；发现执行退化时，优先把检查点指针恢复为局部规则，不整体回退。
 - change 的创建、验证和归档用目录与 git 操作完成，结构检查由技能内自检项执行；专家咨询、autopilot agent 派发和常驻流程监察共用 Orca 派发后端，默认可用；autopilot 实施类单元与流程监察使用 `codex`，`plan`（含 Review）与 milestone-planner 使用 `antigravity`，explorer、未列出情况的默认派发与专家咨询默认使用 `pi`，docs-maintainer 与 experience-recorder 使用 `minimax-code`，不传模型和 effort。
-- 专家统一存放在用户级 `expert` 技能路由壳中，按专家键读取 `references/<key>/`；`language` 合并原 betteroutput、comments、slop，取消 assistant 默认读取输出规范。专家是只读顾问，不进入 autopilot 派发白名单，不新增 Gate、状态或中间产物；默认映射和咨询规则在 `plan` 技能的 `references/expert-consultation.md`，项目 active M 条目可用现有自由文本字段覆盖或新增映射。
-- 分支与合并、身份证明机制的规则正文在 `init/references/agents-template.md`；工作流规范（验证、停止、确认、缺陷、执行范围与方案、需求与方案选择、设计与界面设计、评审）正文及可选 `## 模板` 节在默认 M 规范，`init` 首次初始化按 `init/references/default-m-policies.md` 生成；本文件不重复正文。
+- 专家统一存放在用户级 `expert` 技能路由壳中，按专家键读取 `references/<key>/`；`language` 合并原 betteroutput、comments、slop；输出与注释规范核心由默认 M `output-policy` 承载，详细规则与示例在 `language` reference 按需咨询。专家是只读顾问，不进入 autopilot 派发白名单，不新增 Gate、状态或中间产物；默认映射和咨询规则在 `plan` 技能的 `references/expert-consultation.md`，项目 active M 条目可用现有自由文本字段覆盖或新增映射。
+- 分支与合并、身份证明机制的规则正文在 `init/references/agents-template.md`；工作流规范（验证、停止、确认、缺陷、执行范围与方案、需求与方案选择、设计与界面设计、评审、输出与注释）正文及可选 `## 模板` 节在默认 M 规范，`init` 首次初始化按 `init/references/default-m-policies.md` 生成；本文件不重复正文。
 - `AGENTS.md` 只保存角色职责、路由、产物权威、状态与授权语义和不可削弱的底线，不记录项目现状；由 `init` 按最新模板生成或刷新，其他流程不写。
 - 历史 change 的 proposal、design、tasks、Cycle、Review 只作历史记录和解释，不作为新计划的输入约束、前提或执行依据；活跃 change 内的 design 仍是当前执行依据。
 - SNAPSHOT 只记录项目身份、技术栈及版本、支持的平台和交付形态；模块职责与行为边界写模块条目；工作流行为约束写 M；工作状态写入 milestone 条目与活跃 change。

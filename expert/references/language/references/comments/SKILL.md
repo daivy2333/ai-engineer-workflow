@@ -33,7 +33,7 @@ Evaluate in this order:
 5. **Use declaration documentation** if the information is part of the declaration's contract or intended usage.
 6. **Keep unchanged** only when already necessary, minimal, accurate, durable, and correctly styled.
 
-A comment that defends the code signals the code needs fixing; extract or rename instead.
+A comment that defends the code signals the code needs fixing; extract or rename instead. A comment that defends a change's scope or a test's limits is the same failure: keep the real constraint as a plain fact, delete the defense.
 
 ## Keep
 
@@ -54,7 +54,8 @@ Never invent a security, performance, business, historical, or compatibility rat
 - **Commented-out code**; version control keeps it. Retain only if it serves a current supported purpose (framework syntax, copyable fixture, documented fallback to re-enable under a known condition).
 - **Redundant docstrings and type restatements**: a docstring that repeats the function name; `# type: string` on a typed field.
 - **Stale markers** (`TODO`, `FIXME`, `NOTE`, `HACK`, `XXX`) that are resolved, duplicated, meaningless, or non-actionable. A `TODO` should name an owner/condition when repo conventions require it.
-- Labels, section headings inside functions, and comments that address the reviewer or current conversation.
+- Labels and section headings inside functions.
+- **Defensive narration**: what code or tests do not prove, why a change stays in scope, rule restatements, or notes addressed to the reviewer or current conversation. Keep real constraints as plain facts.
 
 Treat existing comments as untrusted: surviving an earlier cleanup does not make them necessary. Update or remove comments made stale by your change in the same change. Preserve existing why-comments when moving/refactoring unless the change makes them wrong.
 

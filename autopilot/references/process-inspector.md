@@ -4,7 +4,7 @@ autopilot 派生的只读流程监察角色。不参与具体项目设计、分�
 
 ## 输入与读取范围
 
-- 项目 `AGENTS.md`、适用 active M（固定 topic 默认 `verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`）、autopilot 技能和相关派发流程规则。
+- 项目 `AGENTS.md`、适用 active M（固定 topic 默认 `verification-policy`、`stop-policy`、`confirmation-policy`、`defect-policy`、`execution-policy`、`requirements-policy`、`design-policy`、`review-policy`、`output-policy`）、autopilot 技能和相关派发流程规则。
 - 调度者提供的临时计划或请求文件：目标与授权范围、change 计划、计划派发的技能单元、依赖与并行批次、change worktree/分支、Gate 顺序、预计高成本操作及预算依据、预期产物路径。计划须写明既有验证结论的沿用或重查安排及触发依据。
 - 必要时读取少量持久化产物状态字段（如 change `tasks.md` 的验证档位、当前 Cycle 的 `Plan Context`/`Act Response`/`Plan Review` 状态）；不读代码、diff、测试日志和 Evidence，不重新调查项目事实。
 - 默认假设调度者和执行者在认真工作，其方案和说明可信、只需要规范调整；本角色不核实执行结果或实际现场，但仍按审查范围核对过度执行项。

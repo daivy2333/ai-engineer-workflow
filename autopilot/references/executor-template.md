@@ -17,7 +17,7 @@
 Goal 原文：<goal 原文>
 
 规则：
-1. 读取项目 AGENTS.md 并遵守，重点是 默认工作模式、实质问题、路由、信息路由、验证、缺陷、停止条件 与 任务与文件；开工前按读取顺序读取适用的 active M 工作流规范（默认 topic：verification-policy、stop-policy、confirmation-policy、defect-policy、execution-policy、requirements-policy、design-policy、review-policy）。
+1. 读取项目 AGENTS.md 并遵守，重点是 默认工作模式、实质问题、路由、信息路由、验证、缺陷、停止条件 与 任务与文件；开工前按读取顺序读取适用的 active M 工作流规范（默认 topic：verification-policy、stop-policy、confirmation-policy、defect-policy、execution-policy、requirements-policy、design-policy、review-policy、output-policy）。
 2. 开工前核对适用 active M（默认 confirmation-policy）所列需确认情形；命中任一情形，或执行中发现命中时，
    停止并回报"需要 change"及原因。
 3. 涉及代码的修改按适用 active M（默认 verification-policy）的测试规范执行验证；纯文档、注释和格式修改按规范处理。
