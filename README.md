@@ -60,7 +60,7 @@
 
 act 每个任务后按适用 active M（默认 review-policy）的任务级检查表自检。plan 评审实现结果时使用 `review-policy` 的完整评审；设计用户可见界面时按适用 active M（默认 design-policy）的界面设计方法执行，视觉和交互细节咨询 frontend 专家。流程与 M 规范合规由 autopilot 的流程监察角色检查，非 autopilot 流程由执行角色 Gate 自检和用户审计负责。
 
-专家统一存放在用户级技能目录的 `expert` 技能中：`SKILL.md` 是只读路由壳，具体专家位于 `references/<key>/`：`backend`、`frontend`、`middleware`、`testing`、`lean`、`code-review`、`language`。由需要领域判断的角色按 `plan` 技能的 `references/expert-consultation.md` 只读咨询；默认 agent 为 `omp`。`middleware` 负责跨前端/后端场景的中间件与基础设施组件选型。`language` 合并原 betteroutput、comments、slop；输出规范不再由 assistant 默认读取，仅在按需咨询语言专家时使用。项目 active M 条目可用自由文本覆盖或新增映射，不要求固定语法。
+专家统一存放在用户级技能目录的 `expert` 技能中：`SKILL.md` 是只读路由壳，具体专家位于 `references/<key>/`：`backend`、`frontend`、`middleware`、`testing`、`lean`、`code-review`、`language`。由需要领域判断的角色按 `plan` 技能的 `references/expert-consultation.md` 只读咨询；默认 agent 为 `pi`。`middleware` 负责跨前端/后端场景的中间件与基础设施组件选型。`language` 合并原 betteroutput、comments、slop；输出规范不再由 assistant 默认读取，仅在按需咨询语言专家时使用。项目 active M 条目可用自由文本覆盖或新增映射，不要求固定语法。
 
 职责规则：
 
@@ -132,7 +132,7 @@ plan
   → rework-required：需要新执行依据时，在同一 Iteration 目录创建 rework Cycle，不修改 Map
   → replan-required：更新 change 和 Iteration Plan，在同一 Iteration 创建 replan Cycle
 autopilot
-  → 解析 goal 与工作单元，涉及 change 或预计高成本操作时启动一个常驻流程监察 worker（Orca --keep-open，默认 agent pi）
+  → 解析 goal 与工作单元，涉及 change 或预计高成本操作时启动一个常驻流程监察 worker（Orca --keep-open，默认 agent codex）
   → 向监察提交每个 change 的初步调度计划（临时文件 + Orca 通知），按意见调整
   → 高成本操作（全量验证、change 收尾合并、重大或越界调度）派发前取得监察同意
   → 其余按状态路由派发；goal 完成或终止时释放监察并删除临时文件
@@ -192,7 +192,7 @@ OpenCode 官方要求技能名在所有发现目录中保持唯一。同一台�
 - 在职责边界清晰、功能正确的前提下，以最少必要的上下文、指令和流程表达目标。更新技能体系时优先合并、替换或删除重复内容，不叠加等价指令、Gate 或中间产物。
 - 更新体系前按四类问题审计，任一无法回答不合并：职责——被改规则的触发情形是否仍有适用规则，被移除职责是否有承接者；文件——留存文件是否仍有不可替代职能和读取者；权责——规则正文是否只有一个权威位置且指针可检索；能力——被削弱的检查是否有其他角色检查点作为后备，语义变化是否与去重分离并声明损失。
 - 体系更新按可独立回滚的批次提交；发现执行退化时，优先把检查点指针恢复为局部规则，不整体回退。
-- change 的创建、验证和归档用目录与 git 操作完成，结构检查由技能内自检项执行；专家咨询、autopilot agent 派发和常驻流程监察共用 Orca 派发后端，默认可用；autopilot 实施类单元与流程监察默认使用 `pi`，`plan` 使用 `codex`，其余非实施类单元、未列出情况的默认派发与专家咨询默认使用 `omp`，不传模型和 effort。
+- change 的创建、验证和归档用目录与 git 操作完成，结构检查由技能内自检项执行；专家咨询、autopilot agent 派发和常驻流程监察共用 Orca 派发后端，默认可用；autopilot 实施类单元与流程监察使用 `codex`，`plan`（含 Review）与 milestone-planner 使用 `antigravity`，explorer、未列出情况的默认派发与专家咨询默认使用 `pi`，docs-maintainer 与 experience-recorder 使用 `minimax-code`，不传模型和 effort。
 - 专家统一存放在用户级 `expert` 技能路由壳中，按专家键读取 `references/<key>/`；`language` 合并原 betteroutput、comments、slop，取消 assistant 默认读取输出规范。专家是只读顾问，不进入 autopilot 派发白名单，不新增 Gate、状态或中间产物；默认映射和咨询规则在 `plan` 技能的 `references/expert-consultation.md`，项目 active M 条目可用现有自由文本字段覆盖或新增映射。
 - 分支与合并、身份证明机制的规则正文在 `init/references/agents-template.md`；工作流规范（验证、停止、确认、缺陷、执行范围与方案、需求与方案选择、设计与界面设计、评审）正文及可选 `## 模板` 节在默认 M 规范，`init` 首次初始化按 `init/references/default-m-policies.md` 生成；本文件不重复正文。
 - `AGENTS.md` 只保存角色职责、路由、产物权威、状态与授权语义和不可削弱的底线，不记录项目现状；由 `init` 按最新模板生成或刷新，其他流程不写。
@@ -228,3 +228,8 @@ OpenCode 官方要求技能名在所有发现目录中保持唯一。同一台�
 ## License
 
 MIT
+
+## 备忘录
+
+- agenteam
+- 把模型映射统一到一个地方，而不是分散的

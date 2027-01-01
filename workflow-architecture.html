@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e9eee9">
+<meta name="color-scheme" content="light">
+<title>一条工作流怎样推进变更 · 可视化教材</title>
+<style>
+  :root {
+    --paper: #e9eee9;
+    --surface: #fcfdfa;
+    --surface-2: #f1f5f1;
+    --ink: #131f19;
+    --muted: #51615a;
+    --line: #c5d0c8;
+    --line-strong: #72867b;
+    --accent: #2459c7;
+    --accent-soft: #e5edfb;
+    --focus-wash: #edf3fd;
+    --ok: #11784a;
+    --warn: #b42318;
+    --radius-frame: 10px;
+    --radius-inner: 7px;
+    --motion-fast: 160ms;
+    --motion-med: 260ms;
+    --motion-slow: 420ms;
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--paper); color-scheme: light; }
+  ::selection { background: var(--accent-soft); color: var(--ink); }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
+  }
+  button { font: inherit; touch-action: manipulation; }
+
+  .skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 20;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: #fff;
+    transform: translateY(-160%);
+  }
+  .skip-link:focus { transform: translateY(0); }
+
+  .page {
+    width: min(100% - 40px, 1120px);
+    margin: 0 auto;
+    padding: 32px 0 72px;
+  }
+
+  .lesson-head {
+    padding-bottom: 22px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  h1 {
+    max-width: 26ch;
+    margin: 0 0 10px;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.06;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .lead {
+    max-width: 70ch;
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.02rem;
+    text-wrap: pretty;
+  }
+
+  .lesson-frame {
+    overflow: clip;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--ink);
+    border-radius: var(--radius-frame);
+    background: var(--surface);
+    box-shadow: 0 24px 64px -54px rgba(19, 31, 25, .46);
+  }
+  .stage-column {
+    min-width: 0;
+    padding: 24px 26px 24px;
+  }
+  .stage-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 14px;
+  }
+  .step-title {
+    margin: 0;
+    font-size: clamp(1.25rem, 2vw, 1.55rem);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .step-count {
+    flex: 0 0 auto;
+    color: var(--muted);
+    font: 12.5px var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pan-hint {
+    display: none;
+    margin: 0 2px 6px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .stage-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-inner);
+    background-color: #fdfefc;
+    background-image:
+      linear-gradient(to right, rgba(19, 31, 25, .045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(19, 31, 25, .045) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: -1px -1px;
+  }
+  .stage-scroll:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .stage-scroll svg {
+    display: block;
+    width: 100%;
+    min-width: 1040px;
+    height: auto;
+  }
+
+  .narration {
+    min-height: 3.3em;
+    margin: 16px 0 0;
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .playback {
+    margin-top: 16px;
+    padding-top: 13px;
+    border-top: 1px solid var(--line);
+  }
+  .progress-line {
+    height: 4px;
+    margin-bottom: 13px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--line);
+  }
+  #progressFill {
+    display: block;
+    width: 8.333%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    transition: width var(--motion-med) var(--ease-out);
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .btn {
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13.5px;
+    cursor: pointer;
+    transition:
+      border-color var(--motion-fast) linear,
+      color var(--motion-fast) linear,
+      background-color var(--motion-fast) linear,
+      transform var(--motion-fast) var(--ease-out);
+  }
+  .btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: #f6f9fe;
+    color: var(--accent);
+  }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn.primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn.primary:hover:not(:disabled) {
+    background: #1d4eb6;
+    color: #fff;
+  }
+  .btn:disabled { opacity: .42; cursor: not-allowed; }
+  .btn:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* 固定场景：工作流架构 */
+  #workflowSvg { font-family: var(--sans); }
+  #workflowSvg text { user-select: none; }
+  #workflowSvg .lane-label {
+    fill: var(--muted);
+    font-size: 14px;
+    font-weight: 800;
+  }
+  #workflowSvg .hint-text {
+    fill: var(--muted);
+    font-size: 14px;
+  }
+  #workflowSvg .node .card-rect {
+    fill: var(--surface);
+    stroke: var(--line-strong);
+    stroke-width: 1.5;
+    transition:
+      fill var(--motion-med) linear,
+      stroke var(--motion-med) linear,
+      stroke-width var(--motion-med) var(--ease-out);
+  }
+  #workflowSvg .support-card .card-rect,
+  #workflowSvg .base-card .card-rect {
+    fill: var(--surface-2);
+    stroke: var(--line);
+  }
+  #workflowSvg .top-card .card-rect {
+    fill: var(--surface);
+    stroke: var(--line-strong);
+  }
+  #workflowSvg .node.is-active .card-rect {
+    fill: var(--focus-wash);
+    stroke: var(--accent);
+    stroke-width: 2.5;
+  }
+  #workflowSvg .node-title {
+    fill: var(--ink);
+    font-size: 17px;
+    font-weight: 800;
+  }
+  #workflowSvg .support-title {
+    fill: var(--ink);
+    font-size: 15px;
+    font-weight: 800;
+  }
+  #workflowSvg .node-key {
+    fill: var(--muted);
+    font-size: 14px;
+  }
+  #workflowSvg .node-desc {
+    fill: var(--muted);
+    font-size: 14px;
+  }
+  #workflowSvg .flow-link {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 2;
+    transition: stroke var(--motion-med) linear;
+  }
+  #workflowSvg .flow-path {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 2;
+    transition: stroke var(--motion-med) linear;
+  }
+  #workflowSvg .flow-path.is-moving { stroke: var(--accent); }
+  #workflowSvg .drop-tick {
+    stroke: var(--line);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 4;
+  }
+  #workflowSvg .track-stop {
+    fill: var(--surface);
+    stroke: var(--line-strong);
+    stroke-width: 1.5;
+  }
+  #workflowSvg .slot .card-rect {
+    fill: var(--surface);
+    stroke: var(--line-strong);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 5;
+    transition:
+      fill var(--motion-med) linear,
+      stroke var(--motion-med) linear,
+      stroke-width var(--motion-med) var(--ease-out);
+  }
+  #workflowSvg .slot.is-filled .card-rect {
+    fill: #eef7f1;
+    stroke: var(--ok);
+    stroke-width: 2;
+    stroke-dasharray: none;
+  }
+  #workflowSvg .slot .slot-text {
+    fill: var(--muted);
+    font-size: 14px;
+  }
+  #workflowSvg .slot-chip .chip-rect {
+    fill: var(--surface);
+    stroke: var(--line);
+    stroke-width: 1.5;
+    transition:
+      fill var(--motion-med) linear,
+      stroke var(--motion-med) linear,
+      stroke-width var(--motion-med) var(--ease-out);
+  }
+  #workflowSvg .slot-chip text {
+    fill: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  #workflowSvg .slot-chip.is-done .chip-rect {
+    fill: #eef7f1;
+    stroke: var(--ok);
+  }
+  #workflowSvg .slot-chip.is-active .chip-rect {
+    fill: var(--focus-wash);
+    stroke: var(--accent);
+    stroke-width: 2.2;
+  }
+
+  #workflowSvg .token-shell {
+    fill: var(--accent);
+    stroke: #1d4eb6;
+    stroke-width: 1.5;
+    transition:
+      fill var(--motion-med) linear,
+      stroke var(--motion-med) linear;
+  }
+  #workflowSvg .token-badge {
+    fill: var(--surface);
+    stroke: var(--accent);
+    stroke-width: 1.2;
+    transition: stroke var(--motion-med) linear;
+  }
+  #workflowSvg .token-text {
+    fill: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    text-anchor: middle;
+  }
+  #workflowSvg .token-text-small {
+    fill: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+  #workflowSvg .token-state {
+    fill: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+    text-anchor: middle;
+    transition: fill var(--motion-med) linear;
+  }
+  #workflowSvg .token-ok .token-shell {
+    fill: var(--ok);
+    stroke: #0d5f3b;
+  }
+  #workflowSvg .token-art .token-shell {
+    fill: #33443b;
+    stroke: #1e2c25;
+  }
+  #workflowSvg .token.is-complete .token-shell {
+    fill: var(--ok);
+    stroke: #0d5f3b;
+  }
+  #workflowSvg .token.is-complete .token-badge { stroke: var(--ok); }
+  #workflowSvg .token.is-complete .token-state { fill: var(--ok); }
+
+  @media (max-width: 1120px) {
+    .pan-hint { display: block; }
+  }
+  @media (max-width: 760px) {
+    .page { width: min(100% - 24px, 1120px); padding-top: 20px; }
+    .lesson-head { padding-bottom: 16px; margin-bottom: 16px; }
+    .stage-column { padding: 17px 15px 18px; }
+    .stage-head { align-items: flex-start; }
+    .narration { font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#lesson-main">跳到主内容</a>
+<div class="page">
+  <header class="lesson-head">
+    <h1>一条工作流怎样推进变更</h1>
+    <p class="lead">用一张图看清主线角色怎样交接变更，支撑角色各自读写什么，以及自动调度与流程监察的边界。</p>
+  </header>
+
+  <main id="lesson-main">
+    <section class="lesson-frame" aria-labelledby="stepTitle">
+      <div class="stage-column">
+        <div class="stage-head">
+          <h2 class="step-title" id="stepTitle">主线、支撑与规则底座</h2>
+          <span class="step-count" id="stepLabel">1 / 12</span>
+        </div>
+
+        <p class="pan-hint">左右滑动查看完整图示</p>
+        <div class="stage-scroll" id="stage" tabindex="0" aria-label="图示区域，可左右滚动">
+          <svg id="workflowSvg" viewBox="0 0 1160 700" role="img" aria-label="工作流架构图：自动调度层、主线五站、支撑与治理角色、规则与产物底座">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 9 5 L 0 9 Z" fill="#72867b"/>
+              </marker>
+            </defs>
+
+            <!-- 自动调度层 -->
+            <g id="dispatchLayer">
+              <rect x="24" y="20" width="1112" height="116" rx="10" fill="#f1f5f1" stroke="#c5d0c8" stroke-width="1.5" stroke-dasharray="6 5"/>
+              <text class="lane-label" x="42" y="42">自动调度层（可选）</text>
+
+              <g id="roleAutopilot" class="node top-card">
+                <rect class="card-rect" x="42" y="54" width="262" height="62" rx="9"/>
+                <text class="support-title" x="58" y="80">自动调度</text>
+                <text class="node-key" x="58" y="100">autopilot · 只读派发</text>
+              </g>
+
+              <g id="roleInspector" class="node top-card">
+                <rect class="card-rect" x="856" y="54" width="262" height="62" rx="9"/>
+                <text class="support-title" x="872" y="80">流程监察</text>
+                <text class="node-key" x="872" y="100">只查合规 · 高成本同意</text>
+              </g>
+
+              <path id="pathInspect" class="flow-path" d="M 304 85 L 856 85" stroke-dasharray="7 5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+              <text class="hint-text" x="580" y="72" text-anchor="middle">提交计划或高成本请求</text>
+              <text class="hint-text" x="580" y="104" text-anchor="middle">同意或要求调整</text>
+
+              <path id="pathDispatchDrop" class="flow-path" d="M 173 116 C 173 144 358 138 358 174" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+              <text class="hint-text" x="252" y="150">派发工作单元</text>
+            </g>
+
+            <!-- 主线 -->
+            <text class="lane-label" x="40" y="160">主线：一次变更的推进</text>
+
+            <g id="stageMilestone" class="node station">
+              <rect class="card-rect" x="40" y="174" width="192" height="88" rx="10"/>
+              <text class="node-title" x="56" y="204">路线规划</text>
+              <text class="node-key" x="56" y="225">milestone-planner</text>
+              <text class="node-desc" x="56" y="246">排阶段成果与依赖</text>
+            </g>
+            <g id="stagePlan" class="node station">
+              <rect class="card-rect" x="262" y="174" width="192" height="88" rx="10"/>
+              <text class="node-title" x="278" y="204">计划</text>
+              <text class="node-key" x="278" y="225">plan</text>
+              <text class="node-desc" x="278" y="246">写方案、任务与轮次</text>
+            </g>
+            <g id="stageAct" class="node station">
+              <rect class="card-rect" x="484" y="174" width="192" height="88" rx="10"/>
+              <text class="node-title" x="500" y="204">实施</text>
+              <text class="node-key" x="500" y="225">act</text>
+              <text class="node-desc" x="500" y="246">改代码、验证、反馈</text>
+            </g>
+            <g id="stageReview" class="node station">
+              <rect class="card-rect" x="706" y="174" width="192" height="88" rx="10"/>
+              <text class="node-title" x="722" y="204">复核</text>
+              <text class="node-key" x="722" y="225">plan 复核模式</text>
+              <text class="node-desc" x="722" y="246">接受、返工或重规划</text>
+            </g>
+            <g id="stageMaintainer" class="node station">
+              <rect class="card-rect" x="928" y="174" width="192" height="88" rx="10"/>
+              <text class="node-title" x="944" y="204">收尾</text>
+              <text class="node-key" x="944" y="225">docs-maintainer</text>
+              <text class="node-desc" x="944" y="246">合并并同步项目文档</text>
+            </g>
+
+            <path class="flow-link" d="M 232 218 L 262 218" marker-end="url(#arrow)"/>
+            <path class="flow-link" d="M 454 218 L 484 218" marker-end="url(#arrow)"/>
+            <path class="flow-link" d="M 676 218 L 706 218" marker-end="url(#arrow)"/>
+            <path class="flow-link" d="M 898 218 L 928 218" marker-end="url(#arrow)"/>
+
+            <!-- 路线条目槽位 -->
+            <g id="routeSlot" class="slot">
+              <rect class="card-rect" x="60" y="286" width="152" height="48" rx="9"/>
+              <text class="slot-text" x="136" y="315" text-anchor="middle">路线条目</text>
+            </g>
+            <path id="pathRoute" d="M 136 262 L 136 310" fill="none" stroke="none"/>
+
+            <!-- 变更轨道与返工回路 -->
+            <path id="changeTrack" class="flow-path" d="M 358 294 L 1024 294" stroke-width="2.5"/>
+            <path class="drop-tick" d="M 358 262 L 358 294"/>
+            <path class="drop-tick" d="M 580 262 L 580 294"/>
+            <path class="drop-tick" d="M 802 262 L 802 294"/>
+            <path class="drop-tick" d="M 1024 262 L 1024 294"/>
+            <circle class="track-stop" cx="358" cy="294" r="4.5"/>
+            <circle class="track-stop" cx="580" cy="294" r="4.5"/>
+            <circle class="track-stop" cx="802" cy="294" r="4.5"/>
+            <circle class="track-stop" cx="1024" cy="294" r="4.5"/>
+            <text class="hint-text" x="312" y="299" text-anchor="end">变更卷宗</text>
+            <path id="pathPlanDrop" d="M 358 262 L 358 294" fill="none" stroke="none"/>
+            <path id="reworkLoop" class="flow-path" d="M 802 294 C 802 330 764 344 704 344 L 456 344 C 396 344 358 330 358 294" stroke-dasharray="7 6" marker-end="url(#arrow)"/>
+            <text class="hint-text" x="580" y="376" text-anchor="middle">下一迭代 / 返工 / 重规划</text>
+
+            <!-- 支撑与治理角色 -->
+            <text class="lane-label" x="40" y="400">支撑与治理角色</text>
+
+            <g id="roleInit" class="node support-card">
+              <rect class="card-rect" x="40" y="410" width="130" height="86" rx="9"/>
+              <text class="support-title" x="54" y="438">初始化</text>
+              <text class="node-key" x="54" y="458">init</text>
+              <text class="node-desc" x="54" y="480">建规则与目录</text>
+            </g>
+            <g id="roleAssistant" class="node support-card">
+              <rect class="card-rect" x="180" y="410" width="130" height="86" rx="9"/>
+              <text class="support-title" x="194" y="438">查询</text>
+              <text class="node-key" x="194" y="458">assistant</text>
+              <text class="node-desc" x="194" y="480">只读查上下文</text>
+            </g>
+            <g id="roleReview" class="node support-card">
+              <rect class="card-rect" x="320" y="410" width="135" height="86" rx="9"/>
+              <text class="support-title" x="334" y="438">技术评审</text>
+              <text class="node-key" x="334" y="458">review</text>
+              <text class="node-desc" x="334" y="480">只读查代码</text>
+            </g>
+            <g id="roleExpert" class="node support-card">
+              <rect class="card-rect" x="465" y="410" width="130" height="86" rx="9"/>
+              <text class="support-title" x="479" y="438">只读专家</text>
+              <text class="node-key" x="479" y="458">expert</text>
+              <text class="node-desc" x="479" y="480">只给建议</text>
+            </g>
+            <g id="roleGovernance" class="node support-card">
+              <rect class="card-rect" x="605" y="410" width="195" height="86" rx="9"/>
+              <text class="support-title" x="619" y="438">压缩与归档</text>
+              <text class="node-key" x="619" y="458">compressor / archivist</text>
+              <text class="node-desc" x="619" y="480">只改密度或清生命周期</text>
+            </g>
+            <g id="roleExplorer" class="node support-card">
+              <rect class="card-rect" x="810" y="410" width="130" height="86" rx="9"/>
+              <text class="support-title" x="824" y="438">探索</text>
+              <text class="node-key" x="824" y="458">explorer</text>
+              <text class="node-desc" x="824" y="480">只写分析文档</text>
+            </g>
+            <g id="roleRecorder" class="node support-card">
+              <rect class="card-rect" x="950" y="410" width="170" height="86" rx="9"/>
+              <text class="support-title" x="964" y="438">经验记录</text>
+              <text class="node-key" x="964" y="458">experience-recorder</text>
+              <text class="node-desc" x="964" y="480">只写手册与缺陷</text>
+            </g>
+
+            <path id="pathAnalysis" d="M 875 496 C 875 532 920 526 920 556" fill="none" stroke="none"/>
+            <path id="pathRecord" d="M 1035 496 C 1035 532 1045 526 1045 556" fill="none" stroke="none"/>
+
+            <!-- 规则与产物底座 -->
+            <text class="lane-label" x="40" y="530">规则与产物底座</text>
+            <text class="hint-text" x="154" y="530">所有角色先读规则</text>
+
+            <g id="baseRule" class="node base-card">
+              <rect class="card-rect" x="40" y="544" width="255" height="120" rx="9"/>
+              <text class="support-title" x="54" y="588">公共规则</text>
+              <text class="node-key" x="54" y="606">AGENTS.md</text>
+              <text class="node-desc" x="54" y="634">角色职责、路由与底线</text>
+            </g>
+            <g id="basePolicy" class="node base-card">
+              <rect class="card-rect" x="315" y="544" width="255" height="120" rx="9"/>
+              <text class="support-title" x="329" y="588">适用规范</text>
+              <text class="node-key" x="329" y="606">active M 条目</text>
+              <text class="node-desc" x="329" y="634">验证、确认、停止与评审规则</text>
+            </g>
+            <g id="baseState" class="node base-card">
+              <rect class="card-rect" x="590" y="544" width="255" height="120" rx="9"/>
+              <text class="support-title" x="604" y="588">状态与记忆</text>
+              <text class="node-key" x="604" y="606">SNAPSHOT · 模块 · 路线</text>
+              <text class="node-desc" x="604" y="634">项目入口、行为边界与当前状态</text>
+            </g>
+            <g id="baseProducts" class="node base-card">
+              <rect class="card-rect" x="865" y="544" width="255" height="120" rx="9"/>
+              <text class="support-title" x="879" y="588">变更与经验</text>
+              <text class="node-key" x="879" y="606">项目产物与经验</text>
+              <g id="slotChange" class="slot-chip">
+                <rect class="chip-rect" x="879" y="614" width="48" height="30" rx="7"/>
+                <text x="903" y="634" text-anchor="middle">变更</text>
+              </g>
+              <g id="slotAnalysis" class="slot-chip">
+                <rect class="chip-rect" x="932" y="614" width="48" height="30" rx="7"/>
+                <text x="956" y="634" text-anchor="middle">分析</text>
+              </g>
+              <g id="slotExperience" class="slot-chip">
+                <rect class="chip-rect" x="985" y="614" width="66" height="30" rx="7"/>
+                <text x="1018" y="634" text-anchor="middle">操作手册</text>
+              </g>
+              <g id="slotIssue" class="slot-chip">
+                <rect class="chip-rect" x="1056" y="614" width="48" height="30" rx="7"/>
+                <text x="1080" y="634" text-anchor="middle">缺陷</text>
+              </g>
+            </g>
+
+            <!-- 动态标记 -->
+            <g id="scheduleToken" class="token" opacity="0" transform="translate(304 85)" aria-hidden="true">
+              <rect class="token-shell" x="-45" y="-14" width="90" height="28" rx="8"/>
+              <text class="token-text" x="0" y="5">调度计划</text>
+            </g>
+
+            <g id="routeToken" class="token token-ok" opacity="0" transform="translate(136 310)" aria-hidden="true">
+              <rect class="token-shell" x="-66" y="-17" width="132" height="34" rx="8"/>
+              <text class="token-text" x="0" y="5">阶段路线</text>
+            </g>
+
+            <g id="changeToken" class="token" opacity="0" transform="translate(358 294)" aria-hidden="true">
+              <rect class="token-shell" x="-36" y="-15" width="72" height="30" rx="8"/>
+              <text class="token-text" x="0" y="5">变更</text>
+              <g id="tokenBadge">
+                <rect class="token-badge" x="40" y="-20" width="80" height="22" rx="11"/>
+                <text id="tokenState" class="token-state" x="80" y="-4">计划就绪</text>
+              </g>
+            </g>
+
+            <g id="analysisToken" class="token token-art" opacity="0" transform="translate(920 556)" aria-hidden="true">
+              <rect class="token-shell" x="-48" y="-12" width="96" height="24" rx="7"/>
+              <text class="token-text-small" x="0" y="4.5">分析文档</text>
+            </g>
+
+            <g id="recordToken" class="token token-art" opacity="0" transform="translate(1045 556)" aria-hidden="true">
+              <rect class="token-shell" x="-48" y="-12" width="96" height="24" rx="7"/>
+              <text class="token-text-small" x="0" y="4.5">经验记录</text>
+            </g>
+          </svg>
+        </div>
+
+        <p class="narration" id="narration" aria-live="polite"></p>
+
+        <div class="playback">
+          <div class="progress-line" id="progressTrack" role="progressbar" aria-label="步骤进度" aria-valuemin="1" aria-valuemax="12" aria-valuenow="1">
+            <span id="progressFill"></span>
+          </div>
+          <div class="controls" aria-label="步骤控制">
+            <button class="btn" id="prevBtn" type="button">← 上一步</button>
+            <button class="btn primary" id="nextBtn" type="button">下一步 →</button>
+          </div>
+        </div>
+        <noscript><p class="lead">启用页面脚本可逐步查看图示；没有脚本时页面仍保留标题与说明。</p></noscript>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+function createLesson(config) {
+  const steps = config.steps || [];
+  const render = config.render || function () {};
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    stepTitle: $('stepTitle'),
+    stepLabel: $('stepLabel'),
+    narration: $('narration'),
+    prev: $('prevBtn'),
+    next: $('nextBtn'),
+    progressTrack: $('progressTrack'),
+    progressFill: $('progressFill')
+  };
+  let index = 0;
+
+  const motionQuery = window.matchMedia
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+  let reducedMotion = !!(motionQuery && motionQuery.matches);
+  if (motionQuery && motionQuery.addEventListener) {
+    motionQuery.addEventListener('change', (event) => {
+      reducedMotion = event.matches;
+    });
+  }
+
+  function resolveTarget(ref) {
+    if (!ref) return null;
+    if (typeof ref !== 'string') return ref;
+    if (ref[0] === '#' || ref[0] === '.') return document.querySelector(ref);
+    return document.getElementById(ref);
+  }
+
+  function placeOnPath(target, path, fraction) {
+    if (!target || !path || !path.getTotalLength) return;
+    const length = path.getTotalLength();
+    const point = path.getPointAtLength(length * Math.max(0, Math.min(1, fraction)));
+    if (target.tagName && target.tagName.toLowerCase() === 'circle') {
+      target.setAttribute('cx', point.x.toFixed(2));
+      target.setAttribute('cy', point.y.toFixed(2));
+    } else {
+      target.setAttribute(
+        'transform',
+        'translate(' + point.x.toFixed(2) + ' ' + point.y.toFixed(2) + ')'
+      );
+    }
+  }
+
+  function createMotionController() {
+    let runId = 0;
+    let rafId = 0;
+    let waitId = 0;
+    let activeToken = null;
+
+    function clearTimers() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (waitId) {
+        clearTimeout(waitId);
+        waitId = 0;
+      }
+    }
+
+    function cancel() {
+      runId += 1;
+      clearTimers();
+      if (activeToken) {
+        activeToken.style.opacity = '0';
+        activeToken = null;
+      }
+      document.querySelectorAll('.is-moving').forEach((path) => {
+        path.classList.remove('is-moving');
+      });
+    }
+
+    function run(segments, options) {
+      cancel();
+      const id = runId;
+      const list = Array.isArray(segments) ? segments : (segments ? [segments] : []);
+      if (!list.length) return;
+      const opts = options || {};
+      const useReducedMotion = opts.reducedMotion == null
+        ? reducedMotion
+        : !!opts.reducedMotion;
+
+      if (useReducedMotion) {
+        const last = list[list.length - 1];
+        const target = resolveTarget(last.token);
+        const path = resolveTarget(last.path);
+        if (!target || !path) return;
+        activeToken = target;
+        target.style.opacity = '1';
+        placeOnPath(target, path, last.to == null ? 1 : last.to);
+        return;
+      }
+
+      function runSegment(segmentIndex) {
+        if (id !== runId || segmentIndex >= list.length) return;
+        const segment = list[segmentIndex];
+        const target = resolveTarget(segment.token);
+        const path = resolveTarget(segment.path);
+        if (!target || !path) {
+          runSegment(segmentIndex + 1);
+          return;
+        }
+        if (activeToken && activeToken !== target) activeToken.style.opacity = '0';
+        activeToken = target;
+        target.style.opacity = '1';
+        path.classList.add('is-moving');
+
+        const from = segment.from == null ? 0 : segment.from;
+        const to = segment.to == null ? 1 : segment.to;
+        const duration = Math.max(0, segment.duration == null ? 420 : segment.duration);
+        const easing = segment.easing === 'out'
+          ? (p) => 1 - Math.pow(1 - p, 3)
+          : segment.easing === 'linear'
+            ? (p) => p
+            : (p) => p < 0.5
+              ? 4 * p * p * p
+              : 1 - Math.pow(-2 * p + 2, 3) / 2;
+
+        function finishSegment() {
+          if (id !== runId) return;
+          placeOnPath(target, path, to);
+          path.classList.remove('is-moving');
+          if (segmentIndex + 1 < list.length) {
+            waitId = setTimeout(() => {
+              runSegment(segmentIndex + 1);
+            }, segment.gap == null ? 80 : segment.gap);
+          }
+        }
+
+        if (duration === 0) {
+          finishSegment();
+          return;
+        }
+
+        const started = performance.now();
+        function frame(now) {
+          if (id !== runId) return;
+          const progress = Math.min(1, (now - started) / duration);
+          placeOnPath(target, path, from + (to - from) * easing(progress));
+          if (progress < 1) {
+            rafId = requestAnimationFrame(frame);
+          } else {
+            finishSegment();
+          }
+        }
+        rafId = requestAnimationFrame(frame);
+      }
+
+      runSegment(0);
+    }
+
+    return {
+      run,
+      cancel,
+      place: placeOnPath
+    };
+  }
+
+  const motion = createMotionController();
+
+  function updateUI() {
+    const step = steps[index];
+    if (!step) return;
+    if (el.stepTitle) el.stepTitle.textContent = step.title || '';
+    if (el.stepLabel) el.stepLabel.textContent = (index + 1) + ' / ' + steps.length;
+    if (el.narration) el.narration.textContent = step.narration || '';
+    if (el.progressFill) {
+      el.progressFill.style.width = (((index + 1) / steps.length) * 100) + '%';
+    }
+    if (el.progressTrack) {
+      el.progressTrack.setAttribute('aria-valuemax', String(steps.length));
+      el.progressTrack.setAttribute('aria-valuenow', String(index + 1));
+    }
+    if (el.prev) el.prev.disabled = index === 0;
+    if (el.next) el.next.disabled = index === steps.length - 1;
+  }
+
+  function draw(direction) {
+    const step = steps[index];
+    if (!step) return;
+    motion.cancel();
+    render(step, index, {
+      reducedMotion,
+      total: steps.length,
+      current: index,
+      direction,
+      motion
+    });
+    if (typeof config.onStep === 'function') config.onStep(step, index);
+  }
+
+  function goTo(target, direction) {
+    const previous = index;
+    index = Math.max(0, Math.min(steps.length - 1, target));
+    const resolvedDirection = direction ||
+      (index > previous ? 'next' : index < previous ? 'prev' : 'init');
+    updateUI();
+    draw(resolvedDirection);
+  }
+
+  function next() {
+    if (index < steps.length - 1) goTo(index + 1, 'next');
+  }
+
+  function prev() {
+    if (index > 0) goTo(index - 1, 'prev');
+  }
+
+  if (el.prev) el.prev.addEventListener('click', prev);
+  if (el.next) el.next.addEventListener('click', next);
+
+  document.addEventListener('keydown', (e) => {
+    const target = e.target;
+    const interactive = target && target.closest &&
+      target.closest('input, textarea, select, a, button, [contenteditable="true"]');
+    if (interactive) return;
+    const scroller = target && target.closest && target.closest('#stage');
+    if (scroller) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowRight') next();
+    else if (e.key === 'ArrowLeft') prev();
+  });
+
+  goTo(0, 'init');
+  return {
+    goTo,
+    next,
+    prev,
+    get current() { return index; }
+  };
+}
+
+/* =====================================================================
+   固定场景：工作流架构与角色分工
+   ===================================================================== */
+const ACT_F = 222 / 666;
+const REVIEW_F = 444 / 666;
+
+const LESSON_STEPS = [
+  {
+    title: '主线、支撑与规则底座',
+    narration: '默认直接执行；命中需确认情形或用户要求才走中间主线。支撑角色各管一类产物，所有角色先读底座规则。',
+    state: { active: [] }
+  },
+  {
+    title: '初始化规则底座',
+    narration: '初始化只生成公共规则、目录骨架和默认规范，不读取项目代码；查询角色只负责只读恢复上下文。',
+    state: { active: ['roleInit', 'baseRule', 'basePolicy'] }
+  },
+  {
+    title: '先排阶段路线',
+    narration: '路线规划角色按用户批准写出阶段成果、依赖和边界，只维护路线，不创建变更或修改代码。',
+    motion: { token: '#routeToken', path: '#pathRoute', from: 0, to: 1, duration: 360, easing: 'out' },
+    state: { route: true, active: ['stageMilestone', 'routeSlot'] }
+  },
+  {
+    title: '写计划并建立变更',
+    narration: '计划角色建立变更与变更分支，写需求、设计、任务和迭代计划（一组可独立验收的成果）；通过需求确认与计划就绪检查后，才把当前轮次交给实施。',
+    motion: { token: '#changeToken', path: '#pathPlanDrop', from: 0, to: 1, duration: 320, easing: 'out' },
+    state: { route: true, changeShow: true, changeAt: 'plan', changeState: '计划就绪', active: ['stagePlan'] }
+  },
+  {
+    title: '按当前轮次实施',
+    narration: '实施角色只执行已就绪的当前轮次，改代码并验证、自检，再把执行反馈写回同一轮次。连续失败达到上限时停止并标记阻塞，交给复核处理。',
+    motion: { token: '#changeToken', path: '#changeTrack', from: 0, to: ACT_F, duration: 420 },
+    state: { route: true, changeShow: true, changeAt: 'act', changeState: '反馈或阻塞', active: ['stageAct'] }
+  },
+  {
+    title: '复核并分流结果',
+    narration: '复核由计划角色独立阅读代码和反馈，技术评审只提供只读检查意见；结果分为接受、返工或重新规划。',
+    motion: { token: '#changeToken', path: '#changeTrack', from: ACT_F, to: REVIEW_F, duration: 420 },
+    state: { route: true, changeShow: true, changeAt: 'review', changeState: '复核中', active: ['stageReview', 'roleReview'] }
+  },
+  {
+    title: '展开下一迭代或新轮次',
+    narration: '复核接受但还有后续迭代时，由计划角色展开下一迭代；返工或重规划则在当前迭代里新建下一轮次。返工不改迭代计划，重规划才调整目标、范围或验收边界。',
+    motion: { token: '#changeToken', path: '#reworkLoop', from: 0, to: 1, duration: 620 },
+    state: { route: true, changeShow: true, changeAt: 'plan', changeState: '后续轮次', active: ['stageReview', 'stagePlan'] }
+  },
+  {
+    title: '接受后收尾合并',
+    narration: '复核接受且任务全部完成后，文档维护角色按用户要求合并变更分支、同步状态和模块条目（模块职责与边界），再删除变更目录。',
+    motion: { token: '#changeToken', path: '#changeTrack', from: REVIEW_F, to: 1, duration: 420 },
+    state: { route: true, changeShow: true, changeAt: 'maintainer', changeState: '已合入', changeDone: true, active: ['stageMaintainer', 'baseState'] }
+  },
+  {
+    title: '探索只沉淀分析',
+    narration: '探索角色只读代码和项目文档，把调查结果写成分析文档或即时回答，不改产品代码，也不写项目记忆。',
+    motion: { token: '#analysisToken', path: '#pathAnalysis', from: 0, to: 1, duration: 340, easing: 'out' },
+    state: {
+      route: true, changeShow: true, changeAt: 'maintainer', changeState: '已合入', changeDone: true,
+      analysis: true, active: ['roleExplorer', 'baseProducts', 'slotAnalysis']
+    }
+  },
+  {
+    title: '经验只在有证据后记录',
+    narration: '经验记录角色只在操作已跑通或缺陷有证据后，创建、更新操作手册和缺陷记录，不改变更或项目记忆。',
+    motion: { token: '#recordToken', path: '#pathRecord', from: 0, to: 1, duration: 340, easing: 'out' },
+    state: {
+      route: true, changeShow: true, changeAt: 'maintainer', changeState: '已合入', changeDone: true,
+      analysis: true, record: true, active: ['roleRecorder', 'baseProducts', 'slotExperience', 'slotIssue']
+    }
+  },
+  {
+    title: '治理只动表达与生命周期',
+    narration: '压缩只改活跃文档的表达密度，归档只按用户明确触发生命周期清理。二者不由自动调度派发，也不改写规则含义。',
+    state: {
+      route: true, changeShow: true, changeAt: 'maintainer', changeState: '已合入', changeDone: true,
+      analysis: true, record: true, active: ['roleGovernance']
+    }
+  },
+  {
+    title: '自动调度只派发不执行',
+    narration: '自动调度把目标式指令当授权，只读状态并派发白名单工作单元，自己不写文件。全量验证或收尾合并前，还要先经流程监察审查同意。',
+    motion: { token: '#scheduleToken', path: '#pathInspect', from: 0, to: 0.9, duration: 520 },
+    state: {
+      route: true, changeShow: true, changeAt: 'maintainer', changeState: '已合入', changeDone: true,
+      analysis: true, record: true, schedule: true, active: ['roleAutopilot', 'roleInspector']
+    }
+  }
+];
+
+const svg = document.getElementById('workflowSvg');
+const el = {
+  routeSlot: document.getElementById('routeSlot'),
+  routeToken: document.getElementById('routeToken'),
+  changeToken: document.getElementById('changeToken'),
+  tokenState: document.getElementById('tokenState'),
+  analysisToken: document.getElementById('analysisToken'),
+  recordToken: document.getElementById('recordToken'),
+  scheduleToken: document.getElementById('scheduleToken'),
+  slotChange: document.getElementById('slotChange'),
+  slotAnalysis: document.getElementById('slotAnalysis'),
+  slotExperience: document.getElementById('slotExperience'),
+  slotIssue: document.getElementById('slotIssue')
+};
+
+function setActive(ids) {
+  const active = new Set(ids || []);
+  svg.querySelectorAll('.node, .slot, .slot-chip').forEach((node) => {
+    if (node.id) node.classList.toggle('is-active', active.has(node.id));
+  });
+}
+
+function placeFromTrack(token, fraction) {
+  const track = document.getElementById('changeTrack');
+  const length = track.getTotalLength();
+  const point = track.getPointAtLength(length * fraction);
+  token.setAttribute('transform', 'translate(' + point.x.toFixed(2) + ' ' + point.y.toFixed(2) + ')');
+}
+
+function placeStatic(token, pathId, fraction) {
+  const path = document.getElementById(pathId);
+  const length = path.getTotalLength();
+  const point = path.getPointAtLength(length * fraction);
+  token.setAttribute('transform', 'translate(' + point.x.toFixed(2) + ' ' + point.y.toFixed(2) + ')');
+}
+
+function renderLesson(step, index, ctx) {
+  const s = step.state || {};
+  setActive(s.active);
+
+  const routeDone = !!s.route;
+  el.routeSlot.classList.toggle('is-filled', routeDone);
+  el.routeToken.style.opacity = routeDone ? '1' : '0';
+
+  const changeVisible = !!s.changeShow;
+  el.changeToken.style.opacity = changeVisible ? '1' : '0';
+  el.changeToken.classList.toggle('is-complete', !!s.changeDone);
+  if (changeVisible) el.tokenState.textContent = s.changeState || '';
+
+  el.analysisToken.style.opacity = s.analysis ? '1' : '0';
+  el.recordToken.style.opacity = s.record ? '1' : '0';
+  el.scheduleToken.style.opacity = s.schedule ? '1' : '0';
+
+  el.slotChange.classList.toggle('is-done', index >= 7);
+  el.slotAnalysis.classList.toggle('is-done', !!s.analysis);
+  el.slotExperience.classList.toggle('is-done', !!s.record);
+  el.slotIssue.classList.toggle('is-done', !!s.record);
+
+  if (routeDone) placeStatic(el.routeToken, 'pathRoute', 1);
+
+  if (changeVisible) {
+    if (s.changeAt === 'plan') placeFromTrack(el.changeToken, 0);
+    else if (s.changeAt === 'act') placeFromTrack(el.changeToken, ACT_F);
+    else if (s.changeAt === 'review') placeFromTrack(el.changeToken, REVIEW_F);
+    else if (s.changeAt === 'maintainer') placeFromTrack(el.changeToken, 1);
+  }
+
+  if (s.analysis) placeStatic(el.analysisToken, 'pathAnalysis', 1);
+  if (s.record) placeStatic(el.recordToken, 'pathRecord', 1);
+  if (s.schedule) placeStatic(el.scheduleToken, 'pathInspect', 0.9);
+
+  if (ctx.direction === 'next' && step.motion) {
+    const m = step.motion;
+    const token = document.querySelector(m.token);
+    const path = document.querySelector(m.path);
+    if (token && path) {
+      token.style.opacity = '1';
+      ctx.motion.place(token, path, m.from == null ? 0 : m.from);
+      ctx.motion.run(m, { reducedMotion: ctx.reducedMotion });
+    }
+  }
+}
+
+createLesson({
+  steps: LESSON_STEPS,
+  render: renderLesson
+});
+</script>
+</body>
+</html>

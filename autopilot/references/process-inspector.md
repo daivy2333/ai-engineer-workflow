@@ -31,4 +31,4 @@ autopilot 派生的只读流程监察角色。不参与具体项目设计、分�
 
 ## 生命周期
 
-每个涉及 change 或高成本操作的 autopilot goal 运行一个常驻监察 worker（默认 `--agent pi`、`--worktree current`、`--keep-open`），由调度者触发，保持到本次 goal 完成或安全终止，结束时按 Orca `worker-release` 释放（仍在运行用 `worker-stop`，无法确认停止用 `worker-abandon`）。无 change 且无高成本操作的 goal 不启动；执行中首次出现时再启动并补交当前计划。当前 Orca 不支持常驻时，退化为每次审查或同意请求启动一次性 worker，共用同一临时文件协议；已关闭的 worker 可按 Orca 规则通过 `send` 重新打开保存的会话。
+每个涉及 change 或高成本操作的 autopilot goal 运行一个常驻监察 worker（默认 `--agent codex`、`--worktree current`、`--keep-open`），由调度者触发，保持到本次 goal 完成或安全终止，结束时按 Orca `worker-release` 释放（仍在运行用 `worker-stop`，无法确认停止用 `worker-abandon`）。无 change 且无高成本操作的 goal 不启动；执行中首次出现时再启动并补交当前计划。当前 Orca 不支持常驻时，退化为每次审查或同意请求启动一次性 worker，共用同一临时文件协议；已关闭的 worker 可按 Orca 规则通过 `send` 重新打开保存的会话。

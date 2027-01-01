@@ -4,17 +4,17 @@
 
 ## 统一专家技能与默认映射
 
-专家统一存放在用户级 `expert` 技能中：`expert/SKILL.md` 是只读路由壳，各专家正文在 `references/<key>/SKILL.md`。默认 agent 全部为 `omp`：
+专家统一存放在用户级 `expert` 技能中：`expert/SKILL.md` 是只读路由壳，各专家正文在 `references/<key>/SKILL.md`。默认 agent 全部为 `pi`：
 
 | 专家键 | reference | 默认 agent | 适用范围 |
 |---|---|---|---|
-| `backend` | `references/backend/SKILL.md` | `omp` | API 契约、Fastify、Prisma、Postgres |
-| `frontend` | `references/frontend/SKILL.md` | `omp` | 视觉与交互、动效、Web 质量与可访问性、React 组合和性能 |
-| `middleware` | `references/middleware/SKILL.md` | `omp` | 中间件与基础设施组件选型：入口代理/CDN/API 网关、缓存、数据库与存储、消息队列、搜索、认证、可观测性与部署组件 |
-| `testing` | `references/testing/SKILL.md` | `omp` | 测试设计、mock 边界、property-based testing、Playwright、flaky 调试 |
-| `lean` | `references/lean/SKILL.md` | `omp` | 模块级形式化验证、Lean 模型与契约、定理证明、Lake 构建和证明审查 |
-| `code-review` | `references/code-review/SKILL.md` | `omp` | 深度代码评审、误报确认、影响面分析、安全/性能清单、技能安全扫描、严格可维护性审查 |
-| `language` | `references/language/SKILL.md` | `omp` | 统一语言管理：输出与文档规范、代码注释与语言风格、AI 写作模式与 diff 代码 slop 清理 |
+| `backend` | `references/backend/SKILL.md` | `pi` | API 契约、Fastify、Prisma、Postgres |
+| `frontend` | `references/frontend/SKILL.md` | `pi` | 视觉与交互、动效、Web 质量与可访问性、React 组合和性能 |
+| `middleware` | `references/middleware/SKILL.md` | `pi` | 中间件与基础设施组件选型：入口代理/CDN/API 网关、缓存、数据库与存储、消息队列、搜索、认证、可观测性与部署组件 |
+| `testing` | `references/testing/SKILL.md` | `pi` | 测试设计、mock 边界、property-based testing、Playwright、flaky 调试 |
+| `lean` | `references/lean/SKILL.md` | `pi` | 模块级形式化验证、Lean 模型与契约、定理证明、Lake 构建和证明审查 |
+| `code-review` | `references/code-review/SKILL.md` | `pi` | 深度代码评审、误报确认、影响面分析、安全/性能清单、技能安全扫描、严格可维护性审查 |
+| `language` | `references/language/SKILL.md` | `pi` | 统一语言管理：输出与文档规范、代码注释与语言风格、AI 写作模式与 diff 代码 slop 清理 |
 
 原 `betteroutput`、`comments`、`slop` 已合并为 `language` reference；输出规范不再由 assistant 默认读取，只在按需咨询语言专家时使用。
 
@@ -42,7 +42,7 @@
 专家咨询复用 `autopilot` 技能的 `references/agent-dispatch.md` 中的 Orca worker 启动和结果读取规则，只替换 spec 内容；专家不是 autopilot 工作单元，不进入依赖图、批次、失败计数或派发白名单。
 
 - `--worktree` 使用调用方当前 worktree，专家看到同一份代码和 diff。
-- `--agent` 使用映射结果，默认 `omp`；不传 `--model` 和 `--effort`。
+- `--agent` 使用映射结果，默认 `pi`；不传 `--model` 和 `--effort`。
 - 临时 spec 文件和临时报告文件按派发规则创建和删除；调用方在 spec 中提供唯一报告路径，专家将完整报告写入该文件，调用方读取后核对。worker transcript 只用于状态和短消息；派发 ID 按 worker 生命周期读取结果并释放。
 - Orca 不可用或专家未返回有效结果（含临时报告文件缺失、为空或无法读取）时，按缺失依赖和停止条件处理；不以调用方自读冒充专家意见。
 

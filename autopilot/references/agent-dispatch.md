@@ -13,14 +13,14 @@ autopilot 派发单元按工作类型路由 agent ID：
 
 | 派发单元 | agent ID |
 |---|---|
-| act、通用执行者 | `pi` |
-| 流程监察（autopilot 派生，只读常驻）、experience-recorder | `pi` |
-| `plan`（含 Review） | `codex` |
-| explorer、milestone-planner | `omp` |
-| 其他未列出情况（默认） | `pi` |
-| docs-maintainer | `mcode` |
+| act、通用执行者 | `codex` |
+| 流程监察（autopilot 派生，只读常驻） | `codex` |
+| `plan`（含 Review）、milestone-planner | `antigravity` |
+| explorer | `pi` |
+| 其他未列出情况（默认、失败场景） | `pi` |
+| docs-maintainer、experience-recorder | `minimax-code` |
 
-专家咨询仍使用专家映射中的 agent（默认 `omp`）。均只传 `--agent`，不传 `--model` 和 `--effort`；模型和 effort 由 agent 自身配置决定。
+专家咨询仍使用专家映射中的 agent（默认 `pi`）。均只传 `--agent`，不传 `--model` 和 `--effort`；模型和 effort 由 agent 自身配置决定。
 
 - archivist、compressor 不在 autopilot 白名单，不派发。
 - review 等技能由 plan/act 装载；专家技能不是工作单元，不单独派发，由调用方按专家咨询规则发起只读咨询。
@@ -36,7 +36,7 @@ orca orchestration worker-start --environment local --spec-file <临时文件> -
 
 - change 内的 plan/act 和实施工作使用 `path:<change-worktree>`；直接执行、explorer、milestone-planner、docs-maintainer、experience-recorder 使用 `current`。
 - 流程监察使用 `current`（只读；change 产物状态可由调度者在临时计划中提供或按可访问路径读取）。涉及 change 或高成本操作的 goal 启动一个常驻 worker，追加 `--keep-open`：
-  `orca orchestration worker-start --environment local --spec-file <临时文件> --worktree current --agent pi --task-title 流程监察 --keep-open --json`
+  `orca orchestration worker-start --environment local --spec-file <临时文件> --worktree current --agent codex --task-title 流程监察 --keep-open --json`
 - 已经启动的 worker 可用 `orca orchestration worker-keep-open --dispatch <dispatch_id>` 设为常驻；用 `--worktree new-child` 或 `--worktree new-top-level` 新建 worktree 时 worker 默认常驻（receipt 的 `keepOpenByDefault`）。不加 `--keep-open` 的 worker 报告完成后自动关闭。
 - 临时 spec 文件、流程监察的临时计划/报告文件和专家咨询的临时报告文件属于派发资源，位于项目和工作区之外，不写入项目产物；调用方读取结果后删除。
 - 每个 worker 的 spec 必须写入完成信号约定：只有分配工作真正完成后才按本文的“双向通信与结果”发送 `worker_done` 完成信号，带任务与派发标识；后台验证、重负载批次或等待完成通知期间工作尚未完成，不得发送，也不得提前结束回合，等待其结束并读取结果后再继续；不依赖 worker 自行记忆或沿用上一会话经验。
@@ -61,7 +61,7 @@ orca orchestration send --to dispatch:<dispatch_id> --subject <主题> --body <�
 - `worker_done` 的 `failed` 只表示 worker 无法完成，不表示结果质量差，按 `SKILL.md` 失败计数处理。完成信号表示 worker 侧任务完成并结算，不构成 Gate、状态或产物判定依据；产物状态字段仍是唯一判据。
 - worker 可以调用 `ask` 向 coordinator 提问；coordinator 用 `orca orchestration reply --id <message_id> --body <回复内容>` 回答。`--type status` 不会唤醒对方；需要对方行动或传递决定时用 `question` 或 `handoff`。`worker_done` 是显式发送的消息类型，收到表示该 worker 报告任务完成并结算，keep-open worker 仍保持会话。
 - 流程监察与专家咨询使用临时报告文件：调度者在临时请求文件中提供唯一报告路径，worker 写完整报告到该文件并通知 coordinator；coordinator 醒来读取文件、删除临时请求/报告文件。临时报告缺失、为空或无法读取按无效结果处理。
-- 专家咨询复用本文件的启动与结果读取流程：`--worktree` 使用调用方当前 worktree，`--agent` 使用专家映射（默认 `omp`），spec 按专家咨询规则装载统一 `expert` 技能和指定 reference；专家不属于 autopilot 派发单元，不进入依赖图、批次和失败计数。
+- 专家咨询复用本文件的启动与结果读取流程：`--worktree` 使用调用方当前 worktree，`--agent` 使用专家映射（默认 `pi`），spec 按专家咨询规则装载统一 `expert` 技能和指定 reference；专家不属于 autopilot 派发单元，不进入依赖图、批次和失败计数。
 - 结束与失败：普通 worker 结束后按 receipt 和 Orca 规则用 `worker-release` 释放终端；流程监察常驻 worker 在 goal 完成或终止时，已 settled 用 `worker-release`，仍在运行或失败/失联用 `worker-stop`，无法确认停止时用 `worker-abandon`。
 - 运行中的 worker 不因产物暂时无变化判为无效派发；全量验证等待仓库级锁期间同样不计。权限提示原样上报用户，不自动 `approve` 或 `deny`；worker 的 `ask` 涉及用户决策时终止并上报。worker 处于等待态或重负载验证进行中时，不发送会打断执行的 steer 消息。
 - 工作单元之间不互相调用；autopilot 工作单元由 autopilot 派发。专家咨询是调用方内部的只读能力，不是工作单元之间的业务派发；流程监察只审查规范，不派发工作单元。
